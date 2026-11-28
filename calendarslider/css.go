@@ -38,7 +38,7 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// PartDay's aspect-ratio squared off an unbounded track — 164px cells
 		// and ~1000px of card height on a 1214px page, with the day number
 		// stranded at TextSm (8% of the cell). The earlier note here blamed
-		// "dead margins inside a wide aside", but rightpanel's
+		// "dead margins inside a wide aside", but twocolumns's
 		// Split(SplitTwoThirds) gives the aside a THIRD of the frame (~400px
 		// at 1200px), which 24rem fills almost exactly. The dead margins came
 		// from web/client.go rendering the demo in a bare full-width div.

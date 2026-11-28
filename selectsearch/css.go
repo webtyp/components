@@ -81,7 +81,7 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// desktop always had.
 		//
 		// As(Page), not As(Panel): the pane this hangs over is already painted
-		// ColorSurface (measured: rp__aside and the old dropdown were both
+		// ColorSurface (measured: twocolumns__aside and the old dropdown were both
 		// #F2F2F7 — the overlay was literally the same colour as its own
 		// container, separated by 0.8px of hairline). A sheet has to be a
 		// DIFFERENT ground from what it covers or it is not a sheet. Page

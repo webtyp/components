@@ -34,17 +34,13 @@ func TestOnePatternRowCoversSeveralWeekdays(t *testing.T) {
 	e.Init(&emptyCtx{})
 	html := e.Render().String()
 
-	// Los SIETE días se listan siempre: un día libre se ve, no se deduce.
-	if got := strings.Count(html, "scheduleeditor__day-row"); got != 7 {
-		t.Fatalf("se esperaban 7 filas de día, hay %d:\n%s", got, html)
+	// Los siete días aparecen como columnas en la grilla semanal.
+	if got := strings.Count(html, "weekgrid__day-head"); got != 7 {
+		t.Fatalf("se esperaban 7 encabezados de día en weekgrid, hay %d:\n%s", got, html)
 	}
-	// Y la fila que cubre Lun/Mié/Vie aparece como horario en esos tres.
-	if got := strings.Count(html, "scheduleeditor__day-slots"); got != 3 {
-		t.Errorf("se esperaban 3 días con horario (Lun/Mié/Vie), hay %d:\n%s", got, html)
-	}
-	// Los otros cuatro lo dicen con todas las letras.
-	if got := strings.Count(html, "scheduleeditor__day-off-text"); got != 4 {
-		t.Errorf("se esperaban 4 días marcados como libres, hay %d:\n%s", got, html)
+	// Y la fila que cubre Lun/Mié/Vie se dibuja como 3 franjas.
+	if got := strings.Count(html, "class='weekgrid__band'"); got != 3 {
+		t.Errorf("se esperaban 3 franjas (Lun/Mié/Vie), hay %d:\n%s", got, html)
 	}
 }
 
@@ -58,18 +54,12 @@ func TestTwoRowsShareADayAndLeaveAGap(t *testing.T) {
 	e.Init(&emptyCtx{})
 	html := e.Render().String()
 
-	// El corte de almuerzo: dos rangos en el MISMO día. Antes obligaba a
-	// crear una segunda regla y re-tildar los mismos días; ahora son dos
-	// slots dentro de la fila del lunes.
-	if got := strings.Count(html, "scheduleeditor__time-range"); got != 2 {
-		t.Errorf("se esperaban 2 rangos en el lunes, hay %d:\n%s", got, html)
+	// Dos rangos en el lunes: aparecen como 2 franjas en la columna del lunes (data-day='1').
+	if got := strings.Count(html, "data-day='1'"); got != 2 {
+		t.Errorf("se esperaban 2 franjas en el lunes, hay %d:\n%s", got, html)
 	}
-	if got := strings.Count(html, "scheduleeditor__day-slots"); got != 1 {
-		t.Errorf("solo el lunes debería tener horario, hay %d días con horario:\n%s", got, html)
-	}
-	// Con más de un rango aparece la papelera por rango; con uno solo no.
-	if !strings.Contains(html, "scheduleeditor__slot-remove") {
-		t.Errorf("con dos rangos debería poder quitarse uno:\n%s", html)
+	if !strings.Contains(html, "09:00–13:00") || !strings.Contains(html, "15:00–19:00") {
+		t.Errorf("deberían mostrarse ambos rangos horarios en las franjas:\n%s", html)
 	}
 }
 
@@ -250,14 +240,9 @@ func TestOverlappingRowsAreMarkedInvalidButNotBlocked(t *testing.T) {
 	e.Init(&emptyCtx{})
 	html := e.Render().String()
 
-	// El solapamiento se marca pero no se bloquea: el editor avisa, no impide.
-	// Y ahora vive en la fila del DÍA — dos rangos del lunes que se pisan — en
-	// vez de obligar a cruzar el patrón entero.
-	if got := strings.Count(html, "data-invalid='true'"); got != 1 {
-		t.Errorf("solo el lunes se pisa: se esperaba 1 fila inválida, hay %d:\n%s", got, html)
-	}
-	if got := strings.Count(html, "scheduleeditor__time-range"); got != 2 {
-		t.Errorf("los dos rangos deben seguir renderizándose, hay %d:\n%s", got, html)
+	// El solapamiento se marca en rojo (weekgrid__band-bad) pero ambas franjas se siguen dibujando lado a lado.
+	if got := strings.Count(html, "weekgrid__band-bad"); got != 2 {
+		t.Errorf("las dos franjas superpuestas del lunes deben marcarse en rojo, hay %d:\n%s", got, html)
 	}
 }
 

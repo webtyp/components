@@ -18,6 +18,7 @@ import (
 	"webtyp.com/widget"
 
 	"webtyp.com/components/calendarslider"
+	"webtyp.com/components/weekgrid"
 )
 
 // NameScheduleEditor is the widget identity.
@@ -25,22 +26,7 @@ const NameScheduleEditor = widget.Name("scheduleeditor")
 
 const (
 	PartPattern      = widget.Part("pattern")
-	PartPatternRow   = widget.Part("pattern-row")
-	PartDayChips     = widget.Part("day-chips")
-	PartDayChip      = widget.Part("day-chip")
-	PartDayLabel     = widget.Part("day-label")
-	PartFieldLabel   = widget.Part("field-label")
-	PartRowRemove    = widget.Part("row-remove")
-	PartRowAdd       = widget.Part("row-add")
-	PartMarker       = widget.Part("marker")
-	PartMarkerHours  = widget.Part("marker-hours")
 	PartSectionTitle = widget.Part("section-title")
-	PartTimeRange    = widget.Part("time-range")
-	PartDayRow       = widget.Part("day-row")
-	PartDaySlots     = widget.Part("day-slots")
-	PartDayOffText   = widget.Part("day-off-text")
-	PartSlotAdd      = widget.Part("slot-add")
-	PartSlotRemove   = widget.Part("slot-remove")
 	PartHintText     = widget.Part("hint-text")
 	PartExceptions   = widget.Part("exceptions")
 	PartSlider       = widget.Part("slider")
@@ -61,16 +47,7 @@ const (
 var (
 	clsRoot         = NameScheduleEditor.Root()
 	clsPattern      = NameScheduleEditor.Class(PartPattern)
-	clsDayChip      = NameScheduleEditor.Class(PartDayChip)
-	clsDayLabel     = NameScheduleEditor.Class(PartDayLabel)
-	clsFieldLabel   = NameScheduleEditor.Class(PartFieldLabel)
 	clsSectionTitle = NameScheduleEditor.Class(PartSectionTitle)
-	clsTimeRange    = NameScheduleEditor.Class(PartTimeRange)
-	clsDayRow       = NameScheduleEditor.Class(PartDayRow)
-	clsDaySlots     = NameScheduleEditor.Class(PartDaySlots)
-	clsDayOffText   = NameScheduleEditor.Class(PartDayOffText)
-	clsSlotAdd      = NameScheduleEditor.Class(PartSlotAdd)
-	clsSlotRemove   = NameScheduleEditor.Class(PartSlotRemove)
 	clsHintText     = NameScheduleEditor.Class(PartHintText)
 	clsExceptions   = NameScheduleEditor.Class(PartExceptions)
 	clsExcForm      = NameScheduleEditor.Class(PartExcForm)
@@ -249,55 +226,26 @@ func hourOptions(selected int, b Bounds, step int) []*Element {
 }
 
 // ---------------------------------------------------------------------------
-// Plantilla semanal (Pattern)
+// Patrón semanal — grilla semanal por franjas de hora (weekgrid)
 // ---------------------------------------------------------------------------
-
-// dayFullLabel es el nombre largo del día. La fila por día lo lleva entero
-// ("Lunes"): una lista de siete renglones tiene sitio para la palabra, y la
-// abreviatura solo existía porque los chips competían por el ancho de una fila.
-func dayFullLabel(index int) string {
-	if index < 0 || index > 6 {
-		return ""
-	}
-	return lang.Translate(calendar.WeekdayName(index)).String()
-}
-
-// ---------------------------------------------------------------------------
-// Patrón semanal — una fila POR DÍA
-// ---------------------------------------------------------------------------
-//
-// La sección lista los siete días SIEMPRE, cada uno con su interruptor y sus
-// rangos. Antes listaba "filas" abstractas: un rango horario más un juego de
-// casillas eligiendo a qué días aplicaba.
-//
-// Por qué cambió. La fila abstracta contesta "¿a qué días aplica este bloque
-// de 08:00–14:00?", y nadie planifica así: la pregunta real es "¿qué horario
-// tengo los lunes?". De ahí salían tres defectos que ninguna cantidad de CSS
-// arregla:
-//
-//  1. "Quitar fila" no significaba nada — no hay tal fila en la cabeza de
-//     quien lo usa, es un artefacto de cómo se guarda el dato.
-//  2. Un día libre era la AUSENCIA de una fila que lo mencionara: había que
-//     cruzar todas las filas mentalmente para saber si el martes se trabaja.
-//     Con los siete días a la vista, un día libre se ve.
-//  3. El solapamiento podía ocurrir ENTRE filas — el mismo día en dos reglas
-//     distintas — y detectarlo obligaba a cruzar el patrón entero. Por día
-//     solo puede ocurrir entre los rangos de ESE día: una comprobación local
-//     y explicable, "estos dos horarios del lunes se pisan".
-//
-// Es el patrón de Calendly, Cal.com, Acuity, Google Calendar (working hours),
-// Microsoft Bookings, Square Appointments y Fresha: "weekly hours" es una
-// lista de los siete días, no una lista de reglas.
 //
 // El contrato con el host NO cambia: se sigue emitiendo []PatternRow por
-// OnPatternChange. Lo único es que al primer cambio las filas se normalizan a
-// una por (día, rango) — semánticamente idéntico, y es lo que hace que el
-// mapeo día↔dato sea trivial y sin ambigüedad.
+// OnPatternChange, normalizado a una fila por (día, rango).
 
 // dayRange es un rango de un día concreto, ya desanidado del PatternRow.
 type dayRange struct {
 	StartMin, EndMin int
 }
+
+// bandRef enlaza el ID de una franja en weekgrid con su posición (día, índice) en el patrón.
+type bandRef struct {
+	id  string
+	day int
+	idx int
+}
+
+// shortDayLabels usa las claves cortas ya traducidas en components/lang.json (0 = domingo … 6 = sábado).
+var shortDayKeys = [7]string{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
 
 // rangesForDay reúne los rangos que hoy cubren el día d, en orden de entrada.
 func (e *ScheduleEditor) rangesForDay(d int) []dayRange {
@@ -329,208 +277,131 @@ func (e *ScheduleEditor) emitDayRanges(d int, next []dayRange) {
 	}
 }
 
-func (e *ScheduleEditor) buildPattern() *Element {
-	container := Div().Set(clsPattern.AsAttr())
-	container.Child(Div().Set(clsSectionTitle.AsAttr()).Text(lang.Translate("Weekly pattern").String()))
-	container.Child(Div().Set(clsHintText.AsAttr()).
-		Text(lang.Translate("Turn on the days you work and set their hours").String()))
-
-	for _, d := range calendar.WeekOrder() {
-		container.Child(e.buildDayRow(d))
+func (e *ScheduleEditor) emitAllDayRanges(byDay [7][]dayRange) {
+	rows := make([]PatternRow, 0, len(e.Pattern)+1)
+	for _, wd := range calendar.WeekOrder() {
+		for _, r := range byDay[wd] {
+			rows = append(rows, PatternRow{StartMin: r.StartMin, EndMin: r.EndMin, Days: []int{wd}})
+		}
 	}
-	return container
+	e.Pattern = rows
+	if e.OnPatternChange != nil {
+		e.OnPatternChange(rows)
+	}
 }
 
-// buildDayRow es la fila de UN día de la semana: nombre, interruptor, y sus
-// rangos. Siempre presente, se trabaje ese día o no.
-func (e *ScheduleEditor) buildDayRow(d int) *Element {
-	dVal := d
-	ranges := e.rangesForDay(dVal)
-	on := len(ranges) > 0
-
-	rowEl := Div().Set(clsDayRow.AsAttr()).
-		Key("day-"+fmt.Convert(dVal).String()).
-		BindState(widget.Selected, NewBool(on)).
-		BindState(widget.Invalid, NewBool(dayInvalid(ranges)))
-
-	toggle := Input("checkbox").Set(clsDayChip.AsAttr()).
-		Key("toggle-"+fmt.Convert(dVal).String()).
-		BindAttrBool("checked", NewBool(on))
-	toggle.OnChange(func(ev Event) {
-		if ev.TargetChecked() {
-			e.emitDayRanges(dVal, []dayRange{e.defaultRange()})
-		} else {
-			e.emitDayRanges(dVal, nil)
-		}
-	})
-
-	// El <label> es la píldora visible; el checkbox real queda accesible pero
-	// fuera de vista (un checkbox nativo no se puede pintar).
-	name := Label().For(toggle).
-		Set(clsDayLabel.AsAttr()).
-		BindState(widget.Selected, NewBool(on)).
-		Text(dayFullLabel(dVal))
-
-	rowEl.Child(toggle).Child(name)
-
-	if !on {
-		// Un día libre lo dice con todas las letras. Antes había que deducirlo
-		// de que ninguna fila lo mencionara.
-		rowEl.Child(Span().Set(clsDayOffText.AsAttr()).
-			Text(lang.Translate("Does not work").String()))
-		return rowEl
+func (e *ScheduleEditor) patternDays() []weekgrid.Day {
+	openMin, closeMin := 480, 1080 // 08:00–18:00 por defecto cuando no hay Bounds
+	if e.Bounds.CloseMin > e.Bounds.OpenMin {
+		openMin, closeMin = e.Bounds.OpenMin, e.Bounds.CloseMin
 	}
-
-	slots := Div().Set(clsDaySlots.AsAttr())
-	for i, r := range ranges {
-		slots.Child(e.buildDaySlot(dVal, i, r, len(ranges) > 1))
-	}
-
-	// Un segundo rango en el mismo día es la jornada partida: mañana y tarde.
-	// Solo se ofrece si hay hueco después del último — un "+" que agrega algo
-	// que el servidor va a rechazar es peor que un "+" ausente.
-	if next, ok := e.nextPeriod(ranges); ok {
-		addSlot := Button().Set(clsSlotAdd.AsAttr()).
-			Attr("type", "button").
-			Attr("title", lang.Translate("Add time range").String()).
-			Text("+")
-		addSlot.OnClick(func(Event) {
-			e.emitDayRanges(dVal, append(append([]dayRange{}, ranges...), next))
+	order := calendar.WeekOrder()
+	days := make([]weekgrid.Day, 0, len(order))
+	for _, wd := range order {
+		days = append(days, weekgrid.Day{
+			Weekday:  wd,
+			Label:    lang.Translate(shortDayKeys[wd]).String(),
+			OpenMin:  openMin,
+			CloseMin: closeMin,
 		})
-		slots.Child(addSlot)
 	}
-
-	rowEl.Child(slots)
-	return rowEl
+	return days
 }
 
-// buildDaySlot es un rango horario dentro de un día: desde, hasta, y la
-// papelera solo cuando hay más de uno (con uno solo, apagar el día es la
-// acción correcta y la papelera sería un segundo camino para lo mismo).
-func (e *ScheduleEditor) buildDaySlot(d, idx int, r dayRange, removable bool) *Element {
-	dVal, iVal := d, idx
-	slot := Div().Set(clsTimeRange.AsAttr()).
-		Key("slot-" + fmt.Convert(dVal).String() + "-" + fmt.Convert(iVal).String())
-
-	slot.Child(Span().Set(clsFieldLabel.AsAttr()).Text(lang.Translate("From").String()))
-	startSel := NewElement("select").Attr("name", "start-time")
-	for _, opt := range hourOptions(r.StartMin, e.Bounds, 15) {
-		startSel.Child(opt)
-	}
-	startSel.OnChange(func(ev Event) {
-		if m, err := fmt.Convert(ev.TargetValue()).Int(); err == nil {
-			e.mutateSlot(dVal, iVal, func(x *dayRange) { x.StartMin = m })
+func (e *ScheduleEditor) patternBands() ([]weekgrid.Band, []bandRef) {
+	var bands []weekgrid.Band
+	var refs []bandRef
+	for _, wd := range calendar.WeekOrder() {
+		rs := e.rangesForDay(wd)
+		for i, r := range rs {
+			id := "d-" + fmt.Convert(wd).String() + "-" + fmt.Convert(i).String()
+			bands = append(bands, weekgrid.Band{
+				ID:       id,
+				Day:      wd,
+				StartMin: r.StartMin,
+				EndMin:   r.EndMin,
+				Conflict: rangeInvalid(rs, i),
+			})
+			refs = append(refs, bandRef{id: id, day: wd, idx: i})
 		}
-	})
-	slot.Child(startSel)
-
-	slot.Child(Span().Set(clsFieldLabel.AsAttr()).Text(lang.Translate("To").String()))
-	endSel := NewElement("select").Attr("name", "end-time")
-	for _, opt := range hourOptions(r.EndMin, e.Bounds, 15) {
-		endSel.Child(opt)
 	}
-	endSel.OnChange(func(ev Event) {
-		if m, err := fmt.Convert(ev.TargetValue()).Int(); err == nil {
-			e.mutateSlot(dVal, iVal, func(x *dayRange) { x.EndMin = m })
+	return bands, refs
+}
+
+func rangeInvalid(rs []dayRange, idx int) bool {
+	r := rs[idx]
+	if r.EndMin <= r.StartMin {
+		return true
+	}
+	for j, other := range rs {
+		if j == idx {
+			continue
 		}
-	})
-	slot.Child(endSel)
-
-	if removable {
-		rm := Button().Set(clsSlotRemove.AsAttr()).
-			Attr("type", "button").
-			Attr("title", lang.Translate("Remove time range").String()).
-			Text("×")
-		rm.OnClick(func(Event) {
-			cur := e.rangesForDay(dVal)
-			if iVal < 0 || iVal >= len(cur) {
-				return
-			}
-			e.emitDayRanges(dVal, append(append([]dayRange{}, cur[:iVal]...), cur[iVal+1:]...))
-		})
-		slot.Child(rm)
-	}
-	return slot
-}
-
-func (e *ScheduleEditor) mutateSlot(d, idx int, mutate func(*dayRange)) {
-	cur := e.rangesForDay(d)
-	if idx < 0 || idx >= len(cur) {
-		return
-	}
-	mutate(&cur[idx])
-	e.emitDayRanges(d, cur)
-}
-
-// dayInvalid informa si los rangos de UN día no se sostienen: alguno termina
-// antes de empezar, o dos se pisan. Local a un día — no hay que cruzar el
-// patrón entero, que es lo que hacía falta cuando una regla abarcaba varios
-// días.
-//
-// El rango invertido va acá y no solo el solapamiento: la primera versión de
-// esta comprobación solo miraba pares y dejaba pasar un 18:00–09:00 suelto,
-// que la validación anterior sí atrapaba.
-func dayInvalid(rs []dayRange) bool {
-	for i, r := range rs {
-		if r.EndMin <= r.StartMin {
+		if r.StartMin < other.EndMin && other.StartMin < r.EndMin {
 			return true
-		}
-		for j := i + 1; j < len(rs); j++ {
-			if r.StartMin < rs[j].EndMin && rs[j].StartMin < r.EndMin {
-				return true
-			}
 		}
 	}
 	return false
 }
 
-// nextPeriod calcula el rango que agrega el "+": la tarde después de la
-// mañana. Empieza una hora DESPUÉS de que termina el último — el corte de
-// almuerzo — y dura lo mismo que él, recortado al cierre.
-//
-// No es defaultRange(). Ese es el horario de un día que se enciende desde
-// cero; usarlo también acá agregaba un 09:00–18:00 encima de un 08:00–14:00
-// que ya existía, el servidor lo rechazaba por solapamiento y el "+" no hacía
-// nada visible. Un control que no puede producir un estado válido no debe
-// ofrecerse: si no hay hueco, ok es false y el "+" no se dibuja.
-func (e *ScheduleEditor) nextPeriod(ranges []dayRange) (dayRange, bool) {
-	if len(ranges) == 0 {
-		return e.defaultRange(), true
-	}
-	last := ranges[0]
-	for _, r := range ranges {
-		if r.EndMin > last.EndMin {
-			last = r
+func (e *ScheduleEditor) buildPattern() *Element {
+	bands, refs := e.patternBands()
+	findRef := func(id string) (bandRef, bool) {
+		for _, r := range refs {
+			if r.id == id {
+				return r, true
+			}
 		}
-	}
-	closeMin := 1440
-	if e.Bounds.CloseMin > e.Bounds.OpenMin {
-		closeMin = e.Bounds.CloseMin
+		return bandRef{}, false
 	}
 
-	const lunchBreak = 60
-	start := last.EndMin + lunchBreak
-	if start >= closeMin {
-		return dayRange{}, false
+	grid := &weekgrid.WeekGrid{
+		Days:    e.patternDays(),
+		Bands:   bands,
+		StepMin: 30,
+		OnCreate: func(day, startMin, endMin int) {
+			cur := e.rangesForDay(day)
+			e.emitDayRanges(day, append(cur, dayRange{StartMin: startMin, EndMin: endMin}))
+		},
+		OnChange: func(id string, newDay, startMin, endMin int) {
+			ref, ok := findRef(id)
+			if !ok {
+				return
+			}
+			var byDay [7][]dayRange
+			for _, wd := range calendar.WeekOrder() {
+				byDay[wd] = e.rangesForDay(wd)
+			}
+			if ref.idx < 0 || ref.idx >= len(byDay[ref.day]) {
+				return
+			}
+			if newDay == ref.day {
+				byDay[ref.day][ref.idx] = dayRange{StartMin: startMin, EndMin: endMin}
+			} else {
+				byDay[ref.day] = append(byDay[ref.day][:ref.idx], byDay[ref.day][ref.idx+1:]...)
+				byDay[newDay] = append(byDay[newDay], dayRange{StartMin: startMin, EndMin: endMin})
+			}
+			e.emitAllDayRanges(byDay)
+		},
+		OnTap: func(band weekgrid.Band) {
+			ref, ok := findRef(band.ID)
+			if !ok {
+				return
+			}
+			cur := e.rangesForDay(ref.day)
+			if ref.idx < 0 || ref.idx >= len(cur) {
+				return
+			}
+			e.emitDayRanges(ref.day, append(cur[:ref.idx], cur[ref.idx+1:]...))
+		},
 	}
-	dur := last.EndMin - last.StartMin
-	end := start + dur
-	if end > closeMin {
-		end = closeMin
-	}
-	if end <= start {
-		return dayRange{}, false
-	}
-	return dayRange{StartMin: start, EndMin: end}, true
-}
 
-// defaultRange es el horario con el que se enciende un día: la apertura del
-// establecimiento si el host la declaró, y 09:00–18:00 si no.
-func (e *ScheduleEditor) defaultRange() dayRange {
-	if e.Bounds.CloseMin > e.Bounds.OpenMin {
-		return dayRange{StartMin: e.Bounds.OpenMin, EndMin: e.Bounds.CloseMin}
-	}
-	return dayRange{StartMin: 540, EndMin: 1080}
+	container := Div().Set(clsPattern.AsAttr())
+	container.Child(Div().Set(clsSectionTitle.AsAttr()).Text(lang.Translate("Weekly pattern").String()))
+	container.Child(Div().Set(clsHintText.AsAttr()).
+		Text(lang.Translate("Drag to add hours, move or resize; tap a block to remove it").String()))
+	container.Child(grid.Render())
+	return container
 }
 
 func (e *ScheduleEditor) horizonMonths() int {

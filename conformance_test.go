@@ -36,6 +36,7 @@ import (
 	"webtyp.com/components/targetlist"
 	"webtyp.com/components/tapinfotip"
 	"webtyp.com/components/themetoggle"
+	"webtyp.com/components/weekgrid"
 	"webtyp.com/css"
 	"webtyp.com/widget"
 )
@@ -358,6 +359,7 @@ func TestEveryPackageEmits(t *testing.T) {
 		&cellgrid.CellGrid{},
 		&stepaccordion.StepAccordion{},
 		&chipgrid.ChipGrid{},
+		&weekgrid.WeekGrid{},
 	}
 
 	for _, c := range components {
@@ -397,6 +399,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"cellgrid":         &cellgrid.CellGrid{},
 		"stepaccordion":    &stepaccordion.StepAccordion{},
 		"chipgrid":         &chipgrid.ChipGrid{},
+		"weekgrid":         &weekgrid.WeekGrid{},
 	}
 
 	stateMap := map[string]widget.State{

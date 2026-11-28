@@ -13,7 +13,7 @@ Components do not define colors — they inherit from the theme.
 ## Where components fit
 
 `components` are raw reusable pieces with no layout knowledge. A layout
-skeleton in `webtyp/layout` (`platformd`, `rightpanel`, `crudview`) exposes
+skeleton in `webtyp/layout` (`platformd`, `twocolumns`, `crudview`) exposes
 named slots; the consumer's composition root (e.g. `config/layouts`)
 preconfigures a layout once and injects these components into its slots.
 Modules never assemble components by hand, and this repo never imports
@@ -175,6 +175,12 @@ Help (ⓘ) for a form field: the text stays hidden until the button is tapped; t
 ## [ThemeToggle](../themetoggle/README.md) — ✅ Slot-ready
 Signal-driven floating button that cycles between `auto → dark → light` theme modes. Persists preference in `localStorage` via `Init`. Uses derived signals for labels and icon updates.
 [Detailed Documentation →](../themetoggle/README.md)
+
+---
+
+## [WeekGrid](../weekgrid/README.md) — ✅ Slot-ready
+Weekly time-band grid with open weekdays across the top, hour rail on the left, rotated centered labels, side-by-side overlap lanes, and direct pointer drag gestures to create, move, resize, or tap time bands.
+[Detailed Documentation →](../weekgrid/README.md)
 
 ---
 

@@ -139,6 +139,7 @@ See [Component Catalog](docs/CATALOG.md) for full documentation.
 -   **TargetHour**: Booked slot list with hour lead and optional status tint (plus reservable free-slot rows).
 -   **TapInfotip**: Help (ⓘ) that shows a field's text only when tapped.
 -   **ThemeToggle**: Theme switcher (dark/light).
+-   **WeekGrid**: Weekly hour-band grid with direct drag to create, move, resize, or tap time bands.
 
 ## Where components fit
 
@@ -146,7 +147,7 @@ The ecosystem is layered:
 
 ```
 webtyp/components  →  raw reusable pieces (this repo). No layout knowledge.
-webtyp/layout       →  published layout skeletons (platformd shell, rightpanel,
+webtyp/layout       →  published layout skeletons (platformd shell, twocolumns,
                           crudview) with named slots (Form, Detail, HeadControls, …).
 consumer's composition root (e.g. config/layouts)
                        →  preconfigures a layout once, injecting components into

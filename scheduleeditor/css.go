@@ -32,112 +32,16 @@ func (e *ScheduleEditor) sheet() *style.Sheet {
 		Part(PartPattern,
 			style.Stack(style.Space2),
 		).
-		// La fila de UN día: nombre, interruptor y sus rangos. PadInline
-		// porque lleva radio y un relleno de estado (Invalid), y contenido
-		// pegado a un borde redondeado se lee como un recorte, no como tarjeta.
-		Part(PartDayRow,
-			style.Row(style.Space2),
-			style.ControlBox(),
-			style.Round(style.RadiusMd),
-			style.PadInline(style.Space2),
-			style.Anchor(),
-		).
-		// Los rangos del día, a la derecha del nombre. Grow para que el nombre
-		// quede a la izquierda y los horarios ocupen el resto.
-		Part(PartDaySlots,
-			style.Row(style.Space2),
-			style.Grow(),
-		).
-		// "No trabaja" es texto apagado: informa sin competir con los días que
-		// sí tienen horario.
-		Part(PartDayOffText,
-			style.As(style.Subtle),
-			style.FontSize(style.TextSm),
-			style.Grow(),
-		).
 		// La ayuda de una línea bajo cada título. Existe porque la pantalla
 		// tiene que decir qué hacer sin que nadie la explique.
 		Part(PartHintText,
 			style.As(style.Subtle),
 			style.FontSize(style.TextSm),
 		).
-		// "+" y "×" son controles de un carácter: caja de icono, no de botón
-		// con etiqueta.
-		Part(PartSlotAdd,
-			style.Button(style.Inset),
-		).
-		Part(PartSlotRemove,
-			style.Button(style.Inset),
-		).
-		// The time range travels as one block: KeepSize forbids the wrap
-		// INSIDE it, which is the whole reason it exists.
-		Part(PartTimeRange,
-			style.Row(style.Space1),
-			style.CenterContent(),
-			style.KeepSize(),
-		).
-		// A section heading, not body text. The three sections were bare
-		// <div>s carrying plain paragraph type, so "Weekly pattern" and
-		// "Marked days" read as stray sentences rather than as the titles of
-		// the panels underneath them.
+		// A section heading, not body text.
 		Part(PartSectionTitle,
 			style.FontSize(style.TextLg),
 			style.FontWeight(style.WeightBold),
-		).
-		When(widget.Selected, PartDayLabel,
-			style.As(style.Accent),
-		).
-		// El estado inválido vive en la fila del DÍA, que es donde el
-		// solapamiento ocurre ahora: dos rangos del mismo día que se pisan.
-		When(widget.Invalid, PartDayRow,
-			style.As(style.DangerWash),
-		).
-		Part(PartDayChips,
-			style.Row(style.Space1),
-		).
-		// The checkbox itself: the real control, out of sight but still
-		// focusable and announced. A native checkbox brings its own skin and
-		// cannot be painted, so the visible pill is its <label> below.
-		Part(PartDayChip,
-			style.VisuallyHidden(),
-		).
-		// The pill. Button() because that is what it is — something the user
-		// presses — which also gives it the 44px control box the tap-target
-		// floor needs, now that the input no longer carries it.
-		// Inset, not Subtle: Subtle paints nothing, so an unchosen day read as
-		// loose text beside the chosen ones instead of as a pill you can
-		// press. Inset gives it the sunken fill and outline that says control.
-		// El nombre del día es la píldora que enciende y apaga el día. KeepSize
-		// y un ancho propio para que los siete nombres formen una columna: sin
-		// eso, "Miércoles" y "Jue" empujan sus horarios a distinta altura y la
-		// lista deja de leerse como una tabla.
-		Part(PartDayLabel,
-			style.Button(style.Inset),
-			style.ChipBox(),
-			style.KeepSize(),
-		).
-		Part(PartFieldLabel,
-			style.As(style.Subtle),
-			style.FontSize(style.TextSm),
-		).
-		// Inset, not Danger: one of these repeats on every pattern row, and a
-		// column of red blocks reads as an alarm rather than a control. Inset
-		// keeps it legible as a button; the tint arrives on hover.
-		Part(PartRowRemove,
-			style.Button(style.Inset),
-			style.PushEnd(),
-		).
-		Part(PartRowAdd,
-			style.Button(style.Primary),
-		).
-		Part(PartMarker,
-			style.Stack(style.Space2),
-			style.As(style.Panel),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space3),
-		).
-		Part(PartMarkerHours,
-			style.Row(style.Space2),
 		).
 		Part(PartExceptions,
 			style.Stack(style.Space2),
