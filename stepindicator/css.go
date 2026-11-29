@@ -14,7 +14,6 @@ func (c *StepIndicator) RenderCSS() *css.Stylesheet {
 		Root(
 			style.Row(style.Space4),
 			style.CenterContent(),
-			style.KeepSize(),
 		).
 		Part(PartStep,
 			style.Button(style.Bare),
@@ -45,5 +44,9 @@ func (c *StepIndicator) RenderCSS() *css.Stylesheet {
 		WhenWithin(widget.Selected, PartStep, PartBadge,
 			style.As(style.AccentInverse),
 		).
+		// En móvil: siempre una sola fila compacta con ScrollRow (edge fade automático de D26 si hay 3+ pasos)
+		// y botones compactos, sin envolver a dos filas ni robar altura al contenido del módulo.
+		On(css.Mobile, "", style.ScrollRow(style.Space2), style.Width(style.Full)).
+		On(css.Mobile, PartStep, style.ControlBoxCompact(), style.Pad(style.Space1)).
 		Stylesheet()
 }

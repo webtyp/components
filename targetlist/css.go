@@ -55,6 +55,14 @@ func (t *TargetList) sheet() *style.Sheet {
 			style.KeepSize(),
 			style.OnEdge(style.EdgeBottom, style.SideEnd, style.SpaceNone, style.Space3),
 		).
+		Part(PartAlertDot,
+			style.Docked(style.Parent, style.EdgeTop, style.SideEnd, style.Space1),
+			style.FontSize(style.TextXs),
+			style.IconBox(style.IconSm),
+			style.Round(style.RadiusFull),
+			style.As(style.Danger),
+			style.RevealedBy(widget.Open),
+		).
 		When(widget.Selected, PartRow,
 			style.As(style.Accent),
 		).

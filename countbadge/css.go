@@ -32,5 +32,8 @@ func (b *CountBadge) RenderCSS() *css.Stylesheet {
 			style.CenterContent(),
 			style.RevealedBy(widget.Open),
 		).
+		Part(PartDanger,
+			style.As(style.Danger),
+		).
 		Stylesheet()
 }

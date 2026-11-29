@@ -14,10 +14,14 @@ const (
 	// corner (see css.go); the host must be an Anchor — position: relative —
 	// so the bubble resolves against the button, not the page.
 	PartBadge = widget.Part("badge")
+	// PartDanger is the alert/error surface variant for PartBadge (red Danger
+	// fill instead of AccentInverse amber).
+	PartDanger = widget.Part("danger")
 )
 
 var (
-	clsBadge = NameCountBadge.Class(PartBadge)
+	clsBadge  = NameCountBadge.Class(PartBadge)
+	clsDanger = NameCountBadge.Class(PartDanger)
 )
 
 // CountBadge is a notification bubble: a count riding the top-end corner of
@@ -34,13 +38,21 @@ type CountBadge struct {
 	Element
 	Count   *SignalString
 	Visible *SignalBool
+	// Danger marks the bubble as an alert/error count (red Danger surface
+	// instead of AccentInverse amber), so it reads as a problem and keeps
+	// contrast even over an active AccentInverse nav item.
+	Danger bool
 }
 
 func (b *CountBadge) WidgetName() widget.Name { return NameCountBadge }
 func (b *CountBadge) WidgetKind() widget.Kind { return widget.Region }
 
 func (b *CountBadge) Render() *Element {
-	return Span().Set(clsBadge.AsAttr()).
+	cls := clsBadge.String()
+	if b.Danger {
+		cls += " " + clsDanger.String()
+	}
+	return Span().Class(cls).
 		BindText(b.Count).
 		BindStateFunc(widget.Open, func() bool { return b.Visible.Get() })
 }

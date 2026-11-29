@@ -21,9 +21,11 @@ import (
 	"webtyp.com/components/chipgrid"
 	"webtyp.com/components/contentcard"
 	"webtyp.com/components/datatable"
+	"webtyp.com/components/footerbutton"
 	"webtyp.com/components/herobanner"
 	"webtyp.com/components/infobar"
 	"webtyp.com/components/modaldialog"
+	"webtyp.com/components/pagedots"
 	"webtyp.com/components/scheduleeditor"
 	"webtyp.com/components/searchbar"
 	"webtyp.com/components/segmentedcontrol"
@@ -359,6 +361,8 @@ func TestEveryPackageEmits(t *testing.T) {
 		&cellgrid.CellGrid{},
 		&stepaccordion.StepAccordion{},
 		&chipgrid.ChipGrid{},
+		&footerbutton.FooterButton{},
+		&pagedots.PageDots{},
 		&weekgrid.WeekGrid{},
 	}
 
@@ -399,6 +403,8 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"cellgrid":         &cellgrid.CellGrid{},
 		"stepaccordion":    &stepaccordion.StepAccordion{},
 		"chipgrid":         &chipgrid.ChipGrid{},
+		"footerbutton":     &footerbutton.FooterButton{},
+		"pagedots":         &pagedots.PageDots{},
 		"weekgrid":         &weekgrid.WeekGrid{},
 	}
 

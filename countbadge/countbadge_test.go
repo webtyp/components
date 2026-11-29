@@ -43,6 +43,9 @@ func TestCountBadge_VisibilityIsAState(t *testing.T) {
 	if !strings.Contains(cssStr, `.countbadge__badge[data-open="true"]`) {
 		t.Error("expected the stylesheet to reveal the badge on data-open, got:\n" + cssStr)
 	}
+	if !strings.Contains(cssStr, `.countbadge__danger`) {
+		t.Error("expected the stylesheet to style danger badges with .countbadge__danger, got:\n" + cssStr)
+	}
 }
 
 // TestCountBadge_BadgeIsOutOfFlow is the regression net for the defect that

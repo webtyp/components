@@ -19,10 +19,11 @@ const badgeChars = 16
 const NameTargetList = widget.Name("targetlist")
 
 const (
-	PartRow   = widget.Part("row")
-	PartBadge = widget.Part("badge")
-	PartLabel = widget.Part("label")
-	PartList  = widget.Part("list")
+	PartRow      = widget.Part("row")
+	PartBadge    = widget.Part("badge")
+	PartLabel    = widget.Part("label")
+	PartList     = widget.Part("list")
+	PartAlertDot = widget.Part("alert-dot")
 )
 
 var (
@@ -31,6 +32,7 @@ var (
 	clsRow      = NameTargetList.Class(PartRow)
 	clsLabel    = NameTargetList.Class(PartLabel)
 	clsBadge    = NameTargetList.Class(PartBadge)
+	clsAlertDot = NameTargetList.Class(PartAlertDot)
 )
 
 // Item is model.Item, not a copy: a shared shape means crudview.filter's
@@ -229,6 +231,8 @@ func (t *TargetList) buildRowEl(st *rowState) *Element {
 
 	row.Child(r.Check)
 	row.Child(Span().Set(clsLabel.AsAttr()).BindText(st.label))
+	row.Child(Span().Set(clsAlertDot.AsAttr()).
+		BindStateFunc(widget.Open, func() bool { return st.tone.Get() == "danger" }))
 	// The badge mounts once and hides on empty, instead of existing
 	// conditionally: a conditional would need a new node exactly when the
 	// description flips empty↔set, which is the same staleness this change
@@ -238,14 +242,15 @@ func (t *TargetList) buildRowEl(st *rowState) *Element {
 			return Span().Set(clsBadge.AsAttr()).
 				BindAttr("title", st.desc).
 				BindAttr("data-toned", DeriveString(func() string {
-					if st.tone.Get() != "" {
+					t := st.tone.Get()
+					if t != "" && t != "danger" {
 						return "1"
 					}
 					return ""
 				})).
 				BindStyleProp("--tone-color", DeriveString(func() string {
 					t := st.tone.Get()
-					if t == "" {
+					if t == "" || t == "danger" {
 						return ""
 					}
 					if t[0] == '#' {
