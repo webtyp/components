@@ -40,6 +40,46 @@
       "",
       ""
     ],
+    "Apply": [
+      "Aplicar",
+      "应用",
+      "लागू करें",
+      "تطبيق",
+      "Aplicar",
+      "Appliquer",
+      "Anwenden",
+      "Применить"
+    ],
+    "Delete": [
+      "Eliminar",
+      "删除",
+      "हटाएं",
+      "حذف",
+      "Excluir",
+      "Supprimer",
+      "Löschen",
+      "Удалить"
+    ],
+    "Move": [
+      "Mover",
+      "移动",
+      "स्थानांतरित करें",
+      "نقل",
+      "Mover",
+      "Déplacer",
+      "Verschieben",
+      "Переместить"
+    ],
+    "Repeat": [
+      "Repetir",
+      "重复",
+      "दोहराएं",
+      "تكرار",
+      "Repetir",
+      "Répéter",
+      "Wiederholen",
+      "Повторить"
+    ],
     "Birth date": [
       "Fecha de nacimiento",
       "出生日期",

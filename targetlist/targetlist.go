@@ -13,7 +13,7 @@ import (
 
 // badgeChars is the badge's budget, calibrated against the --chip-width the
 // skin gives it. Truncate counts the three-byte ellipsis inside this number.
-const badgeChars = 16
+const badgeChars = 22
 
 // NameTargetList is the widget identity.
 const NameTargetList = widget.Name("targetlist")

@@ -1,15 +1,21 @@
 // Package weekgrid is a pure weekly time-band grid component: open weekdays in
-// columns, establishment opening hours on the vertical axis, and direct pointer
-// gestures to create, move, resize, or tap time bands.
+// columns, establishment opening hours on the vertical axis, click on an empty
+// day to create a default 3-hour band, and tap a band to reveal top/bottom
+// resize handles plus a floating contextual FloatBar (Move, Repeat, Edit, Delete).
 //
 // It knows nothing about router, orm, or domain modules: the host supplies Days
-// and Bands, and persists changes in OnCreate, OnChange, and OnTap.
+// and Bands, and persists changes in OnCreate, OnChange, OnRepeat, OnTap, and OnDelete.
 package weekgrid
 
 import (
+	"webtyp.com/components/floatbar"
 	. "webtyp.com/dom"
 	"webtyp.com/fmt"
 	. "webtyp.com/html"
+	"webtyp.com/icons/pencil"
+	"webtyp.com/icons/trash"
+	"webtyp.com/lang"
+	"webtyp.com/svg"
 	"webtyp.com/time"
 	"webtyp.com/widget"
 )
@@ -17,21 +23,39 @@ import (
 // NameWeekGrid is the widget identity.
 const NameWeekGrid = widget.Name("weekgrid")
 
+// Stable button names for user stories and automated tests.
 const (
-	PartCorner   = widget.Part("corner")
-	PartDays     = widget.Part("days")
-	PartDayHead  = widget.Part("day-head")
-	PartHours    = widget.Part("hours")
-	PartHourLbl  = widget.Part("hour-lbl")
-	PartCanvas   = widget.Part("canvas")
-	PartCol      = widget.Part("col")
-	PartClosed   = widget.Part("closed")
-	PartBand     = widget.Part("band")
-	PartBandBad  = widget.Part("band-bad")
-	PartBandTime = widget.Part("band-time")
-	PartBandName = widget.Part("band-name")
-	PartHandle   = widget.Part("handle")
-	PartRange    = widget.Part("range")
+	ButtonMove        = "wg-move"
+	ButtonRepeat      = "wg-repeat"
+	ButtonRepeatApply = "wg-repeat-apply"
+	ButtonEdit        = "wg-edit"
+	ButtonDelete      = "wg-delete"
+)
+
+// ButtonRepeatDay returns the stable button name for a weekday toggle in the Repeat bar.
+func ButtonRepeatDay(weekday int) string {
+	return "wg-repeat-day-" + fmt.Convert(weekday).String()
+}
+
+const (
+	PartCorner      = widget.Part("corner")
+	PartDays        = widget.Part("days")
+	PartDayHead     = widget.Part("day-head")
+	PartHours       = widget.Part("hours")
+	PartHourLbl     = widget.Part("hour-lbl")
+	PartCanvas      = widget.Part("canvas")
+	PartCol         = widget.Part("col")
+	PartGuide       = widget.Part("guide")
+	PartClosed      = widget.Part("closed")
+	PartBandWrap    = widget.Part("band-wrap")
+	PartBand        = widget.Part("band")
+	PartBandBad     = widget.Part("band-bad")
+	PartBandName    = widget.Part("band-name")
+	PartHandle      = widget.Part("handle")
+	PartRepeatPanel = widget.Part("repeat-panel")
+	PartRepeatDay   = widget.Part("repeat-day")
+	PartRepeatDayOn = widget.Part("repeat-day-on")
+	PartRepeatApply = widget.Part("repeat-apply")
 )
 
 var (
@@ -45,15 +69,19 @@ var (
 	// ClsCanvas is the interactive time-band canvas class for user stories and tests.
 	ClsCanvas   = clsCanvas
 	clsCol      = NameWeekGrid.Class(PartCol)
+	clsGuide    = NameWeekGrid.Class(PartGuide)
 	clsClosed   = NameWeekGrid.Class(PartClosed)
+	clsBandWrap = NameWeekGrid.Class(PartBandWrap)
 	clsBand     = NameWeekGrid.Class(PartBand)
 	// ClsBand is the scheduled band button class for user stories and tests.
-	ClsBand     = clsBand
-	clsBandBad  = NameWeekGrid.Class(PartBandBad)
-	clsBandTime = NameWeekGrid.Class(PartBandTime)
-	clsBandName = NameWeekGrid.Class(PartBandName)
-	clsHandle   = NameWeekGrid.Class(PartHandle)
-	clsRange    = NameWeekGrid.Class(PartRange)
+	ClsBand         = clsBand
+	clsBandBad      = NameWeekGrid.Class(PartBandBad)
+	clsBandName     = NameWeekGrid.Class(PartBandName)
+	clsHandle       = NameWeekGrid.Class(PartHandle)
+	clsRepeatPanel  = NameWeekGrid.Class(PartRepeatPanel)
+	clsRepeatDay    = NameWeekGrid.Class(PartRepeatDay)
+	clsRepeatDayOn  = NameWeekGrid.Class(PartRepeatDayOn)
+	clsRepeatApply  = NameWeekGrid.Class(PartRepeatApply)
 )
 
 // Day describes one open weekday column of the grid.
@@ -97,22 +125,35 @@ type dragState struct {
 	moved     bool
 }
 
-// WeekGrid renders a weekly hour-band grid with direct drag gestures.
+// WeekGrid renders a weekly hour-band grid with click-to-create (3h default),
+// tap-to-select resize handles, and a floating contextual FloatBar.
 type WeekGrid struct {
 	Element
 
-	Days           []Day
-	Bands          []Band
-	StepMin        int    // snap step in minutes (defaults to 30)
-	BandButtonName string // optional stable name attr on each band button for stories/tests
+	Days               []Day
+	Bands              []Band
+	StepMin            int      // snap step in minutes (defaults to 30)
+	DefaultDurationMin int      // default duration for click-to-create (defaults to 180 = 3h)
+	HorizontalLabels   bool     // when true, band labels render horizontally instead of rotated 90°
+	BandButtonName     string   // optional stable name attr on each band button for stories/tests
+	DeleteButtonName   string   // optional stable name attr on FloatBar's delete button (defaults to ButtonDelete)
+	MoveIcon           svg.Icon // optional icon for Move action in FloatBar
 
 	OnCreate func(day, startMin, endMin int)
 	OnChange func(id string, day, startMin, endMin int)
+	OnRepeat func(band Band, targetDays []int)
 	OnTap    func(band Band)
+	OnDelete func(band Band)
+
+	selectedID string
+	moveMode   bool
+	repeatOpen bool
+	repeatDays []int // slice, never map (TinyGo/WASM rule)
 
 	drag        dragState
+	hoursNodes  *SignalNodes
 	canvasNodes *SignalNodes
-	rangeText   *SignalString
+	floatNodes  *SignalNodes
 }
 
 func (w *WeekGrid) WidgetName() widget.Name { return NameWeekGrid }
@@ -125,6 +166,13 @@ func (w *WeekGrid) step() int {
 		return 30
 	}
 	return w.StepMin
+}
+
+func (w *WeekGrid) defaultDuration() int {
+	if w.DefaultDurationMin <= 0 {
+		return 180
+	}
+	return w.DefaultDurationMin
 }
 
 func (w *WeekGrid) windowBounds() (minOpen, maxClose int) {
@@ -163,61 +211,71 @@ func (w *WeekGrid) dayAt(weekday int) (Day, bool) {
 	return Day{}, false
 }
 
-// Render builds the weekly grid: header row, left hour rail, and interactive day columns.
+func (w *WeekGrid) bandByID(id string) (Band, bool) {
+	for _, b := range w.Bands {
+		if b.ID == id {
+			return b, true
+		}
+	}
+	return Band{}, false
+}
+
+func (w *WeekGrid) hasRepeatDay(weekday int) bool {
+	for _, d := range w.repeatDays {
+		if d == weekday {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *WeekGrid) toggleRepeatDay(weekday int) {
+	for i, d := range w.repeatDays {
+		if d == weekday {
+			w.repeatDays = append(w.repeatDays[:i], w.repeatDays[i+1:]...)
+			return
+		}
+	}
+	w.repeatDays = append(w.repeatDays, weekday)
+}
+
+// Render builds the weekly grid: header row, left hour rail, interactive day columns,
+// and the contextual FloatBar overlay.
 func (w *WeekGrid) Render() *Element {
 	if len(w.Days) == 0 {
 		return Div().Set(clsRoot.AsAttr())
 	}
 	minOpen, maxClose := w.windowBounds()
-	totalMin := maxClose - minOpen
-
-	w.rangeText = NewString("")
-	rangeBar := Div().Set(clsRange.AsAttr()).BindText(w.rangeText)
 
 	daysHdr := Div().Set(clsDays.AsAttr()).
 		StyleProp("display", "grid").
 		StyleProp("grid-template-columns", fmt.Sprintf("repeat(%d, minmax(0, 1fr))", len(w.Days)))
 	for _, d := range w.Days {
-		daysHdr.Child(Div().Set(clsDayHead.AsAttr()).Text(d.Label))
+		daysHdr.Child(Div().Set(clsDayHead.AsAttr()).
+			StyleProp("letter-spacing", "0.04em").
+			StyleProp("text-transform", "uppercase").
+			Text(d.Label))
 	}
 
-	hoursRail := Div().Set(clsHours.AsAttr()).
+	w.hoursNodes = NewNodes(w.buildHourLabels(minOpen, maxClose)...)
+	hoursTrack := Div().
 		StyleProp("position", "relative").
-		StyleProp("height", "380px")
-	firstH := (minOpen + 59) / 60
-	lastH := maxClose / 60
-	for h := firstH; h <= lastH; h++ {
-		m := h * 60
-		if m < minOpen || m > maxClose {
-			continue
-		}
-		pct := float64(m-minOpen) * 100.0 / float64(totalMin)
-		lbl := Div().Set(clsHourLbl.AsAttr()).
-			Text(time.FormatMinutes(m)).
-			StyleProp("position", "absolute").
-			StyleProp("left", "0").
-			StyleProp("right", "4px").
-			StyleProp("text-align", "right")
-		switch m {
-		case minOpen:
-			lbl.StyleProp("top", "2px")
-		case maxClose:
-			lbl.StyleProp("bottom", "2px")
-		default:
-			lbl.StyleProp("top", fmt.Sprintf("%.2f%%", pct)).
-				StyleProp("transform", "translateY(-50%)")
-		}
-		hoursRail.Child(lbl)
-	}
+		StyleProp("height", "380px").
+		BindChildren(w.hoursNodes)
+	hoursRail := Div().Set(clsHours.AsAttr()).
+		StyleProp("padding", "10px 0").
+		Child(hoursTrack)
 
 	w.canvasNodes = NewNodes(w.buildColumns(minOpen, maxClose)...)
+	w.floatNodes = NewNodes(w.buildFloatOverlay(minOpen, maxClose)...)
+
 	canvas := Div().Set(clsCanvas.AsAttr()).
 		StyleProp("position", "relative").
 		StyleProp("height", "380px").
 		StyleProp("display", "grid").
 		StyleProp("grid-template-columns", fmt.Sprintf("repeat(%d, minmax(0, 1fr))", len(w.Days))).
 		StyleProp("touch-action", "none").
-		StyleProp("cursor", "crosshair").
+		StyleProp("cursor", "pointer").
 		BindChildren(w.canvasNodes).
 		OnPointerDown(func(e Event) { w.onCanvasDown(e, minOpen, maxClose) }).
 		OnPointerMove(func(e Event) { w.onCanvasMove(e, minOpen, maxClose) }).
@@ -227,29 +285,205 @@ func (w *WeekGrid) Render() *Element {
 				w.finishDrag(minOpen, maxClose)
 			}
 		})
+	canvasWrap := Div().
+		StyleProp("padding", "10px 0").
+		Child(canvas)
 
 	grid := Div().Set(clsRoot.AsAttr()).
 		StyleProp("display", "grid").
-		StyleProp("grid-template-columns", "36px minmax(0, 1fr)").
-		StyleProp("grid-template-rows", "24px minmax(0, 1fr)").
+		StyleProp("grid-template-columns", "48px minmax(0, 1fr)").
+		StyleProp("grid-template-rows", "36px minmax(0, 1fr)").
 		StyleProp("overflow", "hidden").
 		StyleProp("user-select", "none").
 		Child(
 			Div().Set(clsCorner.AsAttr()),
 			daysHdr,
 			hoursRail,
-			canvas,
+			canvasWrap,
 		)
 
-	return Div().Child(rangeBar, grid)
+	floatLayer := Div().
+		StyleProp("position", "absolute").
+		StyleProp("inset", "0").
+		StyleProp("pointer-events", "none").
+		StyleProp("z-index", "10").
+		BindChildren(w.floatNodes)
+
+	return Div().
+		StyleProp("position", "relative").
+		Child(grid, floatLayer)
 }
 
-func (w *WeekGrid) buildColumns(minOpen, maxClose int) []*Element {
+func (w *WeekGrid) buildFloatOverlay(minOpen, maxClose int) []*Element {
 	totalMin := maxClose - minOpen
-	hourPct := 60.0 * 100.0 / float64(totalMin)
-	out := make([]*Element, 0, len(w.Days))
+	if totalMin <= 0 {
+		return nil
+	}
 
-	// Build working copy of bands including any in-flight drag preview.
+	// Active drag (create, resize, or move): show dynamic single status pill right above the band.
+	if w.drag.kind != dragNone {
+		d, ok := w.dayAt(w.drag.day)
+		if !ok {
+			return nil
+		}
+		status := d.Label + " · " + time.FormatMinutes(w.drag.startMin) + "–" + time.FormatMinutes(w.drag.endMin)
+		topPx := w.floatTopPx(w.drag.startMin, minOpen, totalMin)
+		return []*Element{
+			Div().
+				StyleProp("position", "absolute").
+				StyleProp("top", fmt.Sprintf("%dpx", topPx)).
+				StyleProp("left", "50%").
+				StyleProp("transform", "translateX(-50%)").
+				StyleProp("pointer-events", "none").
+				Child((&floatbar.FloatBar{Status: status}).Render()),
+		}
+	}
+
+	// Rest state: show contextual FloatBar above the selected band.
+	if w.selectedID == "" {
+		return nil
+	}
+	band, ok := w.bandByID(w.selectedID)
+	if !ok {
+		return nil
+	}
+	topPx := w.floatTopPx(band.StartMin, minOpen, totalMin)
+
+	delName := w.DeleteButtonName
+	if delName == "" {
+		delName = ButtonDelete
+	}
+
+	var actions []floatbar.Action
+	actions = append(actions, floatbar.Action{
+		Name:   ButtonMove,
+		Label:  lang.Translate("Move").String(),
+		Icon:   w.MoveIcon,
+		Active: w.moveMode,
+		OnClick: func() {
+			w.moveMode = !w.moveMode
+			w.repeatOpen = false
+			w.repaintAll(minOpen, maxClose)
+		},
+	})
+	if w.OnRepeat != nil && len(w.Days) > 1 {
+		actions = append(actions, floatbar.Action{
+			Name:   ButtonRepeat,
+			Label:  lang.Translate("Repeat").String(),
+			Active: w.repeatOpen,
+			OnClick: func() {
+				w.repeatOpen = !w.repeatOpen
+				w.moveMode = false
+				if !w.repeatOpen {
+					w.repeatDays = nil
+				}
+				w.repaintAll(minOpen, maxClose)
+			},
+		})
+	}
+	if w.OnTap != nil {
+		bCopy := band
+		actions = append(actions, floatbar.Action{
+			Name:  ButtonEdit,
+			Label: lang.Translate("Edit").String(),
+			Icon:  pencil.Ref,
+			OnClick: func() {
+				w.selectedID = ""
+				w.moveMode = false
+				w.repeatOpen = false
+				w.repaintAll(minOpen, maxClose)
+				w.OnTap(bCopy)
+			},
+		})
+	}
+	if w.OnDelete != nil {
+		bCopy := band
+		actions = append(actions, floatbar.Action{
+			Name:  delName,
+			Label: lang.Translate("Delete").String(),
+			Icon:  trash.Ref,
+			OnClick: func() {
+				w.selectedID = ""
+				w.moveMode = false
+				w.repeatOpen = false
+				w.repaintAll(minOpen, maxClose)
+				w.OnDelete(bCopy)
+			},
+		})
+	}
+
+	info := time.FormatMinutes(band.StartMin) + "–" + time.FormatMinutes(band.EndMin)
+	if d, ok := w.dayAt(band.Day); ok && d.Label != "" {
+		info = d.Label + " · " + info
+	}
+
+	wrap := Div().
+		StyleProp("position", "absolute").
+		StyleProp("top", fmt.Sprintf("%dpx", topPx)).
+		StyleProp("left", "50%").
+		StyleProp("transform", "translateX(-50%)").
+		StyleProp("display", "flex").
+		StyleProp("flex-direction", "column").
+		StyleProp("align-items", "center").
+		StyleProp("gap", "4px").
+		StyleProp("pointer-events", "auto").
+		Child((&floatbar.FloatBar{Info: info, Actions: actions}).Render())
+
+	if w.repeatOpen {
+		panel := Div().Set(clsRepeatPanel.AsAttr())
+		for _, day := range w.Days {
+			if day.Weekday == band.Day {
+				continue
+			}
+			wd := day.Weekday
+			cls := clsRepeatDay.String()
+			if w.hasRepeatDay(wd) {
+				cls += " " + clsRepeatDayOn.String()
+			}
+			panel.Child(Button().Class(cls).
+				Attr("type", "button").
+				Attr("name", ButtonRepeatDay(wd)).
+				Text(day.Label).
+				OnClick(func(e Event) {
+					e.StopPropagation()
+					w.toggleRepeatDay(wd)
+					w.repaintFloat(minOpen, maxClose)
+				}))
+		}
+		bCopy := band
+		panel.Child(Button().Set(clsRepeatApply.AsAttr()).
+			Attr("type", "button").
+			Attr("name", ButtonRepeatApply).
+			Text(lang.Translate("Apply").String()).
+			OnClick(func(e Event) {
+				e.StopPropagation()
+				if len(w.repeatDays) == 0 {
+					return
+				}
+				daysCopy := make([]int, len(w.repeatDays))
+				copy(daysCopy, w.repeatDays)
+				w.repeatOpen = false
+				w.repeatDays = nil
+				w.selectedID = ""
+				w.repaintAll(minOpen, maxClose)
+				w.OnRepeat(bCopy, daysCopy)
+			}))
+		wrap.Child(panel)
+	}
+
+	return []*Element{wrap}
+}
+
+func (w *WeekGrid) floatTopPx(startMin, minOpen, totalMin int) int {
+	bandTopPx := 36 + 10 + (startMin-minOpen)*380/totalMin
+	top := bandTopPx - 42
+	if top < 2 {
+		top = 2
+	}
+	return top
+}
+
+func (w *WeekGrid) workingBands() []Band {
 	bands := make([]Band, len(w.Bands))
 	copy(bands, w.Bands)
 	if w.drag.kind == dragCreate {
@@ -264,13 +498,98 @@ func (w *WeekGrid) buildColumns(minOpen, maxClose int) []*Element {
 			}
 		}
 	}
+	return bands
+}
 
-	for _, d := range w.Days {
+func appendUniqueMin(mins []int, m int) []int {
+	for _, existing := range mins {
+		if existing == m {
+			return mins
+		}
+	}
+	return append(mins, m)
+}
+
+// guideMinutes returns the sorted distinct minutes where bands start or end
+// (within [minOpen, maxClose]). When the week has no bands yet, it falls back
+// to whole hours plus bounds so an empty canvas still shows a clear reference.
+func (w *WeekGrid) guideMinutes(minOpen, maxClose int) []int {
+	var mins []int
+	for _, b := range w.workingBands() {
+		if b.StartMin >= minOpen && b.StartMin <= maxClose {
+			mins = appendUniqueMin(mins, b.StartMin)
+		}
+		if b.EndMin >= minOpen && b.EndMin <= maxClose {
+			mins = appendUniqueMin(mins, b.EndMin)
+		}
+	}
+	if len(mins) == 0 {
+		firstH := (minOpen + 59) / 60
+		lastH := maxClose / 60
+		for h := firstH; h <= lastH; h++ {
+			m := h * 60
+			if m >= minOpen && m <= maxClose {
+				mins = appendUniqueMin(mins, m)
+			}
+		}
+		mins = appendUniqueMin(mins, minOpen)
+		mins = appendUniqueMin(mins, maxClose)
+	}
+	// Insertion sort ascending (no stdlib sort / no map for TinyGo/WASM).
+	for i := 1; i < len(mins); i++ {
+		for j := i; j > 0 && mins[j-1] > mins[j]; j-- {
+			mins[j-1], mins[j] = mins[j], mins[j-1]
+		}
+	}
+	return mins
+}
+
+func (w *WeekGrid) buildHourLabels(minOpen, maxClose int) []*Element {
+	totalMin := maxClose - minOpen
+	if totalMin <= 0 {
+		return nil
+	}
+	mins := w.guideMinutes(minOpen, maxClose)
+	mins = appendUniqueMin(mins, minOpen)
+	mins = appendUniqueMin(mins, maxClose)
+	for i := 1; i < len(mins); i++ {
+		for j := i; j > 0 && mins[j-1] > mins[j]; j-- {
+			mins[j-1], mins[j] = mins[j], mins[j-1]
+		}
+	}
+	out := make([]*Element, 0, len(mins))
+	for _, m := range mins {
+		pct := float64(m-minOpen) * 100.0 / float64(totalMin)
+		lbl := Div().Set(clsHourLbl.AsAttr()).
+			Text(time.FormatMinutes(m)).
+			StyleProp("position", "absolute").
+			StyleProp("left", "0").
+			StyleProp("right", "8px").
+			StyleProp("text-align", "right").
+			StyleProp("font-variant-numeric", "tabular-nums").
+			StyleProp("line-height", "1").
+			StyleProp("top", fmt.Sprintf("%.2f%%", pct)).
+			StyleProp("transform", "translateY(-50%)")
+		out = append(out, lbl)
+	}
+	return out
+}
+
+func (w *WeekGrid) buildColumns(minOpen, maxClose int) []*Element {
+	totalMin := maxClose - minOpen
+	guides := w.guideMinutes(minOpen, maxClose)
+	out := make([]*Element, 0, len(w.Days)+len(guides))
+
+	// Build working copy of bands including any in-flight drag preview.
+	bands := w.workingBands()
+
+	for i, d := range w.Days {
 		col := Div().Set(clsCol.AsAttr()).
 			StyleProp("position", "relative").
-			StyleProp("height", "100%").
-			StyleProp("background-image", "linear-gradient(to bottom, var(--color-outline) 1px, transparent 1px)").
-			StyleProp("background-size", fmt.Sprintf("100%% %.4f%%", hourPct))
+			StyleProp("height", "100%")
+		if i == 0 {
+			col.StyleProp("border-inline-start", "none")
+		}
 
 		if d.CloseMin < maxClose {
 			topPct := float64(d.CloseMin-minOpen) * 100.0 / float64(totalMin)
@@ -290,16 +609,31 @@ func (w *WeekGrid) buildColumns(minOpen, maxClose int) []*Element {
 			}
 		}
 		lanes := LayoutDay(dayBands)
-		for i, b := range dayBands {
-			ln := lanes[i]
-			col.Child(w.renderBand(b, d, ln, minOpen, totalMin))
+		for idx, b := range dayBands {
+			ln := lanes[idx]
+			col.Child(w.renderBand(b, d, ln, minOpen, maxClose, totalMin))
 		}
 		out = append(out, col)
+	}
+
+	// Horizontal guide lines spanning the entire week ONLY at band start/end hours
+	// (including non-exact minutes like 08:30 or 17:30), sitting behind opaque bands.
+	for _, m := range guides {
+		pct := float64(m-minOpen) * 100.0 / float64(totalMin)
+		out = append(out, Div().Set(clsGuide.AsAttr()).
+			Attr("data-guide-min", fmt.Convert(m).String()).
+			StyleProp("position", "absolute").
+			StyleProp("left", "0").
+			StyleProp("right", "0").
+			StyleProp("top", fmt.Sprintf("%.2f%%", pct)).
+			StyleProp("height", "0").
+			StyleProp("pointer-events", "none").
+			StyleProp("z-index", "1"))
 	}
 	return out
 }
 
-func (w *WeekGrid) renderBand(b Band, d Day, ln Lane, minOpen, totalMin int) *Element {
+func (w *WeekGrid) renderBand(b Band, d Day, ln Lane, minOpen, maxClose, totalMin int) *Element {
 	band := b
 	topPct := float64(band.StartMin-minOpen) * 100.0 / float64(totalMin)
 	heightPct := float64(band.EndMin-band.StartMin) * 100.0 / float64(totalMin)
@@ -318,55 +652,75 @@ func (w *WeekGrid) renderBand(b Band, d Day, ln Lane, minOpen, totalMin int) *El
 		title = band.Label + " · " + title
 	}
 
-	isDraggingThis := w.drag.kind != dragNone && w.drag.moved &&
-		(w.drag.bandID == band.ID || (w.drag.kind == dragCreate && band.ID == "__draft__"))
+	isSelected := band.ID != "__draft__" && band.ID == w.selectedID
+	cursor := "pointer"
+	if isSelected && w.moveMode {
+		cursor = "grab"
+	}
+
+	wrap := Div().Set(clsBandWrap.AsAttr()).
+		StyleProp("position", "absolute").
+		StyleProp("top", fmt.Sprintf("%.2f%%", topPct)).
+		StyleProp("height", fmt.Sprintf("%.2f%%", heightPct)).
+		StyleProp("left", fmt.Sprintf("calc(%.2f%% + 2px)", leftPct)).
+		StyleProp("width", fmt.Sprintf("calc(%.2f%% - 4px)", laneW)).
+		StyleProp("z-index", "2")
+	if isSelected {
+		wrap.StyleProp("z-index", "3")
+	}
 
 	el := Button().Set(cls.AsAttr()).
 		Attr("type", "button").
 		Attr("data-day", fmt.Convert(band.Day).String()).
 		Attr("title", title).
-		StyleProp("position", "absolute").
-		StyleProp("top", fmt.Sprintf("%.2f%%", topPct)).
-		StyleProp("height", fmt.Sprintf("%.2f%%", heightPct)).
-		StyleProp("left", fmt.Sprintf("calc(%.2f%% + 1px)", leftPct)).
-		StyleProp("width", fmt.Sprintf("calc(%.2f%% - 2px)", laneW)).
+		StyleProp("position", "relative").
+		StyleProp("width", "100%").
+		StyleProp("height", "100%").
 		StyleProp("display", "flex").
 		StyleProp("flex-direction", "column").
 		StyleProp("align-items", "center").
 		StyleProp("justify-content", "center").
-		StyleProp("overflow", "hidden").
-		StyleProp("cursor", "grab").
-		StyleProp("padding", "6px 2px").
-		StyleProp("gap", "4px").
-		StyleProp("z-index", "2")
+		StyleProp("overflow", "visible").
+		StyleProp("cursor", cursor).
+		StyleProp("padding", "6px 4px").
+		StyleProp("gap", "4px")
+	if isSelected {
+		el.Attr(widget.Selected.Key(), widget.Selected.Value())
+	}
 	if w.BandButtonName != "" && band.ID != "__draft__" {
 		el.Attr("name", w.BandButtonName)
 	}
 
-	topHandle := Div().Set(clsHandle.AsAttr()).
-		StyleProp("position", "absolute").StyleProp("top", "0").StyleProp("left", "0").StyleProp("right", "0").StyleProp("height", "7px").StyleProp("cursor", "ns-resize").
-		OnPointerDown(func(e Event) {
-			e.StopPropagation()
-			w.startBandDrag(dragResizeTop, band, band.StartMin)
-		})
-	botHandle := Div().Set(clsHandle.AsAttr()).
-		StyleProp("position", "absolute").StyleProp("bottom", "0").StyleProp("left", "0").StyleProp("right", "0").StyleProp("height", "7px").StyleProp("cursor", "ns-resize").
-		OnPointerDown(func(e Event) {
-			e.StopPropagation()
-			w.startBandDrag(dragResizeBottom, band, band.EndMin)
-		})
-
-	el.Child(topHandle)
-
-	if isDraggingThis {
-		el.StyleProp("justify-content", "space-between")
-		el.Child(Span().Set(clsBandTime.AsAttr()).Text(time.FormatMinutes(band.StartMin)).
-			StyleProp("flex", "none").StyleProp("font-size", "8px").StyleProp("line-height", "1").StyleProp("white-space", "nowrap"))
+	if isSelected {
+		topHandle := Div().Set(clsHandle.AsAttr()).
+			StyleProp("position", "absolute").
+			StyleProp("top", "-4px").
+			StyleProp("left", "20%").
+			StyleProp("right", "20%").
+			StyleProp("height", "8px").
+			StyleProp("cursor", "ns-resize").
+			StyleProp("z-index", "4").
+			OnPointerDown(func(e Event) {
+				e.StopPropagation()
+				w.startBandDrag(dragResizeTop, band, band.StartMin, minOpen, maxClose)
+			})
+		botHandle := Div().Set(clsHandle.AsAttr()).
+			StyleProp("position", "absolute").
+			StyleProp("bottom", "-4px").
+			StyleProp("left", "20%").
+			StyleProp("right", "20%").
+			StyleProp("height", "8px").
+			StyleProp("cursor", "ns-resize").
+			StyleProp("z-index", "4").
+			OnPointerDown(func(e Event) {
+				e.StopPropagation()
+				w.startBandDrag(dragResizeBottom, band, band.EndMin, minOpen, maxClose)
+			})
+		el.Child(topHandle, botHandle)
 	}
 
 	centerText := ""
 	if band.Label != "" {
-		// Presupuesto de caracteres proporcional al alto del bloque (380px / totalMin), con margen arriba y abajo.
 		pxH := (band.EndMin - band.StartMin) * 380 / totalMin
 		maxChars := (pxH - 16) / 7
 		if maxChars < 6 {
@@ -383,35 +737,49 @@ func (w *WeekGrid) renderBand(b Band, d Day, ln Lane, minOpen, totalMin int) *El
 		StyleProp("display", "flex").
 		StyleProp("align-items", "center").
 		StyleProp("justify-content", "center").
-		StyleProp("writing-mode", "vertical-rl").
-		StyleProp("transform", "rotate(180deg)").
 		StyleProp("white-space", "nowrap").
 		StyleProp("overflow", "hidden").
-		StyleProp("max-height", "100%")
-	el.Child(nameLbl)
-
-	if isDraggingThis {
-		el.Child(Span().Set(clsBandTime.AsAttr()).Text(time.FormatMinutes(band.EndMin)).
-			StyleProp("flex", "none").StyleProp("font-size", "8px").StyleProp("line-height", "1").StyleProp("white-space", "nowrap"))
+		StyleProp("max-height", "100%").
+		StyleProp("max-width", "100%")
+	if w.HorizontalLabels {
+		nameLbl.Attr("data-orient", "horizontal").
+			StyleProp("font-variant-numeric", "tabular-nums")
+	} else {
+		nameLbl.Attr("data-orient", "vertical").
+			StyleProp("writing-mode", "vertical-rl").
+			StyleProp("transform", "rotate(180deg)")
 	}
-
-	el.Child(botHandle)
+	el.Child(nameLbl)
 
 	if band.ID != "__draft__" {
 		el.OnPointerDown(func(e Event) {
 			e.StopPropagation()
-			w.startBandDrag(dragMove, band, band.StartMin)
+			if isSelected && w.moveMode {
+				w.startBandDrag(dragMove, band, band.StartMin, minOpen, maxClose)
+			}
 		}).OnClick(func(e Event) {
 			e.StopPropagation()
-			if !w.drag.moved && w.OnTap != nil {
-				w.OnTap(band)
+			if w.drag.moved {
+				return
 			}
+			if w.selectedID == band.ID {
+				w.selectedID = ""
+				w.moveMode = false
+				w.repeatOpen = false
+				w.repeatDays = nil
+			} else {
+				w.selectedID = band.ID
+				w.moveMode = false
+				w.repeatOpen = false
+				w.repeatDays = nil
+			}
+			w.repaintAll(minOpen, maxClose)
 		})
 	}
-	return el
+	return wrap.Child(el)
 }
 
-func (w *WeekGrid) startBandDrag(kind dragKind, b Band, anchor int) {
+func (w *WeekGrid) startBandDrag(kind dragKind, b Band, anchor, minOpen, maxClose int) {
 	w.drag = dragState{
 		kind:      kind,
 		bandID:    b.ID,
@@ -423,6 +791,7 @@ func (w *WeekGrid) startBandDrag(kind dragKind, b Band, anchor int) {
 		startMin:  b.StartMin,
 		endMin:    b.EndMin,
 	}
+	w.repaintFloat(minOpen, maxClose)
 }
 
 func (w *WeekGrid) pointerDayMin(e Event, minOpen, maxClose int) (Day, int, bool) {
@@ -453,28 +822,40 @@ func (w *WeekGrid) onCanvasDown(e Event, minOpen, maxClose int) {
 	if w.drag.kind != dragNone {
 		return
 	}
+	// Clicking empty space while a band is selected dismisses the selection cleanly.
+	if w.selectedID != "" {
+		w.selectedID = ""
+		w.moveMode = false
+		w.repeatOpen = false
+		w.repeatDays = nil
+		w.repaintAll(minOpen, maxClose)
+		return
+	}
 	d, m, ok := w.pointerDayMin(e, minOpen, maxClose)
 	if !ok || m >= d.CloseMin {
 		return
 	}
-	st := w.step()
-	end := m + st*2
+	dur := w.defaultDuration()
+	start := m
+	end := start + dur
 	if end > d.CloseMin {
 		end = d.CloseMin
+		start = end - dur
+		if start < d.OpenMin {
+			start = d.OpenMin
+		}
 	}
-	if end <= m {
+	if end <= start {
 		return
 	}
 	w.drag = dragState{
 		kind:      dragCreate,
 		day:       d.Weekday,
 		anchorMin: m,
-		startMin:  m,
+		startMin:  start,
 		endMin:    end,
-		moved:     true,
 	}
-	w.setRangePreview(d.Label, m, end)
-	w.repaint(minOpen, maxClose)
+	w.repaintAll(minOpen, maxClose)
 }
 
 func (w *WeekGrid) onCanvasMove(e Event, minOpen, maxClose int) {
@@ -486,27 +867,33 @@ func (w *WeekGrid) onCanvasMove(e Event, minOpen, maxClose int) {
 		return
 	}
 	st := w.step()
+	changed := false
 	switch w.drag.kind {
 	case dragCreate:
 		cd, ok := w.dayAt(w.drag.day)
 		if !ok {
 			return
 		}
-		a, b := w.drag.anchorMin, m
-		if a > b {
-			a, b = b, a
+		if m != w.drag.anchorMin {
+			a, b := w.drag.anchorMin, m
+			if a > b {
+				a, b = b, a
+			}
+			if b <= a {
+				b = a + st
+			}
+			if b > cd.CloseMin {
+				b = cd.CloseMin
+			}
+			if a >= b {
+				a = b - st
+			}
+			if a != w.drag.startMin || b != w.drag.endMin {
+				w.drag.moved = true
+				w.drag.startMin, w.drag.endMin = a, b
+				changed = true
+			}
 		}
-		if b <= a {
-			b = a + st
-		}
-		if b > cd.CloseMin {
-			b = cd.CloseMin
-		}
-		if a >= b {
-			a = b - st
-		}
-		w.drag.startMin, w.drag.endMin = a, b
-		w.setRangePreview(cd.Label, a, b)
 	case dragResizeTop:
 		cd, ok := w.dayAt(w.drag.day)
 		if !ok {
@@ -522,7 +909,7 @@ func (w *WeekGrid) onCanvasMove(e Event, minOpen, maxClose int) {
 		if ns != w.drag.startMin {
 			w.drag.moved = true
 			w.drag.startMin = ns
-			w.setRangePreview(cd.Label, ns, w.drag.endMin)
+			changed = true
 		}
 	case dragResizeBottom:
 		cd, ok := w.dayAt(w.drag.day)
@@ -539,7 +926,7 @@ func (w *WeekGrid) onCanvasMove(e Event, minOpen, maxClose int) {
 		if ne != w.drag.endMin {
 			w.drag.moved = true
 			w.drag.endMin = ne
-			w.setRangePreview(cd.Label, w.drag.startMin, ne)
+			changed = true
 		}
 	case dragMove:
 		dur := w.drag.origEnd - w.drag.origStart
@@ -559,10 +946,13 @@ func (w *WeekGrid) onCanvasMove(e Event, minOpen, maxClose int) {
 			w.drag.day = d.Weekday
 			w.drag.startMin = ns
 			w.drag.endMin = ne
-			w.setRangePreview(d.Label, ns, ne)
+			changed = true
 		}
 	}
-	w.repaint(minOpen, maxClose)
+	// Only repaint when a 30-min snapped step actually changed — zero per-pixel DOM thrashing.
+	if changed {
+		w.repaintAll(minOpen, maxClose)
+	}
 }
 
 func (w *WeekGrid) onCanvasUp(_ Event, minOpen, maxClose int) {
@@ -575,10 +965,8 @@ func (w *WeekGrid) onCanvasUp(_ Event, minOpen, maxClose int) {
 func (w *WeekGrid) finishDrag(minOpen, maxClose int) {
 	d := w.drag
 	w.drag = dragState{}
-	if w.rangeText != nil {
-		w.rangeText.Set("")
-	}
-	w.repaint(minOpen, maxClose)
+	w.moveMode = false
+	w.repaintAll(minOpen, maxClose)
 
 	switch d.kind {
 	case dragCreate:
@@ -592,15 +980,19 @@ func (w *WeekGrid) finishDrag(minOpen, maxClose int) {
 	}
 }
 
-func (w *WeekGrid) setRangePreview(dayLabel string, startMin, endMin int) {
-	if w.rangeText != nil {
-		w.rangeText.Set(dayLabel + " · " + time.FormatMinutes(startMin) + "–" + time.FormatMinutes(endMin))
+func (w *WeekGrid) repaintAll(minOpen, maxClose int) {
+	if w.hoursNodes != nil {
+		w.hoursNodes.Set(w.buildHourLabels(minOpen, maxClose))
 	}
-}
-
-func (w *WeekGrid) repaint(minOpen, maxClose int) {
 	if w.canvasNodes != nil {
 		w.canvasNodes.Set(w.buildColumns(minOpen, maxClose))
+	}
+	w.repaintFloat(minOpen, maxClose)
+}
+
+func (w *WeekGrid) repaintFloat(minOpen, maxClose int) {
+	if w.floatNodes != nil {
+		w.floatNodes.Set(w.buildFloatOverlay(minOpen, maxClose))
 	}
 }
 
@@ -622,68 +1014,59 @@ type Lane struct {
 	Count int
 }
 
-// LayoutDay assigns side-by-side lanes to overlapping bands in a single day.
-// Non-overlapping bands (e.g. 08:00–10:30 and 10:30–13:00) each take Count=1 (full width).
+// LayoutDay assigns side-by-side lanes to overlapping bands in one day column.
+// Non-overlapping bands get Count=1 (full column width); overlapping bands split
+// the column into equal lanes so every band remains visible and clickable.
 func LayoutDay(bands []Band) []Lane {
 	n := len(bands)
 	out := make([]Lane, n)
 	if n == 0 {
 		return out
 	}
-	// Build sorted index order by StartMin, then EndMin (insertion sort — no stdlib sort needed).
 	order := make([]int, n)
 	for i := range order {
 		order[i] = i
 	}
 	for i := 1; i < n; i++ {
-		key := order[i]
-		j := i - 1
-		for j >= 0 && (bands[order[j]].StartMin > bands[key].StartMin ||
-			(bands[order[j]].StartMin == bands[key].StartMin && bands[order[j]].EndMin > bands[key].EndMin)) {
-			order[j+1] = order[j]
-			j--
+		for j := i; j > 0; j-- {
+			a, b := bands[order[j-1]], bands[order[j]]
+			if a.StartMin > b.StartMin || (a.StartMin == b.StartMin && a.EndMin < b.EndMin) {
+				order[j-1], order[j] = order[j], order[j-1]
+			} else {
+				break
+			}
 		}
-		order[j+1] = key
 	}
-
-	var cluster []int
-	clusterEnd := -1
-	flush := func() {
-		if len(cluster) == 0 {
-			return
+	for start := 0; start < n; {
+		clusterEnd := bands[order[start]].EndMin
+		end := start + 1
+		for end < n && bands[order[end]].StartMin < clusterEnd {
+			if bands[order[end]].EndMin > clusterEnd {
+				clusterEnd = bands[order[end]].EndMin
+			}
+			end++
 		}
-		var colEnds []int
-		for _, idx := range cluster {
-			placed := -1
-			for c := range colEnds {
-				if colEnds[c] <= bands[idx].StartMin {
-					placed = c
+		var laneEnds []int
+		for k := start; k < end; k++ {
+			b := bands[order[k]]
+			slot := -1
+			for l, le := range laneEnds {
+				if le <= b.StartMin {
+					slot = l
+					laneEnds[l] = b.EndMin
 					break
 				}
 			}
-			if placed == -1 {
-				placed = len(colEnds)
-				colEnds = append(colEnds, bands[idx].EndMin)
-			} else {
-				colEnds[placed] = bands[idx].EndMin
+			if slot == -1 {
+				slot = len(laneEnds)
+				laneEnds = append(laneEnds, b.EndMin)
 			}
-			out[idx].Index = placed
+			out[order[k]].Index = slot
 		}
-		for _, idx := range cluster {
-			out[idx].Count = len(colEnds)
+		for k := start; k < end; k++ {
+			out[order[k]].Count = len(laneEnds)
 		}
-		cluster = cluster[:0]
+		start = end
 	}
-
-	for _, idx := range order {
-		if len(cluster) > 0 && bands[idx].StartMin >= clusterEnd {
-			flush()
-		}
-		cluster = append(cluster, idx)
-		if bands[idx].EndMin > clusterEnd {
-			clusterEnd = bands[idx].EndMin
-		}
-	}
-	flush()
 	return out
 }

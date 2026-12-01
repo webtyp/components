@@ -21,6 +21,7 @@ import (
 	"webtyp.com/components/chipgrid"
 	"webtyp.com/components/contentcard"
 	"webtyp.com/components/datatable"
+	"webtyp.com/components/floatbar"
 	"webtyp.com/components/footerbutton"
 	"webtyp.com/components/herobanner"
 	"webtyp.com/components/infobar"
@@ -39,6 +40,7 @@ import (
 	"webtyp.com/components/tapinfotip"
 	"webtyp.com/components/themetoggle"
 	"webtyp.com/components/weekgrid"
+	"webtyp.com/components/yeargrid"
 	"webtyp.com/css"
 	"webtyp.com/widget"
 )
@@ -361,9 +363,11 @@ func TestEveryPackageEmits(t *testing.T) {
 		&cellgrid.CellGrid{},
 		&stepaccordion.StepAccordion{},
 		&chipgrid.ChipGrid{},
+		&floatbar.FloatBar{},
 		&footerbutton.FooterButton{},
 		&pagedots.PageDots{},
 		&weekgrid.WeekGrid{},
+		&yeargrid.YearGrid{},
 	}
 
 	for _, c := range components {
@@ -403,9 +407,11 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"cellgrid":         &cellgrid.CellGrid{},
 		"stepaccordion":    &stepaccordion.StepAccordion{},
 		"chipgrid":         &chipgrid.ChipGrid{},
+		"floatbar":         &floatbar.FloatBar{},
 		"footerbutton":     &footerbutton.FooterButton{},
 		"pagedots":         &pagedots.PageDots{},
 		"weekgrid":         &weekgrid.WeekGrid{},
+		"yeargrid":         &yeargrid.YearGrid{},
 	}
 
 	stateMap := map[string]widget.State{

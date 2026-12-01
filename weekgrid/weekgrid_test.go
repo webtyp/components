@@ -57,3 +57,61 @@ func TestWeekGrid_RenderIncludesDaysAndBands(t *testing.T) {
 		}
 	}
 }
+
+func TestWeekGrid_LeftRailIncludesNonExactBandHours(t *testing.T) {
+	wg := &WeekGrid{
+		Days: []Day{
+			{Weekday: 1, Label: "Lun", OpenMin: 8 * 60, CloseMin: 17*60 + 30},
+			{Weekday: 6, Label: "Sáb", OpenMin: 8*60 + 30, CloseMin: 12*60 + 30},
+		},
+		Bands: []Band{
+			{ID: "b1", Day: 1, StartMin: 13 * 60, EndMin: 16*60 + 30, Label: "Marta"},
+			{ID: "b2", Day: 6, StartMin: 8*60 + 30, EndMin: 12*60 + 30, Label: "Matias"},
+		},
+	}
+	html := wg.Render().String()
+	for _, want := range []string{"08:00", "08:30", "12:30", "13:00", "16:30", "17:30", `data-guide-min='990'`} {
+		if !strings.Contains(html, want) {
+			t.Fatalf("left hour rail / guide missing %q:\n%s", want, html)
+		}
+	}
+	for _, unwanted := range []string{"09:30", "10:00", "14:30", "17:00"} {
+		if strings.Contains(html, unwanted) {
+			t.Fatalf("left hour rail should not include unused hour %q:\n%s", unwanted, html)
+		}
+	}
+}
+
+func TestWeekGrid_HorizontalLabelsOption(t *testing.T) {
+	vert := (&WeekGrid{
+		Days:  []Day{{Weekday: 1, Label: "Lun", OpenMin: 8 * 60, CloseMin: 17 * 60}},
+		Bands: []Band{{ID: "b1", Day: 1, StartMin: 8 * 60, EndMin: 12 * 60, Label: "Dra. Ana"}},
+	}).Render().String()
+	if !strings.Contains(vert, "data-orient='vertical'") {
+		t.Fatalf("default WeekGrid should use vertical labels:\n%s", vert)
+	}
+	horiz := (&WeekGrid{
+		Days:             []Day{{Weekday: 1, Label: "Lun", OpenMin: 8 * 60, CloseMin: 17 * 60}},
+		Bands:            []Band{{ID: "b1", Day: 1, StartMin: 8 * 60, EndMin: 17*60 + 30}},
+		HorizontalLabels: true,
+	}).Render().String()
+	if !strings.Contains(horiz, "data-orient='horizontal'") {
+		t.Fatalf("HorizontalLabels=true should use horizontal labels:\n%s", horiz)
+	}
+}
+
+func TestWeekGrid_SelectedBandShowsTimeInfoInFloatBar(t *testing.T) {
+	wg := &WeekGrid{
+		Days: []Day{
+			{Weekday: 1, Label: "Lun", OpenMin: 8 * 60, CloseMin: 17 * 60},
+		},
+		Bands: []Band{
+			{ID: "b1", Day: 1, StartMin: 13 * 60, EndMin: 16*60 + 30, Label: "Marta"},
+		},
+		selectedID: "b1",
+	}
+	html := wg.Render().String()
+	if !strings.Contains(html, "floatbar__info") || !strings.Contains(html, "Lun · 13:00–16:30") {
+		t.Fatalf("selected band floatbar missing exact time info:\n%s", html)
+	}
+}

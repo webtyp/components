@@ -39,15 +39,21 @@ func (m *ModalDialog) RenderCSS() *css.Stylesheet {
 		).
 		Part(PartHeader,
 			style.Row(style.Space2),
+			style.OneLine(),
+			style.CenterContent(),
 		).
 		Part(PartTitle,
 			style.Heading(),
+			style.Grow(),
 		).
 		Part(PartBody,
 			style.Stack(style.Space1),
 		).
 		Part(PartClose,
-			style.As(style.Panel),
+			style.Button(style.Subtle),
+			style.Round(style.RadiusSm),
+			style.PadInline(style.Space2),
+			style.KeepSize(),
 		).
 		Stylesheet()
 }
