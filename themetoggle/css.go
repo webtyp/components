@@ -21,10 +21,15 @@ func (t *ThemeToggle) RenderCSS() *css.Stylesheet {
 		).
 		// Quiet segments: the control sits inside a menu panel and must not
 		// outshine the content around it.
+		// Grow: the segments share the width the host gives the control, so in
+		// a column beside other preferences it reads as one even bar;
+		// CenterContent keeps each glyph in the middle of its share.
 		Part(PartOption,
 			style.Button(style.Subtle),
 			style.Round(style.RadiusFull),
 			style.Pad(style.Space1),
+			style.Grow(),
+			style.CenterContent(), // a grown segment keeps its glyph in the middle
 		).
 		Part(PartIcon, style.IconBox(style.IconSm)).
 		// The choice in effect is a raised segment, never a hidden sibling.

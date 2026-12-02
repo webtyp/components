@@ -67,9 +67,9 @@ func (m *UserMenu) RenderCSS() *css.Stylesheet {
 			style.ChipBox(),
 			style.CenterContent(),
 		).
+		// One preference under the other (theme, language).
 		Part(PartPrefs,
-			style.Row(style.Space2),
-			style.CenterContent(),
+			style.Stack(style.Space2),
 		).
 		Part(PartActions,
 			style.Row(style.Space1),

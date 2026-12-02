@@ -3,26 +3,22 @@
 package assistantpanel
 
 import (
-	"syscall/js"
-
+	"webtyp.com/dom"
 	"webtyp.com/fmt"
+	"webtyp.com/preferences"
 )
 
-const storageKeyPrefix = "webtyp.assistant.screen."
+// screenTools is, per screen, which tools the person left enabled in the assistant.
+var screenTools = preferences.OfThePerson("assistant-tools")
 
 func loadScreenConfig(screenKey string) ([]string, bool) {
 	if screenKey == "" {
 		return nil, false
 	}
-	ls := js.Global().Get("localStorage")
-	if !ls.Truthy() {
+	raw, ok := screenTools.For(screenKey).Get()
+	if !ok {
 		return nil, false
 	}
-	val := ls.Call("getItem", storageKeyPrefix+screenKey)
-	if val.IsNull() || val.IsUndefined() {
-		return nil, false
-	}
-	raw := val.String()
 	if raw == "" {
 		return []string{}, true
 	}
@@ -33,20 +29,7 @@ func saveScreenConfig(screenKey string, enabled []string) {
 	if screenKey == "" {
 		return
 	}
-	ls := js.Global().Get("localStorage")
-	if !ls.Truthy() {
-		return
+	if err := screenTools.For(screenKey).Set(fmt.JoinSlice(enabled, ",")); err != nil {
+		dom.Log(err)
 	}
-	ls.Call("setItem", storageKeyPrefix+screenKey, joinComma(enabled))
-}
-
-func joinComma(items []string) string {
-	var out string
-	for i, s := range items {
-		if i > 0 {
-			out += ","
-		}
-		out += s
-	}
-	return out
 }

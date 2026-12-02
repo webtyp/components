@@ -133,6 +133,7 @@ See [Component Catalog](docs/CATALOG.md) for full documentation.
 -   **AgeDate**: Birth date field that also accepts the age.
 -   **CountBadge**: Notification bubble on a button's top-end corner.
 -   **DataTable**: Data tables with headers and rows.
+-   **LanguagePicker**: The page's language choice among `lang.Offered()`; reloads the page in it.
 -   **ModalDialog**: Centered modal overlay with backdrop.
 -   **ScheduleEditor**: Weekly schedule template + per-date exceptions (pure editor).
 -   **SelectSearch**: Searchable dropdown with live filtering.

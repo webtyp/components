@@ -10,7 +10,7 @@ import (
 )
 
 func setUp() {
-	dom.LocalStorageDel(storageKey)
+	_ = theme.Forget()
 	dom.SetDocumentAttr("data-theme", "")
 	dom.SetDocumentAttr("style", "")
 }
@@ -40,7 +40,7 @@ func TestThemeToggle_Init_MarksSchemeInEffect(t *testing.T) {
 
 func TestThemeToggle_Init_RestoresSaved(t *testing.T) {
 	setUp()
-	dom.LocalStorageSet(storageKey, "light")
+	_ = theme.Set("light")
 
 	ts := &ThemeToggle{}
 	ts.Init(nil)

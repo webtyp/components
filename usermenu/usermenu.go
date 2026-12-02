@@ -90,10 +90,11 @@ type UserMenu struct {
 	// business making it for its host.
 	Fallback svg.Icon
 
-	// Preferences holds what the SHELL lets every user tune — the theme
-	// control platformd always puts here. Rendered between the roles and the
-	// actions. Optional; the panel simply omits the section.
-	Preferences Component
+	// Preferences holds what the SHELL lets every user tune — the theme and
+	// language controls platformd always puts here — one under the other.
+	// Rendered between the roles and the actions. Optional; the panel simply
+	// omits the section.
+	Preferences []Component
 
 	// Actions holds what the APP offers — a sign-out, a site picker.
 	// Optional; the panel simply omits the section.
@@ -142,8 +143,12 @@ func (m *UserMenu) Render() *Element {
 		panel.Child(roles)
 	}
 
-	if m.Preferences != nil {
-		panel.Child(Div().Set(clsPrefs.AsAttr()).Child(m.Preferences))
+	if len(m.Preferences) > 0 {
+		prefs := Div().Set(clsPrefs.AsAttr())
+		for _, c := range m.Preferences {
+			prefs.Child(c)
+		}
+		panel.Child(prefs)
 	}
 
 	if m.Actions != nil {

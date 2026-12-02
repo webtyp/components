@@ -8,6 +8,7 @@ import (
 
 	"webtyp.com/components/themetoggle"
 	"webtyp.com/components/usermenu"
+	"webtyp.com/dom"
 	"webtyp.com/html"
 )
 
@@ -56,7 +57,7 @@ func TestUserMenuPreferencesBeforeActions(t *testing.T) {
 	m := &usermenu.UserMenu{
 		Name:        "Ada",
 		Roles:       []string{"Admin"},
-		Preferences: html.Span().Text("PREFS"),
+		Preferences: []dom.Component{html.Span().Text("PREFS")},
 		Actions:     html.Span().Text("ACTIONS"),
 	}
 	m.Init(nil)

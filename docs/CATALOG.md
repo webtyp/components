@@ -165,6 +165,12 @@ the list root's `Open` state. `ApplyRow`/`ApplyHeader` paint the pieces.
 
 ---
 
+## [LanguagePicker](../languagepicker/README.md) — ✅ Slot-ready
+The page's language choice: a pill with the language in effect that unfolds the languages of `lang.Offered()` (the app's first) in the flow. Choosing one reloads the page in it. Renders nothing with one language.
+[Detailed Documentation →](../languagepicker/README.md)
+
+---
+
 ## [TapInfotip](../tapinfotip/README.md) — ✅ Slot-ready
 Help (ⓘ) for a form field: the text stays hidden until the button is tapped; the button and the panel share one id (`aria-controls`).
 [Detailed Documentation →](../tapinfotip/README.md)
@@ -173,7 +179,7 @@ Help (ⓘ) for a form field: the text stays hidden until the button is tapped; t
 
 
 ## [ThemeToggle](../themetoggle/README.md) — ✅ Slot-ready
-Signal-driven floating button that cycles between `auto → dark → light` theme modes. Persists preference in `localStorage` via `Init`. Uses derived signals for labels and icon updates.
+Signal-driven floating button that cycles between `auto → dark → light` theme modes. Keeps the person's choice with `webtyp/preferences` (`OfThePerson("theme")`), so it follows them to any device they sign in on. Uses derived signals for labels and icon updates.
 [Detailed Documentation →](../themetoggle/README.md)
 
 ---

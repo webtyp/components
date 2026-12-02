@@ -8,7 +8,7 @@ Signal-driven component to toggle the application theme (system, light, and dark
   alone and the icon shows the scheme in effect — the app's declared default
   (`css.Theme(css.DefaultLight())`) or, without one, the OS preference. Only a click
   writes `data-theme`.
-- Automatic persistence in `localStorage` via `Init`.
+- The choice is the person's (`preferences.OfThePerson("theme")`, [webtyp/preferences](https://github.com/webtyp/preferences)): it follows them to any device they sign in on and is erased from the browser when they sign out.
 - A segmented control that adapts to its host container.
 - Signal-driven: updates icon and labels surgically without re-rendering the whole button.
 

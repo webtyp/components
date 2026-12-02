@@ -26,6 +26,7 @@ import (
 	"webtyp.com/components/footerbutton"
 	"webtyp.com/components/herobanner"
 	"webtyp.com/components/infobar"
+	"webtyp.com/components/languagepicker"
 	"webtyp.com/components/modaldialog"
 	"webtyp.com/components/pagedots"
 	"webtyp.com/components/scheduleeditor"
@@ -357,6 +358,7 @@ func TestEveryPackageEmits(t *testing.T) {
 		&targethour.TargetHour{Zone: time.MachineZone()},
 		&targetlist.TargetList{},
 		&tapinfotip.TapInfotip{},
+		&languagepicker.LanguagePicker{},
 		&themetoggle.ThemeToggle{},
 		&agedate.AgeDate{},
 		&assistantpanel.AssistantPanel{},
@@ -402,6 +404,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"targethour":       &targethour.TargetHour{Zone: time.MachineZone()},
 		"targetlist":       &targetlist.TargetList{},
 		"tapinfotip":       &tapinfotip.TapInfotip{},
+		"languagepicker":   &languagepicker.LanguagePicker{},
 		"themetoggle":      &themetoggle.ThemeToggle{},
 		"agedate":          &agedate.AgeDate{},
 		"assistantpanel":   &assistantpanel.AssistantPanel{},
