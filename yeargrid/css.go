@@ -77,6 +77,11 @@ func (y *YearGrid) RenderCSS() *css.Stylesheet {
 			style.DividerBelow(),
 			style.Divider(style.SideEnd),
 		).
+		Part(PartCellOff,
+			style.As(style.Inset),
+			style.DividerBelow(),
+			style.Divider(style.SideEnd),
+		).
 		Part(PartCellHoliday,
 			style.As(style.Danger),
 			style.FontWeight(style.WeightBold),
@@ -94,6 +99,9 @@ func (y *YearGrid) RenderCSS() *css.Stylesheet {
 		When(widget.Current, PartCell,
 			style.As(style.AccentOutline),
 			style.FontWeight(style.WeightBold),
+		).
+		When(widget.Current, PartCellOff,
+			style.As(style.AccentOutline),
 		).
 		Part(PartTodayDot,
 			style.FontSize(style.TextXs),

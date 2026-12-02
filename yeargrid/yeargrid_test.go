@@ -40,3 +40,26 @@ func TestYearGrid_RenderMarksAndInvalidDays(t *testing.T) {
 		t.Fatalf("invalid dates should not render clickable buttons")
 	}
 }
+
+func TestYearGrid_UnavailableDayIsBlockedWithReason(t *testing.T) {
+	yg := &YearGrid{
+		Year: 2026,
+		Marks: []DayMark{
+			{Month: 6, Day: 21, Label: "Pueblos Indígenas", Kind: KindHoliday},
+			{Month: 6, Day: 21, Label: "Domingo: no se atiende", Kind: KindUnavailable},
+			{Month: 6, Day: 28, Label: "Domingo: no se atiende", Kind: KindUnavailable},
+		},
+	}
+	html := yg.Render().String()
+	if strings.Contains(html, "yg-06-21") || strings.Contains(html, "yg-06-28") {
+		t.Fatalf("unavailable days must not render clickable buttons")
+	}
+	for _, want := range []string{"yeargrid__cell-off", "Domingo: no se atiende", "Pueblos Indígenas", "aria-disabled"} {
+		if !strings.Contains(html, want) {
+			t.Fatalf("rendered HTML missing %q", want)
+		}
+	}
+	if !strings.Contains(html, "yg-06-20") {
+		t.Fatalf("available days must stay clickable")
+	}
+}

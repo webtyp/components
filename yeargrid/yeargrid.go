@@ -1,8 +1,9 @@
 // Package yeargrid is a pure annual calendar matrix component: 12 rows (months
 // Jan..Dec) × 31 columns (days 1..31) in a single compact view. Non-existent
 // dates (such as Feb 30 or Apr 31) render disabled; marked dates carry a typed
-// MarkKind (holiday or closure) and tooltip; clicking any valid day invokes
-// OnSelectDay(year, month, day).
+// MarkKind (holiday, closure or unavailable) and tooltip; clicking any valid
+// day invokes OnSelectDay(year, month, day), except unavailable days, which
+// render blocked and empty: the reason shows only as tooltip.
 package yeargrid
 
 import (
@@ -40,6 +41,7 @@ const (
 	PartCellInvalid = widget.Part("cell-invalid")
 	PartCellHoliday = widget.Part("cell-holiday")
 	PartCellClosure = widget.Part("cell-closure")
+	PartCellOff     = widget.Part("cell-off")
 	PartTodayDot    = widget.Part("today-dot")
 )
 
@@ -57,6 +59,7 @@ var (
 	clsCellInvalid = NameYearGrid.Class(PartCellInvalid)
 	clsCellHoliday = NameYearGrid.Class(PartCellHoliday)
 	clsCellClosure = NameYearGrid.Class(PartCellClosure)
+	clsCellOff     = NameYearGrid.Class(PartCellOff)
 	clsTodayDot    = NameYearGrid.Class(PartTodayDot)
 )
 
@@ -67,6 +70,7 @@ const (
 	KindNone MarkKind = iota
 	KindHoliday
 	KindClosure
+	KindUnavailable // blocked: empty cell, reason only as tooltip, not clickable
 )
 
 // DayMark highlights one calendar date in the annual matrix.
@@ -74,7 +78,7 @@ type DayMark struct {
 	Month int      // 1..12
 	Day   int      // 1..31
 	Label string   // tooltip and accessible label (e.g. "Labour Day")
-	Kind  MarkKind // KindHoliday or KindClosure
+	Kind  MarkKind // KindHoliday, KindClosure or KindUnavailable
 }
 
 var defaultMonthKeys = [12]string{
@@ -88,9 +92,9 @@ type YearGrid struct {
 	Element
 
 	Year         int
-	TodayYear    int // optional: highlights today's cell with widget.Current outline
-	TodayMonth   int // 1..12
-	TodayDay     int // 1..31
+	TodayYear    int      // optional: highlights today's cell with widget.Current outline
+	TodayMonth   int      // 1..12
+	TodayDay     int      // 1..31
 	MonthLabels  []string // optional 12 short labels; defaults to translated Jan..Dec
 	Marks        []DayMark
 	OnSelectDay  func(year, month, day int)
@@ -114,13 +118,31 @@ func (y *YearGrid) monthLabel(m int) string {
 	return lang.Translate(defaultMonthKeys[m-1]).String()
 }
 
-func (y *YearGrid) markAt(month, day int) (DayMark, bool) {
+// marksAt returns the first mark for the date and whether any mark for it is
+// KindUnavailable (an unavailable mark blocks the day whatever else it carries).
+func (y *YearGrid) marksAt(month, day int) (first DayMark, found, unavailable bool) {
 	for _, mk := range y.Marks {
-		if mk.Month == month && mk.Day == day {
-			return mk, true
+		if mk.Month != month || mk.Day != day {
+			continue
+		}
+		if mk.Kind == KindUnavailable {
+			unavailable = true
+		}
+		if !found || first.Kind == KindUnavailable {
+			first, found = mk, true
 		}
 	}
-	return DayMark{}, false
+	return first, found, unavailable
+}
+
+// titleAt joins the non-empty labels of every mark on the date.
+func (y *YearGrid) titleAt(month, day int, title string) string {
+	for _, mk := range y.Marks {
+		if mk.Month == month && mk.Day == day && mk.Label != "" {
+			title += " · " + mk.Label
+		}
+	}
+	return title
 }
 
 // DaysInMonth returns the number of days in month (1..12) of year, handling leap years.
@@ -208,15 +230,25 @@ func (y *YearGrid) Render() *Element {
 			if isToday {
 				title += " · " + lang.Translate("Today").String()
 			}
-			if mk, ok := y.markAt(m, d); ok {
+			mk, marked, unavailable := y.marksAt(m, d)
+			title = y.titleAt(m, d, title)
+			if unavailable {
+				off := Div().Set(clsCellOff.AsAttr()).
+					Attr("aria-disabled", "true").
+					Attr("title", title).
+					Attr("aria-label", title)
+				if isToday {
+					off.Attr(widget.Current.Key(), widget.Current.Value())
+				}
+				table.Child(off)
+				continue
+			}
+			if marked {
 				switch mk.Kind {
 				case KindHoliday:
 					cls += " " + clsCellHoliday.String()
 				case KindClosure:
 					cls += " " + clsCellClosure.String()
-				}
-				if mk.Label != "" {
-					title += " · " + mk.Label
 				}
 			}
 			cell := Button().Class(cls).
