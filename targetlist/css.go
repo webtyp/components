@@ -66,6 +66,9 @@ func (t *TargetList) sheet() *style.Sheet {
 		When(widget.Selected, PartRow,
 			style.As(style.Accent),
 		).
+		When(widget.RecentlyChanged, PartRow,
+			style.As(style.AccentOutline),
+		).
 		// Outline for a passing state, fill for a confirmed one: hover and focus
 		// outline the row in the accent and leave its content alone; pressed and
 		// selected fill it.

@@ -49,15 +49,18 @@ type Item = model.Item
 // selection derives and the click path stay keyed on it, not on the words.
 type rowState struct {
 	id                string
+	elID              string
 	label, desc, tone *SignalString
+	changed           *SignalBool
 }
 
 func newRowState(it Item) *rowState {
 	return &rowState{
-		id:    it.ID,
-		label: NewString(it.Label),
-		desc:  NewString(it.Description),
-		tone:  NewString(it.Tone),
+		id:      it.ID,
+		label:   NewString(it.Label),
+		desc:    NewString(it.Description),
+		tone:    NewString(it.Tone),
+		changed: NewBool(false),
 	}
 }
 
@@ -176,6 +179,26 @@ func (t *TargetList) Items() []Item { return t.items }
 // Count reports how many rows are currently rendered (used by hosts/tests).
 func (t *TargetList) Count() int { return len(t.items) }
 
+// recentlyChangedMS is how long an externally modified row stays highlighted (D14: 1.5 s).
+const recentlyChangedMS = 1500
+
+// MarkChanged scrolls the row for id into view and highlights it with widget.RecentlyChanged
+// for 1.5 s (D14). Safe to call for any external change (another session or AI assistant).
+func (t *TargetList) MarkChanged(id string) {
+	t.ensure()
+	for _, st := range t.rowStates {
+		if st.id == id {
+			st.changed.Set(true)
+			scrollRowIntoView(st.elID)
+			target := st
+			_, _ = AfterFunc(recentlyChangedMS, func() {
+				target.changed.Set(false)
+			})
+			return
+		}
+	}
+}
+
 func (t *TargetList) Render() *Element {
 	t.ensure()
 	t.sel.Selected = t.Selected
@@ -217,7 +240,9 @@ func (t *TargetList) buildRowEl(st *rowState) *Element {
 		Attr("role", "option").
 		BindState(widget.Selected, isSel).
 		BindState(widget.Invalid, r.Danger).
+		BindState(widget.RecentlyChanged, st.changed).
 		BindAttrBool("aria-selected", DeriveBool(func() bool { return isSel.Get() || r.Danger.Get() }))
+	st.elID = row.GetID()
 
 	row.OnClick(func(Event) {
 		if t.sel.On().Get() {

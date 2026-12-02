@@ -16,6 +16,7 @@ import (
 	"testing"
 	"webtyp.com/components/actionbutton"
 	"webtyp.com/components/agedate"
+	"webtyp.com/components/assistantpanel"
 	"webtyp.com/components/calendarslider"
 	"webtyp.com/components/cellgrid"
 	"webtyp.com/components/chipgrid"
@@ -358,6 +359,7 @@ func TestEveryPackageEmits(t *testing.T) {
 		&tapinfotip.TapInfotip{},
 		&themetoggle.ThemeToggle{},
 		&agedate.AgeDate{},
+		&assistantpanel.AssistantPanel{},
 		&stepindicator.StepIndicator{},
 		&segmentedcontrol.SegmentedControl{},
 		&cellgrid.CellGrid{},
@@ -402,6 +404,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"tapinfotip":       &tapinfotip.TapInfotip{},
 		"themetoggle":      &themetoggle.ThemeToggle{},
 		"agedate":          &agedate.AgeDate{},
+		"assistantpanel":   &assistantpanel.AssistantPanel{},
 		"stepindicator":    &stepindicator.StepIndicator{},
 		"segmentedcontrol": &segmentedcontrol.SegmentedControl{},
 		"cellgrid":         &cellgrid.CellGrid{},
