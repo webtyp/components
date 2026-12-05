@@ -5,7 +5,7 @@ package scheduleeditor
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS implements the visual contract for ScheduleEditor.
@@ -13,8 +13,8 @@ func (e *ScheduleEditor) RenderCSS() *css.Stylesheet {
 	return e.sheet().Stylesheet()
 }
 
-func (e *ScheduleEditor) sheet() *style.Sheet {
-	return style.For(e).
+func (e *ScheduleEditor) sheet() *widgetstyle.Sheet {
+	return widgetstyle.For(e).
 		// Split, no Stack: el editor tiene exactamente dos mitades — el patrón
 		// semanal y las fechas específicas — y Split las pone lado a lado
 		// cuando hay ancho y las apila cuando no, que es la definición de la
@@ -26,53 +26,53 @@ func (e *ScheduleEditor) sheet() *style.Sheet {
 		// TwoThirds al patrón: es el que tiene siete filas con selectores; el
 		// calendario es un bloque de ancho fijo y no gana nada con más sitio.
 		Root(
-			style.Split(style.SplitTwoThirds, style.Space3),
-			style.Fill(),
+			widgetstyle.Split(widgetstyle.SplitTwoThirds, widgetstyle.Space3),
+			widgetstyle.Fill(),
 		).
 		Part(PartPattern,
-			style.Stack(style.Space2),
+			widgetstyle.Stack(widgetstyle.Space2),
 		).
 		// La ayuda de una línea bajo cada título. Existe porque la pantalla
 		// tiene que decir qué hacer sin que nadie la explique.
 		Part(PartHintText,
-			style.As(style.Subtle),
-			style.FontSize(style.TextSm),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		// A section heading, not body text.
 		Part(PartSectionTitle,
-			style.FontSize(style.TextLg),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.FontSize(widgetstyle.TextLg),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartExceptions,
-			style.Stack(style.Space2),
+			widgetstyle.Stack(widgetstyle.Space2),
 		).
 		Part(PartSlider,
-			style.As(style.Panel),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space3),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space3),
 		).
 		Part(PartExcForm,
-			style.RevealedBy(widget.Open),
-			style.Stack(style.Space2),
-			style.As(style.Inset),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space3),
+			widgetstyle.RevealedBy(widget.Open),
+			widgetstyle.Stack(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space3),
 		).
 		// Cada acción es un bloque que se revela solo cuando el día elegido la
 		// admite. Tres bloques, de los que como mucho uno está abierto: el
 		// estado del día es lo que decide, no el usuario.
 		Part(PartExcAction,
-			style.RevealedBy(widget.Open),
-			style.Stack(style.Space2),
+			widgetstyle.RevealedBy(widget.Open),
+			widgetstyle.Stack(widgetstyle.Space2),
 		).
 		// La línea que explica por qué se ofrece esta acción y no otra.
 		Part(PartExcHint,
-			style.As(style.Subtle),
-			style.FontSize(style.TextSm),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(PartExcDateRow,
-			style.Row(style.Space2),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
 		).
 		// Sin RevealedBy: el bloque de acción que las contiene es quien revela.
 		// El reveal que había acá venía del formulario viejo, donde la fila de
@@ -80,37 +80,37 @@ func (e *ScheduleEditor) sheet() *style.Sheet {
 		// quedó como una segunda compuerta que nada abría, y los selectores de
 		// horario eran invisibles para siempre.
 		Part(PartExcHours,
-			style.Row(style.Space2),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
 		).
 		// La fecha abre la fila y es su ancla de lectura: negrita y sin
 		// encogerse, para que la columna de fechas quede alineada aunque los
 		// tipos y las notas tengan largos distintos.
 		Part(PartExcDate,
-			style.FontWeight(style.WeightBold),
-			style.KeepSize(),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartExcNotes,
-			style.ControlBox(),
-			style.Round(style.RadiusSm),
-			style.As(style.Inset),
+			widgetstyle.ControlBox(),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.As(widgetstyle.Inset),
 		).
 		Part(PartExcAdd,
-			style.Button(style.Primary),
+			widgetstyle.Button(widgetstyle.Primary),
 		).
 		Part(PartExcList,
-			style.Stack(style.Space1),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		Part(PartExcItem,
-			style.Row(style.Space2),
-			style.ControlBox(),
-			style.Round(style.RadiusMd),
-			style.As(style.Panel),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.ControlBox(),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.As(widgetstyle.Panel),
 		).
 		Part(PartExcHoliday,
-			style.As(style.Subtle),
+			widgetstyle.As(widgetstyle.Subtle),
 		).
 		Part(PartExcRemove,
-			style.Button(style.Danger),
+			widgetstyle.Button(widgetstyle.Danger),
 		)
 }

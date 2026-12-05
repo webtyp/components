@@ -26,7 +26,7 @@
 // MobileOpts carries the phone-breakpoint overrides. The caller spreads them
 // into its OWN On(css.Mobile, …) — the conformance rail keeps the css import
 // (and therefore the breakpoint device) inside css.go files, so listgap hands
-// the values out as style.Options instead of naming the device itself.
+// the values out as widgetstyle.Options instead of naming the device itself.
 //
 // The four space steps are unexported on purpose: a caller cannot pass the
 // wrong one to the wrong property, because the Stack()/PadInline() calls live
@@ -40,7 +40,7 @@ package listgap
 
 import (
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // rowGap must clear PartBadge's own straddle: the badge hangs
@@ -50,23 +50,23 @@ import (
 // row (measured: Space2/8px left it overlapping by 2px). Both steps below
 // clear it with margin; re-check this if --chip-height is ever retuned.
 const (
-	rowGap       = style.Space4 // 16px — clears the 10px badge overshoot by 6px
-	rowGapMobile = style.Space6 // 24px — clears it by 14px, plus mobile's own air
+	rowGap       = widgetstyle.Space4 // 16px — clears the 10px badge overshoot by 6px
+	rowGapMobile = widgetstyle.Space6 // 24px — clears it by 14px, plus mobile's own air
 
-	inset       = style.Space1 // 4px  — lateral gutter; part of crudview's 16px budget
-	insetMobile = style.Space2 // 8px
+	inset       = widgetstyle.Space1 // 4px  — lateral gutter; part of crudview's 16px budget
+	insetMobile = widgetstyle.Space2 // 8px
 )
 
 // Apply adds the desktop list-container contract for part `list` to s and
 // returns s for chaining. Both target* lists call this instead of hand-writing
 // the Part() block, so the container shape and its two spacing values cannot
 // drift between them.
-func Apply(s *style.Sheet, list widget.Part) *style.Sheet {
+func Apply(s *widgetstyle.Sheet, list widget.Part) *widgetstyle.Sheet {
 	return s.Part(list,
-		style.Stack(rowGap),
-		style.Scroll(),
-		style.ScrollGutter(inset),
-		style.PadInline(inset),
+		widgetstyle.Stack(rowGap),
+		widgetstyle.Scroll(),
+		widgetstyle.ScrollGutter(inset),
+		widgetstyle.PadInline(inset),
 	)
 }
 
@@ -79,11 +79,11 @@ func Apply(s *style.Sheet, list widget.Part) *style.Sheet {
 // as its own block in the media query, and ScrollGutter's calc rides that
 // scroll emission — without Scroll() in the override the mobile block would
 // keep the desktop gutter value.
-func MobileOpts() []style.Option {
-	return []style.Option{
-		style.Stack(rowGapMobile),
-		style.Scroll(),
-		style.ScrollGutter(insetMobile),
-		style.PadInline(insetMobile),
+func MobileOpts() []widgetstyle.Option {
+	return []widgetstyle.Option{
+		widgetstyle.Stack(rowGapMobile),
+		widgetstyle.Scroll(),
+		widgetstyle.ScrollGutter(insetMobile),
+		widgetstyle.PadInline(insetMobile),
 	}
 }

@@ -4,30 +4,30 @@ package infobar
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the stylesheet for infobar.
 func (ib *InfoBar) RenderCSS() *css.Stylesheet {
-	return style.For(ib).
+	return widgetstyle.For(ib).
 		Root(
-			style.Row(style.Space4),
-			style.As(style.Inset),
-			style.Pad(style.Space2),
-			style.FontSize(style.TextSm),
-			style.HideOverflow(),
+			widgetstyle.Row(widgetstyle.Space4),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.HideOverflow(),
 		).
 		Part(PartItem,
-			style.Row(style.Space2),
-			style.CenterContent(),
-			style.KeepSize(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartIcon,
-			style.IconBox(style.IconSm),
-			style.KeepSize(),
+			widgetstyle.IconBox(widgetstyle.IconSm),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartText,
-			style.FontSize(style.TextSm),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Stylesheet()
 }

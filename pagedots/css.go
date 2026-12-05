@@ -5,24 +5,24 @@ package pagedots
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 func (p *PageDots) RenderCSS() *css.Stylesheet {
-	return style.For(p).
+	return widgetstyle.For(p).
 		Root(
-			style.Row(style.Space2),
-			style.CenterContent(),
-			style.Pad(style.Space1),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
+			widgetstyle.Pad(widgetstyle.Space1),
 		).
 		Part(PartDot,
-			style.IconBox(style.IconSm),
-			style.Round(style.RadiusFull),
-			style.As(style.Inset),
-			style.Interactive(style.Inset),
+			widgetstyle.IconBox(widgetstyle.IconSm),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Interactive(widgetstyle.Inset),
 		).
 		When(widget.Selected, PartDot,
-			style.As(style.AccentInverse),
+			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		Stylesheet()
 }

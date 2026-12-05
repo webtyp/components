@@ -10,6 +10,46 @@
     "ru"
   ],
   "keys": {
+    "(always asks you first)": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "AI": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "AI Assistant": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "AI Model": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Add": [
       "Agregar",
       "",
@@ -40,56 +80,6 @@
       "",
       ""
     ],
-    "Apply": [
-      "Aplicar",
-      "应用",
-      "लागू करें",
-      "تطبيق",
-      "Aplicar",
-      "Appliquer",
-      "Anwenden",
-      "Применить"
-    ],
-    "Delete": [
-      "Eliminar",
-      "删除",
-      "हटाएं",
-      "حذف",
-      "Excluir",
-      "Supprimer",
-      "Löschen",
-      "Удалить"
-    ],
-    "Move": [
-      "Mover",
-      "移动",
-      "स्थानांतरित करें",
-      "نقل",
-      "Mover",
-      "Déplacer",
-      "Verschieben",
-      "Переместить"
-    ],
-    "Repeat": [
-      "Repetir",
-      "重复",
-      "दोहराएं",
-      "تكرار",
-      "Repetir",
-      "Répéter",
-      "Wiederholen",
-      "Повторить"
-    ],
-    "Birth date": [
-      "Fecha de nacimiento",
-      "出生日期",
-      "जन्म तिथि",
-      "تاريخ الميلاد",
-      "Data de nascimento",
-      "Date de naissance",
-      "Geburtsdatum",
-      "Дата рождения"
-    ],
     "Age": [
       "Edad",
       "",
@@ -100,8 +90,38 @@
       "",
       ""
     ],
+    "An AI assistant can use this screen for you, with your same permissions. It runs on this device: what you write never leaves to the internet.": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "Apply": [
+      "Aplicar",
+      "应用",
+      "लागू करें",
+      "تطبيق",
+      "Aplicar",
+      "Appliquer",
+      "Anwenden",
+      "Применить"
+    ],
     "Apr": [
       "Abr",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "Ask the assistant to help with this screen.": [
+      "",
       "",
       "",
       "",
@@ -130,6 +150,16 @@
       "",
       ""
     ],
+    "Birth date": [
+      "Fecha de nacimiento",
+      "出生日期",
+      "जन्म तिथि",
+      "تاريخ الميلاد",
+      "Data de nascimento",
+      "Date de naissance",
+      "Geburtsdatum",
+      "Дата рождения"
+    ],
     "Blocked": [
       "Bloqueado",
       "",
@@ -150,6 +180,36 @@
       "",
       ""
     ],
+    "Camera ready": [
+      "Cámara lista",
+      "相机已就绪",
+      "कैमरा तैयार",
+      "الكاميرا جاهزة",
+      "Câmera pronta",
+      "Caméra prête",
+      "Kamera bereit",
+      "Камера готова"
+    ],
+    "Camera unavailable. You can drop the photos on the attachments field.": [
+      "Cámara no disponible. Puedes soltar las fotos en el campo de adjuntos.",
+      "相机不可用。您可以将照片拖放到附件栏。",
+      "कैमरा उपलब्ध नहीं है। आप फ़ोटो को अनुलग्नक फ़ील्ड पर छोड़ सकते हैं।",
+      "الكاميرا غير متاحة. يمكنك إفلات الصور في حقل المرفقات.",
+      "Câmera indisponível. Você pode soltar as fotos no campo de anexos.",
+      "Caméra indisponible. Vous pouvez déposer les photos dans le champ des pièces jointes.",
+      "Kamera nicht verfügbar. Sie können die Fotos im Anhangsfeld ablegen.",
+      "Камера недоступна. Вы можете перетащить фотографии в поле вложений."
+    ],
+    "Close": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Closed": [
       "Cerrado",
       "",
@@ -159,6 +219,26 @@
       "",
       "",
       ""
+    ],
+    "Configure assistant": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "Could not take the photo": [
+      "No se pudo tomar la foto",
+      "无法拍照",
+      "फ़ोटो नहीं ली जा सकी",
+      "تعذّر التقاط الصورة",
+      "Não foi possível tirar a foto",
+      "Impossible de prendre la photo",
+      "Foto konnte nicht aufgenommen werden",
+      "Не удалось сделать снимок"
     ],
     "Country prefix": [
       "Prefijo del país",
@@ -200,6 +280,16 @@
       "",
       ""
     ],
+    "Delete": [
+      "Eliminar",
+      "删除",
+      "हटाएं",
+      "حذف",
+      "Excluir",
+      "Supprimer",
+      "Löschen",
+      "Удалить"
+    ],
     "Does not work": [
       "No atiende",
       "",
@@ -210,8 +300,58 @@
       "",
       ""
     ],
+    "Done": [
+      "Listo",
+      "完成",
+      "हो गया",
+      "تم",
+      "Concluído",
+      "Terminé",
+      "Fertig",
+      "Готово"
+    ],
+    "Downloaded once on this device and kept in local cache.": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "Downloading model...": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "Drag to add hours, move or resize; tap a block to remove it": [
+      "Arrastra para agregar horas, mover o ajustar; toca un bloque para quitarlo",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Edit": [
       "Editar",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "Enable assistant on this screen": [
+      "",
       "",
       "",
       "",
@@ -390,8 +530,48 @@
       "",
       ""
     ],
+    "Move": [
+      "Mover",
+      "移动",
+      "स्थानांतरित करें",
+      "نقل",
+      "Mover",
+      "Déplacer",
+      "Verschieben",
+      "Переместить"
+    ],
+    "Next": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Next month": [
       "Mes siguiente",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "No": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "No document selected": [
+      "Ningún documento seleccionado",
       "",
       "",
       "",
@@ -460,6 +640,16 @@
       "",
       ""
     ],
+    "Open PDF": [
+      "Abrir PDF",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Phone number": [
       "Número de teléfono",
       "",
@@ -470,8 +660,38 @@
       "",
       ""
     ],
+    "Photo taken": [
+      "Foto tomada",
+      "已拍照",
+      "फ़ोटो ली गई",
+      "تم التقاط الصورة",
+      "Foto tirada",
+      "Photo prise",
+      "Foto aufgenommen",
+      "Снимок сделан"
+    ],
+    "Previous": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Previous month": [
       "Mes anterior",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "Print": [
+      "Imprimir",
       "",
       "",
       "",
@@ -509,6 +729,16 @@
       "",
       "",
       ""
+    ],
+    "Repeat": [
+      "Repetir",
+      "重复",
+      "दोहराएं",
+      "تكرار",
+      "Repetir",
+      "Répéter",
+      "Wiederholen",
+      "Повторить"
     ],
     "Sat": [
       "Sáb",
@@ -550,6 +780,16 @@
       "",
       ""
     ],
+    "Send": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Sep": [
       "Sep",
       "",
@@ -580,6 +820,16 @@
       "",
       ""
     ],
+    "Starting the camera": [
+      "Abriendo la cámara",
+      "正在启动相机",
+      "कैमरा शुरू हो रहा है",
+      "جارٍ تشغيل الكاميرا",
+      "Abrindo a câmera",
+      "Ouverture de la caméra",
+      "Kamera wird gestartet",
+      "Запуск камеры"
+    ],
     "Sun": [
       "Dom",
       "",
@@ -599,6 +849,16 @@
       "",
       "",
       ""
+    ],
+    "Take photo": [
+      "Tomar foto",
+      "拍照",
+      "फ़ोटो लें",
+      "التقاط صورة",
+      "Tirar foto",
+      "Prendre une photo",
+      "Foto aufnehmen",
+      "Сделать снимок"
     ],
     "Theme": [
       "Tema",
@@ -680,6 +940,16 @@
       "",
       ""
     ],
+    "View": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Wed": [
       "Mié",
       "",
@@ -700,6 +970,16 @@
       "",
       ""
     ],
+    "What can it do here?": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "Work that day": [
       "Atender ese día",
       "",
@@ -710,8 +990,8 @@
       "",
       ""
     ],
-    "You do not work this weekday": [
-      "Ese día de la semana no atiende",
+    "Write what you need...": [
+      "",
       "",
       "",
       "",
@@ -720,8 +1000,18 @@
       "",
       ""
     ],
-    "must be an international number, like +56911111111": [
+    "Yes, continue": [
       "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "You do not work this weekday": [
+      "Ese día de la semana no atiende",
       "",
       "",
       "",
@@ -752,16 +1042,6 @@
     ],
     "phone": [
       "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-    ],
-    "Drag to add hours, move or resize; tap a block to remove it": [
-      "Arrastra para agregar horas, mover o ajustar; toca un bloque para quitarlo",
       "",
       "",
       "",

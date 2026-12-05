@@ -9,11 +9,11 @@ import (
 	"webtyp.com/components/listgap"
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // demoList is a consumer-shaped stand-in for targetlist / targetdate: a real
-// widget, the real style.Sheet, listgap through it exactly as a css.go would,
+// widget, the real widgetstyle.Sheet, listgap through it exactly as a css.go would,
 // then assert the CSS it emits.
 type demoList struct{}
 
@@ -23,7 +23,7 @@ func (demoList) WidgetKind() widget.Kind { return widget.Combobox }
 const demoPartList = widget.Part("list")
 
 func render() string {
-	s := style.For(demoList{}).Root(style.Fill(), style.Stack(style.SpaceNone))
+	s := widgetstyle.For(demoList{}).Root(widgetstyle.Fill(), widgetstyle.Stack(widgetstyle.SpaceNone))
 	listgap.Apply(s, demoPartList)
 	s.On(css.Mobile, demoPartList, listgap.MobileOpts()...)
 	return s.Stylesheet().String()

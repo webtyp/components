@@ -4,47 +4,47 @@ package presencelist
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the presencelist visual contract using the style DSL.
 func (l *PresenceList) RenderCSS() *css.Stylesheet {
-	return style.For(l).
+	return widgetstyle.For(l).
 		Root(
-			style.Fill(),
-			style.Stack(style.SpaceNone),
+			widgetstyle.Fill(),
+			widgetstyle.Stack(widgetstyle.SpaceNone),
 		).
 		Part(PartList,
-			style.Stack(style.Space1),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		Part(PartRow,
-			style.Button(style.Panel),
-			style.Row(style.Space2),
-			style.Pad(style.Space2),
-			style.Round(style.RadiusMd),
-			style.CenterContent(),
+			widgetstyle.Button(widgetstyle.Panel),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartDotOnline,
-			style.IconBox(style.IconSm),
-			style.Round(style.RadiusFull),
-			style.As(style.Accent),
+			widgetstyle.IconBox(widgetstyle.IconSm),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.As(widgetstyle.Accent),
 		).
 		Part(PartDotOffline,
-			style.IconBox(style.IconSm),
-			style.Round(style.RadiusFull),
-			style.As(style.Subtle),
+			widgetstyle.IconBox(widgetstyle.IconSm),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.As(widgetstyle.Subtle),
 		).
 		Part(PartLabel,
-			style.Grow(),
-			style.FontSize(style.TextSm),
+			widgetstyle.Grow(),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(PartStatus,
-			style.VisuallyHidden(),
+			widgetstyle.VisuallyHidden(),
 		).
 		Part(PartEmpty,
-			style.Pad(style.Space4),
-			style.As(style.Subtle),
-			style.CenterContent(),
+			widgetstyle.Pad(widgetstyle.Space4),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.CenterContent(),
 		).
 		Stylesheet()
 }

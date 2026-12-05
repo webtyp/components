@@ -5,7 +5,7 @@ package listselect
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // ApplyRow adds the per-row selection-check skin to s (the host widget's
@@ -38,53 +38,53 @@ import (
 //
 //   - The ROW carries the danger wash under the whole row while it is marked
 //     for delete (the row binds Invalid too, alongside the box).
-func ApplyRow(s *style.Sheet, row widget.Part) *style.Sheet {
+func ApplyRow(s *widgetstyle.Sheet, row widget.Part) *widgetstyle.Sheet {
 	return s.
 		Part(partCheck,
-			style.Hide(),
-			style.OnEdge(style.EdgeTop, style.SideEnd, style.SpaceNone, style.SpaceNone),
-			style.IconBox(style.IconMd),
-			style.KeepSize(),
-			style.Round(style.RadiusSm),
+			widgetstyle.Hide(),
+			widgetstyle.OnEdge(widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.SpaceNone),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.KeepSize(),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 			// The resting square in selection mode: marked nothing yet. A
 			// checked box overrides this from its own state rule below
 			// (higher specificity: .check[data-x] beats .check).
-			style.As(style.Inset),
-			style.Animate(style.MotionFast),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Animate(widgetstyle.MotionFast),
 		).
 		Part(partCheckTrash,
-			style.Hide(),
-			style.IconBox(style.IconSm),
+			widgetstyle.Hide(),
+			widgetstyle.IconBox(widgetstyle.IconSm),
 		).
 		Part(partCheckPencil,
-			style.Hide(),
-			style.IconBox(style.IconSm),
+			widgetstyle.Hide(),
+			widgetstyle.IconBox(widgetstyle.IconSm),
 		).
 		// Reveal the square only inside selection mode, as a centred flex box
 		// so its single visible glyph sits dead centre. Row(SpaceNone) gives
 		// Show() a flex display to restore; CenterContent aligns both axes.
 		WhenWithin(widget.Open, "", partCheck,
-			style.Show(),
-			style.Row(style.SpaceNone),
-			style.CenterContent(),
+			widgetstyle.Show(),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(),
 		).
 		// Glyph reveal + box colour: the box's OWN state, set only in
 		// selection mode.
 		WhenWithin(widget.Invalid, partCheck, partCheckTrash,
-			style.Show(),
+			widgetstyle.Show(),
 		).
 		WhenWithin(widget.Selected, partCheck, partCheckPencil,
-			style.Show(),
+			widgetstyle.Show(),
 		).
 		When(widget.Invalid, partCheck,
-			style.As(style.Danger),
+			widgetstyle.As(widgetstyle.Danger),
 		).
 		When(widget.Selected, partCheck,
-			style.As(style.AccentInverse),
+			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		// The whole row, washed red while marked for delete.
 		When(widget.Invalid, row,
-			style.As(style.DangerWash),
+			widgetstyle.As(widgetstyle.DangerWash),
 		)
 }
 
@@ -110,33 +110,33 @@ func ApplyRow(s *style.Sheet, row widget.Part) *style.Sheet {
 //
 // Unlike the per-row check (ApplyRow), nothing here is OnEdge: the strip is
 // in flow, a normal row above the <ul>, so nothing can overlap the first row.
-func ApplyHeader(s *style.Sheet) *style.Sheet {
+func ApplyHeader(s *widgetstyle.Sheet) *widgetstyle.Sheet {
 	return s.
 		Part(partHeader,
-			style.Row(style.Space2),
+			widgetstyle.Row(widgetstyle.Space2),
 		).
 		Part(partAllSpacer,
-			style.IconBox(style.IconMd),
-			style.KeepSize(),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.KeepSize(),
 		).
 		Part(partAll,
-			style.Hide(),
-			style.PushEnd(),
-			style.IconBox(style.IconMd),
-			style.KeepSize(),
-			style.Round(style.RadiusSm),
+			widgetstyle.Hide(),
+			widgetstyle.PushEnd(),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.KeepSize(),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 			// The resting square: nothing marked yet, or not in selection
 			// mode at all. A checked box overrides this from its own state
 			// rule below (higher specificity: .sel-all[data-x] beats
 			// .sel-all).
-			style.As(style.Inset),
-			style.Animate(style.MotionFast),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Animate(widgetstyle.MotionFast),
 		).
 		// No Hide() here: it's the box's only child and rides whatever
 		// visibility the box itself has — unlike the row's check glyphs
 		// (ApplyRow), there is no second glyph to swap between.
 		Part(partAllIcon,
-			style.IconBox(style.IconSm),
+			widgetstyle.IconBox(widgetstyle.IconSm),
 		).
 		// Always visible — see the doc comment above — so Row+CenterContent
 		// live directly in the base rule. That's safe ONLY because this
@@ -146,25 +146,25 @@ func ApplyHeader(s *style.Sheet) *style.Sheet {
 		// conflict here since display:flex is the only display this rule
 		// ever states.
 		Part(partAllCount,
-			style.Grow(),
-			style.Row(style.SpaceNone),
-			style.CenterContent(),
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.Grow(),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		// Reveal the box only inside selection mode (see the doc comment
 		// above for why the count needs no such reveal).
 		WhenWithin(widget.Open, "", partAll,
-			style.Show(),
-			style.Row(style.SpaceNone),
-			style.CenterContent(),
+			widgetstyle.Show(),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(),
 		).
 		// The box's OWN state (set by Header from the Mode) still tones the
 		// background — Danger red while marked for delete, Accent amber
 		// while marked for a bulk edit — only the glyph on top stopped
 		// swapping. Solid fills — white glyph, opaque box.
-		When(widget.Invalid, partAll, style.As(style.Danger)).
-		When(widget.Selected, partAll, style.As(style.Accent))
+		When(widget.Invalid, partAll, widgetstyle.As(widgetstyle.Danger)).
+		When(widget.Selected, partAll, widgetstyle.As(widgetstyle.Accent))
 }
 
 // Ensure compile check for css import

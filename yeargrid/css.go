@@ -5,118 +5,118 @@ package yeargrid
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the YearGrid stylesheet using only catalog tokens and recipes.
 func (y *YearGrid) RenderCSS() *css.Stylesheet {
-	return style.For(y).
+	return widgetstyle.For(y).
 		Root(
-			style.Stack(style.Space2),
-			style.As(style.Field),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space2),
+			widgetstyle.Stack(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Field),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space2),
 		).
 		Part(PartHeader,
-			style.Row(style.Space2),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartNavBtn,
-			style.Button(style.Secondary),
-			style.PadInline(style.Space2),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.Button(widgetstyle.Secondary),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartYear,
-			style.FontSize(style.TextBase),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.FontSize(widgetstyle.TextBase),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartScroll,
-			style.As(style.Field),
-			style.Round(style.RadiusSm),
+			widgetstyle.As(widgetstyle.Field),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
 		Part(PartTable,
-			style.As(style.Field),
+			widgetstyle.As(widgetstyle.Field),
 		).
 		Part(PartCorner,
-			style.As(style.Panel),
-			style.Divider(style.SideEnd),
-			style.DividerBelow(),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Divider(widgetstyle.SideEnd),
+			widgetstyle.DividerBelow(),
 		).
 		Part(PartDayHead,
-			style.Row(style.SpaceNone),
-			style.CenterContent(),
-			style.As(style.Panel),
-			style.DividerBelow(),
-			style.Pad(style.Space1),
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
-			style.Glyph(style.Subtle),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.DividerBelow(),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Glyph(widgetstyle.Subtle),
 		).
 		Part(PartMonth,
-			style.Row(style.SpaceNone),
-			style.CenterContent(),
-			style.As(style.Panel),
-			style.Divider(style.SideEnd),
-			style.DividerBelow(),
-			style.Pad(style.Space1),
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Divider(widgetstyle.SideEnd),
+			widgetstyle.DividerBelow(),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartCell,
-			style.Row(style.SpaceNone),
-			style.CenterContent(),
-			style.As(style.Subtle),
-			style.Interactive(style.Subtle),
-			style.DividerBelow(),
-			style.Divider(style.SideEnd),
-			style.Pad(style.Space1),
-			style.FontSize(style.TextXs),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.Interactive(widgetstyle.Subtle),
+			widgetstyle.DividerBelow(),
+			widgetstyle.Divider(widgetstyle.SideEnd),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
 		Part(PartCellInvalid,
-			style.As(style.Inset),
-			style.DividerBelow(),
-			style.Divider(style.SideEnd),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.DividerBelow(),
+			widgetstyle.Divider(widgetstyle.SideEnd),
 		).
 		Part(PartCellOff,
-			style.As(style.Inset),
-			style.DividerBelow(),
-			style.Divider(style.SideEnd),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.DividerBelow(),
+			widgetstyle.Divider(widgetstyle.SideEnd),
 		).
 		Part(PartCellHoliday,
-			style.As(style.Danger),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.As(widgetstyle.Danger),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartCellClosure,
-			style.As(style.Highlight),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.As(widgetstyle.Highlight),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		When(widget.Current, PartDayHead,
-			style.As(style.AccentInverse),
+			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		When(widget.Current, PartMonth,
-			style.As(style.AccentInverse),
+			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		When(widget.Current, PartCell,
-			style.As(style.AccentOutline),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.As(widgetstyle.AccentOutline),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		When(widget.Current, PartCellOff,
-			style.As(style.AccentOutline),
+			widgetstyle.As(widgetstyle.AccentOutline),
 		).
 		Part(PartTodayDot,
-			style.FontSize(style.TextXs),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
 		On(css.Mobile, PartDayHead,
-			style.Pad(style.Space2),
-			style.FontSize(style.TextSm),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		On(css.Mobile, PartMonth,
-			style.Pad(style.Space2),
-			style.FontSize(style.TextSm),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		On(css.Mobile, PartCell,
-			style.Pad(style.Space2),
-			style.FontSize(style.TextSm),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Stylesheet()
 }

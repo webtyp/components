@@ -4,46 +4,46 @@ package herobanner
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the visual stylesheet for herobanner.
 func (h *HeroBanner) RenderCSS() *css.Stylesheet {
-	return style.For(h).
+	return widgetstyle.For(h).
 		Root(
-			style.Backdrop(style.Parent),
-			style.Veil(),
-			style.Pad(style.Space8),
-			style.CenterContent(),
-			style.Animate(style.MotionSlow),
-			style.HideOverflow(),
+			widgetstyle.Backdrop(widgetstyle.Parent),
+			widgetstyle.Veil(),
+			widgetstyle.Pad(widgetstyle.Space8),
+			widgetstyle.CenterContent(),
+			widgetstyle.Animate(widgetstyle.MotionSlow),
+			widgetstyle.HideOverflow(),
 		).
 		Part(PartMedia,
-			style.Backdrop(style.Parent),
-			style.Fill(),
-			style.AutoRotate(),
+			widgetstyle.Backdrop(widgetstyle.Parent),
+			widgetstyle.Fill(),
+			widgetstyle.AutoRotate(),
 		).
 		// Foreground(): PartMedia is a Backdrop(Parent), which pins it at the
 		// local stacking level. The caption is in normal flow at z-index auto
 		// and therefore paints UNDERNEATH it — invisible as soon as the
 		// photograph actually fills the banner.
 		Part(PartContent,
-			style.Stack(style.Space4),
-			style.Pad(style.Space6),
-			style.CenterContent(),
-			style.As(style.Page),
-			style.Foreground(),
+			widgetstyle.Stack(widgetstyle.Space4),
+			widgetstyle.Pad(widgetstyle.Space6),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.Page),
+			widgetstyle.Foreground(),
 		).
 		Part(PartTitle,
-			style.FontSize(style.Text2xl),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.FontSize(widgetstyle.Text2xl),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartSubtitle,
-			style.FontSize(style.TextLg),
+			widgetstyle.FontSize(widgetstyle.TextLg),
 		).
 		Part(PartActions,
-			style.Row(style.Space3),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space3),
+			widgetstyle.CenterContent(),
 		).
 		Stylesheet()
 }

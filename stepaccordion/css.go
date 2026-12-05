@@ -5,7 +5,7 @@ package stepaccordion
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS lays the steps out as a column of panels. The header reads left to
@@ -15,45 +15,45 @@ import (
 // finished (widget.Locked). A locked step (widget.Disabled) shows its number
 // and title, dimmed.
 func (a *StepAccordion) RenderCSS() *css.Stylesheet {
-	return style.For(a).
-		Root(style.Stack(style.Space3)).
+	return widgetstyle.For(a).
+		Root(widgetstyle.Stack(widgetstyle.Space3)).
 		Part(PartStep,
-			style.Stack(style.Space3),
-			style.As(style.Panel),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space4),
+			widgetstyle.Stack(widgetstyle.Space3),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space4),
 		).
 		// ControlBox: every header is one control tall, so a finished step
 		// (whose Edit button is a full-height control) lines up with the rest.
 		Part(PartHeader,
-			style.Row(style.Space3),
-			style.ControlBox(),
+			widgetstyle.Row(widgetstyle.Space3),
+			widgetstyle.ControlBox(),
 		).
 		Part(PartBadge,
-			style.IconBox(style.IconMd),
-			style.CenterContent(),
-			style.As(style.AccentWash),
-			style.Round(style.RadiusFull),
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.AccentWash),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartTitle,
-			style.Heading(),
+			widgetstyle.Heading(),
 		).
 		Part(PartSummary,
-			style.FontSize(style.TextSm),
-			style.PushEnd(),
-			style.Hide(),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.PushEnd(),
+			widgetstyle.Hide(),
 		).
 		Part(PartEdit,
-			style.Button(style.Bare),
-			style.Hide(),
+			widgetstyle.Button(widgetstyle.Bare),
+			widgetstyle.Hide(),
 		).
-		Part(PartBody, style.Hide()).
-		WhenWithin(widget.Open, PartStep, PartBody, style.Show()).
-		WhenWithin(widget.Open, PartStep, PartBadge, style.As(style.Primary), style.Round(style.RadiusFull)).
-		WhenWithin(widget.Locked, PartStep, PartSummary, style.Show()).
-		WhenWithin(widget.Locked, PartStep, PartEdit, style.Show()).
-		When(widget.Disabled, PartStep, style.As(style.Inactive)).
+		Part(PartBody, widgetstyle.Hide()).
+		WhenWithin(widget.Open, PartStep, PartBody, widgetstyle.Show()).
+		WhenWithin(widget.Open, PartStep, PartBadge, widgetstyle.As(widgetstyle.Primary), widgetstyle.Round(widgetstyle.RadiusFull)).
+		WhenWithin(widget.Locked, PartStep, PartSummary, widgetstyle.Show()).
+		WhenWithin(widget.Locked, PartStep, PartEdit, widgetstyle.Show()).
+		When(widget.Disabled, PartStep, widgetstyle.As(widgetstyle.Inactive)).
 		Stylesheet()
 }

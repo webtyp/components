@@ -4,56 +4,56 @@ package floatbar
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the FloatBar visual contract using only catalog tokens and recipes.
 func (f *FloatBar) RenderCSS() *css.Stylesheet {
-	return style.For(f).
+	return widgetstyle.For(f).
 		Root(
-			style.Row(style.Space1),
-			style.OneLine(),
-			style.Width(style.Content),
-			style.CenterContent(),
-			style.As(style.Panel),
-			style.Round(style.RadiusMd),
-			style.Raise(style.Floating),
-			style.Pad(style.Space1),
-			style.KeepSize(),
+			widgetstyle.Row(widgetstyle.Space1),
+			widgetstyle.OneLine(),
+			widgetstyle.Width(widgetstyle.Content),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Raise(widgetstyle.Floating),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartAction,
-			style.Row(style.Space1),
-			style.CenterContent(),
-			style.As(style.Subtle),
-			style.Interactive(style.Subtle),
-			style.Round(style.RadiusSm),
-			style.Pad(style.Space1),
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
-			style.KeepSize(),
+			widgetstyle.Row(widgetstyle.Space1),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.Interactive(widgetstyle.Subtle),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartActionActive,
-			style.As(style.AccentInverse),
+			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		Part(PartIcon,
-			style.IconBox(style.IconSm),
-			style.KeepSize(),
+			widgetstyle.IconBox(widgetstyle.IconSm),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartInfo,
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
-			style.Glyph(style.Subtle),
-			style.PadInline(style.Space2),
-			style.Divider(style.SideEnd),
-			style.OneLine(),
-			style.KeepSize(),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Glyph(widgetstyle.Subtle),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.Divider(widgetstyle.SideEnd),
+			widgetstyle.OneLine(),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartStatus,
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
-			style.Glyph(style.Accent),
-			style.PadInline(style.Space2),
-			style.OneLine(),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Glyph(widgetstyle.Accent),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.OneLine(),
 		).
 		Stylesheet()
 }

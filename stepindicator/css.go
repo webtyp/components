@@ -5,48 +5,48 @@ package stepindicator
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS returns the stylesheet for the stepindicator.
 func (c *StepIndicator) RenderCSS() *css.Stylesheet {
-	return style.For(c).
+	return widgetstyle.For(c).
 		Root(
-			style.Row(style.Space4),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space4),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartStep,
-			style.Button(style.Bare),
-			style.Row(style.Space2),
-			style.CenterContent(),
-			style.KeepSize(),
+			widgetstyle.Button(widgetstyle.Bare),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartBadge,
-			style.IconBox(style.IconMd),
-			style.CenterContent(),
-			style.Round(style.RadiusFull),
-			style.As(style.Panel),
-			style.FontSize(style.TextSm),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.CenterContent(),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(PartLabel,
-			style.FontSize(style.TextSm),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(PartLine,
-			style.Grow(),
-			style.DividerBelow(),
+			widgetstyle.Grow(),
+			widgetstyle.DividerBelow(),
 		).
 		When(widget.Current, PartStep,
-			style.FontWeight(style.WeightBold),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		WhenWithin(widget.Current, PartStep, PartBadge,
-			style.As(style.Primary),
+			widgetstyle.As(widgetstyle.Primary),
 		).
 		WhenWithin(widget.Selected, PartStep, PartBadge,
-			style.As(style.AccentInverse),
+			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		// En móvil: siempre una sola fila compacta con ScrollRow (edge fade automático de D26 si hay 3+ pasos)
 		// y botones compactos, sin envolver a dos filas ni robar altura al contenido del módulo.
-		On(css.Mobile, "", style.ScrollRow(style.Space2), style.Width(style.Full)).
-		On(css.Mobile, PartStep, style.ControlBoxCompact(), style.Pad(style.Space1)).
+		On(css.Mobile, "", widgetstyle.ScrollRow(widgetstyle.Space2), widgetstyle.Width(widgetstyle.Full)).
+		On(css.Mobile, PartStep, widgetstyle.ControlBoxCompact(), widgetstyle.Pad(widgetstyle.Space1)).
 		Stylesheet()
 }

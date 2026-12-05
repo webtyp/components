@@ -5,27 +5,27 @@ package sitenav
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the visual stylesheet for sitenav.
 func (sn *SiteNav) RenderCSS() *css.Stylesheet {
-	return style.For(sn).
+	return widgetstyle.For(sn).
 		Root(
-			style.Row(style.Space4),
-			style.As(style.Page),
-			style.Pad(style.Space3),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space4),
+			widgetstyle.As(widgetstyle.Page),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartBrand,
-			style.KeepSize(),
-			style.CenterContent(),
+			widgetstyle.KeepSize(),
+			widgetstyle.CenterContent(),
 		).
 		// On a phone the menu — the part that normally absorbs the free space —
 		// is collapsed, so the brand and the toggle were left floating in the
 		// middle of the bar together. Growing the brand puts them back on
 		// opposite edges, which is where a header reads from.
-		On(css.Mobile, PartBrand, style.Grow()).
+		On(css.Mobile, PartBrand, widgetstyle.Grow()).
 		// The logo ships as whatever the site declares (WideLogoSrc/
 		// CompactLogoSrc) — often an SVG whose viewBox has nothing to do with
 		// a nav bar. KeepSize() alone only stops flex from stretching or
@@ -35,31 +35,31 @@ func (sn *SiteNav) RenderCSS() *css.Stylesheet {
 		// height to the row's control-height, width auto to keep the aspect
 		// ratio (IconBox forces width=height, wrong for a non-square mark).
 		Part(PartLogo,
-			style.LogoBox(),
+			widgetstyle.LogoBox(),
 		).
 		Part(PartToggle,
-			style.IconBox(style.IconMd),
-			style.As(style.Panel),
-			style.KeepSize(),
-			style.CenterContent(),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.KeepSize(),
+			widgetstyle.CenterContent(),
 		).
 		// The two glyphs the button swaps between. Without a box of their own
 		// each <svg> fell back to the replaced-element default of 300x150 and
 		// spilled out of a 16px button, dragging the close cross halfway down
 		// the hero. And with no rule choosing between them, both were painted
 		// at once — the control showed a hamburger and a cross stacked.
-		Part(PartIconOpen, style.IconBox(style.IconSm)).
-		Part(PartIconClose, style.IconBox(style.IconSm), style.Hide()).
+		Part(PartIconOpen, widgetstyle.IconBox(widgetstyle.IconSm)).
+		Part(PartIconClose, widgetstyle.IconBox(widgetstyle.IconSm), widgetstyle.Hide()).
 		// WhenWithin, not When: the open state is written on the button (and on
 		// the menu it controls), never on the glyphs themselves, so a rule that
 		// selected the glyph's own attribute would match nothing.
-		WhenWithin(widget.Open, PartToggle, PartIconOpen, style.Hide()).
-		WhenWithin(widget.Open, PartToggle, PartIconClose, style.Show()).
+		WhenWithin(widget.Open, PartToggle, PartIconOpen, widgetstyle.Hide()).
+		WhenWithin(widget.Open, PartToggle, PartIconClose, widgetstyle.Show()).
 		// The hamburger only exists where the links do not fit. Leaving it on
 		// every viewport put a stray button next to a nav bar that was already
 		// showing all six links.
-		On(css.Tablet, PartToggle, style.Hide()).
-		On(css.Desktop, PartToggle, style.Hide()).
+		On(css.Tablet, PartToggle, widgetstyle.Hide()).
+		On(css.Desktop, PartToggle, widgetstyle.Hide()).
 		// The mirror image, and the reason RevealedBy sits inside On(): on a
 		// phone the links collapse behind the toggle and come back with the
 		// Open state the button writes; on anything wider they simply stay in
@@ -71,26 +71,26 @@ func (sn *SiteNav) RenderCSS() *css.Stylesheet {
 		// the bar and one line each. Kept as a row they ran off the side of
 		// the screen — the same overflow the collapse exists to prevent, only
 		// now behind a tap.
-		On(css.Mobile, PartMenu, style.Stack(style.Space2), style.RevealedBy(widget.Open)).
-		On(css.Mobile, PartNav, style.Stack(style.Space2)).
+		On(css.Mobile, PartMenu, widgetstyle.Stack(widgetstyle.Space2), widgetstyle.RevealedBy(widget.Open)).
+		On(css.Mobile, PartNav, widgetstyle.Stack(widgetstyle.Space2)).
 		Part(PartMenu,
-			style.Row(style.Space4),
-			style.Grow(),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space4),
+			widgetstyle.Grow(),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartNav,
-			style.Row(style.Space3),
-			style.Grow(),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space3),
+			widgetstyle.Grow(),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartLink,
-			style.Pad(style.Space1),
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightMedium),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightMedium),
 		).
 		Part(PartActions,
-			style.Row(style.Space2),
-			style.KeepSize(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
 		).
 		Stylesheet()
 }

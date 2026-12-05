@@ -4,27 +4,27 @@ package composebar
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the composebar visual contract using the style DSL.
 func (c *ComposeBar) RenderCSS() *css.Stylesheet {
-	return style.For(c).
+	return widgetstyle.For(c).
 		Root(
-			style.Row(style.Space2),
-			style.Pad(style.Space2),
-			style.As(style.Panel),
-			style.KeepSize(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartInput,
-			style.Grow(),
-			style.ControlBox(),
-			style.As(style.Inset),
-			style.Pad(style.Space2),
-			style.Round(style.RadiusMd),
+			widgetstyle.Grow(),
+			widgetstyle.ControlBox(),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 		).
 		Part(PartSend,
-			style.Button(style.Primary),
+			widgetstyle.Button(widgetstyle.Primary),
 		).
 		Stylesheet()
 }

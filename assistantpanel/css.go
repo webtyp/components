@@ -5,131 +5,131 @@ package assistantpanel
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the assistantpanel visual contract using the widget/style DSL.
 func (p *AssistantPanel) RenderCSS() *css.Stylesheet {
-	return style.For(p).
+	return widgetstyle.For(p).
 		Root(
-			style.Hide(),
+			widgetstyle.Hide(),
 		).
 		When(widget.Open, "",
-			style.Show(),
+			widgetstyle.Show(),
 		).
 		Part(PartTrigger,
-			style.Button(style.Subtle),
-			style.Round(style.RadiusFull),
-			style.PadInline(style.Space3),
-			style.KeepSize(),
+			widgetstyle.Button(widgetstyle.Subtle),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.PadInline(widgetstyle.Space3),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartPanel,
-			style.As(style.Panel),
-			style.Round(style.RadiusLg),
-			style.Raise(style.Popover),
-			style.Pad(style.Space3),
-			style.Stack(style.Space3),
-			style.Width(style.Content),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusLg),
+			widgetstyle.Raise(widgetstyle.Popover),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Stack(widgetstyle.Space3),
+			widgetstyle.Width(widgetstyle.Content),
 		).
 		Part(PartHeader,
-			style.Row(style.Space2),
-			style.OneLine(),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.OneLine(),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartTitle,
-			style.Heading(),
-			style.Grow(),
+			widgetstyle.Heading(),
+			widgetstyle.Grow(),
 		).
 		Part(PartHeaderBtns,
-			style.Row(style.Space1),
-			style.KeepSize(),
+			widgetstyle.Row(widgetstyle.Space1),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartIconBtn,
-			style.Button(style.Bare),
-			style.Round(style.RadiusSm),
-			style.PadInline(style.Space2),
-			style.KeepSize(),
+			widgetstyle.Button(widgetstyle.Bare),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartSetup,
-			style.Stack(style.Space3),
+			widgetstyle.Stack(widgetstyle.Space3),
 		).
 		Part(PartIntro,
-			style.FontSize(style.TextSm),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(PartSectionHead,
-			style.Heading(),
+			widgetstyle.Heading(),
 		).
 		Part(PartToolList,
-			style.Stack(style.Space2),
+			widgetstyle.Stack(widgetstyle.Space2),
 		).
 		Part(PartToolOption,
-			style.Row(style.Space2),
-			style.FontSize(style.TextSm),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(PartAskNote,
-			style.As(style.Danger),
-			style.FontSize(style.TextXs),
+			widgetstyle.As(widgetstyle.Danger),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
 		Part(PartModelNote,
-			style.As(style.Subtle),
-			style.FontSize(style.TextXs),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
 		Part(PartActivateBtn,
-			style.Button(style.Primary),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space2),
+			widgetstyle.Button(widgetstyle.Primary),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space2),
 		).
 		Part(PartThread,
-			style.Stack(style.Space2),
-			style.Fill(),
+			widgetstyle.Stack(widgetstyle.Space2),
+			widgetstyle.Fill(),
 		).
 		Part(PartThinking,
-			style.As(style.Subtle),
-			style.FontSize(style.TextSm),
-			style.Pad(style.Space2),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.Pad(widgetstyle.Space2),
 		).
 		Part(PartConfirmCard,
-			style.As(style.DangerWash),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space3),
-			style.Stack(style.Space2),
+			widgetstyle.As(widgetstyle.DangerWash),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Stack(widgetstyle.Space2),
 		).
 		Part(PartConfirmText,
-			style.FontSize(style.TextSm),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(PartConfirmBtns,
-			style.Row(style.Space2),
+			widgetstyle.Row(widgetstyle.Space2),
 		).
 		Part(PartConfirmYes,
-			style.Button(style.Danger),
-			style.Round(style.RadiusSm),
-			style.PadInline(style.Space3),
+			widgetstyle.Button(widgetstyle.Danger),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.PadInline(widgetstyle.Space3),
 		).
 		Part(PartConfirmNo,
-			style.Button(style.Subtle),
-			style.Round(style.RadiusSm),
-			style.PadInline(style.Space3),
+			widgetstyle.Button(widgetstyle.Subtle),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.PadInline(widgetstyle.Space3),
 		).
 		Part(PartResultCard,
-			style.As(style.Inset),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space2),
-			style.Row(style.Space2),
-			style.OneLine(),
-			style.CenterContent(),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.OneLine(),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartResultText,
-			style.FontSize(style.TextSm),
-			style.Grow(),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.Grow(),
 		).
 		Part(PartResultView,
-			style.Button(style.Subtle),
-			style.Round(style.RadiusSm),
-			style.PadInline(style.Space2),
-			style.KeepSize(),
+			widgetstyle.Button(widgetstyle.Subtle),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartCompose,
-			style.KeepSize(),
+			widgetstyle.KeepSize(),
 		).
 		Stylesheet()
 }

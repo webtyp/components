@@ -115,6 +115,7 @@ type TurnResult struct {
 	PendingText string
 	ConfirmVerb string
 	Changes     []ChangeSummary
+	ToolCalls   []string // names of WebMCP tools invoked during this turn
 }
 
 // AssistantSession is the narrow contract AssistantPanel uses to talk to the agent harness.
@@ -143,8 +144,9 @@ type AssistantPanel struct {
 	pendingText *SignalString
 	confirmVerb *SignalString
 
-	setupNodes  *SignalNodes
-	resultNodes *SignalNodes
+	setupNodes    *SignalNodes
+	resultNodes   *SignalNodes
+	toolCallNodes *SignalNodes
 
 	thread  *bubblethread.BubbleThread
 	compose *composebar.ComposeBar
@@ -152,6 +154,7 @@ type AssistantPanel struct {
 	tools       []ToolChoice
 	enabled     []string
 	changes     []ChangeSummary
+	toolCalls   []string
 	nextMsgID   int
 	initialized bool
 }
@@ -184,6 +187,7 @@ func (p *AssistantPanel) ensure() {
 	p.confirmVerb = NewString("")
 	p.setupNodes = NewNodes()
 	p.resultNodes = NewNodes()
+	p.toolCallNodes = NewNodes()
 	p.thread = &bubblethread.BubbleThread{Empty: textEmptyThread}
 	p.thread.Init(nil)
 	p.compose = &composebar.ComposeBar{
@@ -352,7 +356,8 @@ func (p *AssistantPanel) Render() *Element {
 		BindState(widget.Open, p.open).
 		Child(header).
 		Child(setupWrap).
-		Child(body)
+		Child(body).
+		Child(Div().Attr("hidden", "true").BindChildren(p.toolCallNodes))
 
 	return Div().Set(clsRoot.AsAttr()).
 		BindState(widget.Open, p.open).
@@ -510,10 +515,22 @@ func (p *AssistantPanel) handleTurnDone(res TurnResult, err error) {
 	if res.Text != "" {
 		p.appendBubble(res.Text, false)
 	}
+	if len(res.ToolCalls) > 0 {
+		p.toolCalls = append(p.toolCalls, res.ToolCalls...)
+		p.rebuildToolCallMarkers()
+	}
 	if len(res.Changes) > 0 {
 		p.changes = append(p.changes, res.Changes...)
 		p.rebuildResultCards()
 	}
+}
+
+func (p *AssistantPanel) rebuildToolCallMarkers() {
+	nodes := make([]*Element, 0, len(p.toolCalls))
+	for i, name := range p.toolCalls {
+		nodes = append(nodes, Span().Key(fmt.Sprintf("tc-%d", i)).Attr("data-tool-call", name))
+	}
+	p.toolCallNodes.Set(nodes)
 }
 
 func (p *AssistantPanel) appendBubble(body string, mine bool) {

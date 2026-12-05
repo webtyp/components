@@ -5,61 +5,61 @@ package weekgrid
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the stylesheet for WeekGrid using only catalog tokens and recipes.
 func (w *WeekGrid) RenderCSS() *css.Stylesheet {
-	return style.For(w).
-		Root(style.As(style.Field), style.Round(style.RadiusMd)).
-		Part(PartCorner, style.Divider(style.SideEnd), style.DividerBelow()).
-		Part(PartDays, style.DividerBelow()).
-		Part(PartDayHead, style.Row(style.SpaceNone), style.CenterContent(), style.FontSize(style.TextXs), style.FontWeight(style.WeightBold), style.Glyph(style.Subtle)).
-		Part(PartHours, style.Divider(style.SideEnd)).
-		Part(PartHourLbl, style.FontSize(style.TextXs), style.Glyph(style.Subtle)).
-		Part(PartCol, style.Divider(style.SideStart)).
-		Part(PartGuide, style.DividerBelow()).
-		Part(PartClosed, style.As(style.Inset)).
-		Part(PartBandWrap, style.As(style.Page), style.Round(style.RadiusSm)).
-		Part(PartBand, style.As(style.Highlight), style.Round(style.RadiusSm), style.FontSize(style.TextXs)).
-		When(widget.Selected, PartBand, style.As(style.AccentOutline)).
-		Part(PartBandBad, style.As(style.DangerWash), style.Round(style.RadiusSm), style.FontSize(style.TextXs)).
-		When(widget.Selected, PartBandBad, style.As(style.AccentOutline)).
-		Part(PartBandName, style.FontSize(style.TextXs), style.FontWeight(style.WeightBold)).
-		Part(PartHandle, style.As(style.AccentInverse), style.Round(style.RadiusFull)).
+	return widgetstyle.For(w).
+		Root(widgetstyle.As(widgetstyle.Field), widgetstyle.Round(widgetstyle.RadiusMd)).
+		Part(PartCorner, widgetstyle.Divider(widgetstyle.SideEnd), widgetstyle.DividerBelow()).
+		Part(PartDays, widgetstyle.DividerBelow()).
+		Part(PartDayHead, widgetstyle.Row(widgetstyle.SpaceNone), widgetstyle.CenterContent(), widgetstyle.FontSize(widgetstyle.TextXs), widgetstyle.FontWeight(widgetstyle.WeightBold), widgetstyle.Glyph(widgetstyle.Subtle)).
+		Part(PartHours, widgetstyle.Divider(widgetstyle.SideEnd)).
+		Part(PartHourLbl, widgetstyle.FontSize(widgetstyle.TextXs), widgetstyle.Glyph(widgetstyle.Subtle)).
+		Part(PartCol, widgetstyle.Divider(widgetstyle.SideStart)).
+		Part(PartGuide, widgetstyle.DividerBelow()).
+		Part(PartClosed, widgetstyle.As(widgetstyle.Inset)).
+		Part(PartBandWrap, widgetstyle.As(widgetstyle.Page), widgetstyle.Round(widgetstyle.RadiusSm)).
+		Part(PartBand, widgetstyle.As(widgetstyle.Highlight), widgetstyle.Round(widgetstyle.RadiusSm), widgetstyle.FontSize(widgetstyle.TextXs)).
+		When(widget.Selected, PartBand, widgetstyle.As(widgetstyle.AccentOutline)).
+		Part(PartBandBad, widgetstyle.As(widgetstyle.DangerWash), widgetstyle.Round(widgetstyle.RadiusSm), widgetstyle.FontSize(widgetstyle.TextXs)).
+		When(widget.Selected, PartBandBad, widgetstyle.As(widgetstyle.AccentOutline)).
+		Part(PartBandName, widgetstyle.FontSize(widgetstyle.TextXs), widgetstyle.FontWeight(widgetstyle.WeightBold)).
+		Part(PartHandle, widgetstyle.As(widgetstyle.AccentInverse), widgetstyle.Round(widgetstyle.RadiusFull)).
 		Part(PartRepeatPanel,
-			style.Row(style.Space1),
-			style.CenterContent(),
-			style.As(style.Panel),
-			style.Round(style.RadiusMd),
-			style.Raise(style.Floating),
-			style.Pad(style.Space1),
-			style.KeepSize(),
+			widgetstyle.Row(widgetstyle.Space1),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Raise(widgetstyle.Floating),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartRepeatDay,
-			style.As(style.Secondary),
-			style.Interactive(style.Secondary),
-			style.Round(style.RadiusSm),
-			style.PadInline(style.Space2),
-			style.PadEdge(style.EdgeTop, style.Space1),
-			style.PadEdge(style.EdgeBottom, style.Space1),
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
-			style.KeepSize(),
+			widgetstyle.As(widgetstyle.Secondary),
+			widgetstyle.Interactive(widgetstyle.Secondary),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.PadEdge(widgetstyle.EdgeTop, widgetstyle.Space1),
+			widgetstyle.PadEdge(widgetstyle.EdgeBottom, widgetstyle.Space1),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartRepeatDayOn,
-			style.As(style.AccentInverse),
+			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		Part(PartRepeatApply,
-			style.As(style.Primary),
-			style.Interactive(style.Primary),
-			style.Round(style.RadiusSm),
-			style.PadInline(style.Space2),
-			style.PadEdge(style.EdgeTop, style.Space1),
-			style.PadEdge(style.EdgeBottom, style.Space1),
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
-			style.KeepSize(),
+			widgetstyle.As(widgetstyle.Primary),
+			widgetstyle.Interactive(widgetstyle.Primary),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.PadEdge(widgetstyle.EdgeTop, widgetstyle.Space1),
+			widgetstyle.PadEdge(widgetstyle.EdgeBottom, widgetstyle.Space1),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.KeepSize(),
 		).
 		Stylesheet()
 }

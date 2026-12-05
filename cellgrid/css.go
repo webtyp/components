@@ -5,21 +5,21 @@ package cellgrid
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 func (c *CellGrid) RenderCSS() *css.Stylesheet {
-	return style.For(c).
+	return widgetstyle.For(c).
 		Root(
-			style.Fill(),
-			style.FixedGrid(1, style.SpaceNone),
+			widgetstyle.Fill(),
+			widgetstyle.FixedGrid(1, widgetstyle.SpaceNone),
 		).
 		Part(PartCell,
-			style.Button(style.Bare),
-			style.CenterContent(),
+			widgetstyle.Button(widgetstyle.Bare),
+			widgetstyle.CenterContent(),
 		).
 		When(widget.Selected, PartCell,
-			style.As(style.Accent),
+			widgetstyle.As(widgetstyle.Accent),
 		).
 		Stylesheet()
 }

@@ -5,42 +5,42 @@ package tapinfotip
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the tapinfotip visual contract. The button is a quiet glyph
 // with a 24px touch target around it (a help affordance, not a call to action); the
 // panel is small, muted text that appears only while open.
 func (t *TapInfotip) RenderCSS() *css.Stylesheet {
-	return style.For(t).
+	return widgetstyle.For(t).
 		Root(
-			style.Stack(style.Space1),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		// The (i) is as tall as the label text beside it (1em of the button's
 		// own font size, the label's size), sits at the end of the line and is
 		// coloured quietly (Subtle: the muted text colour, which adapts to light and dark).
 		Part(PartButton,
-			style.Interactive(style.Bare),
-			style.As(style.Subtle),
-			style.Round(style.RadiusFull),
-			style.FontSize(style.TextSm),
-			style.PushEnd(),
+			widgetstyle.Interactive(widgetstyle.Bare),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.PushEnd(),
 			// 24px pressable area (WCAG 2.5.8) around the 1em glyph, drawn size unchanged.
-			style.HitArea(),
+			widgetstyle.HitArea(),
 		).
 		// A bare glyph is not a box: hover and press recolour the glyph itself
 		// (muted → accent) and draw no ring or fill; keyboard focus keeps the
 		// accent ring so it stays visible (ui-consistency, «Icon buttons»).
-		Cue(widget.Hover, PartButton, style.Glyph(style.Accent)).
-		Cue(widget.Press, PartButton, style.Glyph(style.Accent)).
-		Cue(widget.Focus, PartButton, style.As(style.AccentOutline)).
+		Cue(widget.Hover, PartButton, widgetstyle.Glyph(widgetstyle.Accent)).
+		Cue(widget.Press, PartButton, widgetstyle.Glyph(widgetstyle.Accent)).
+		Cue(widget.Focus, PartButton, widgetstyle.As(widgetstyle.AccentOutline)).
 		Part(PartIcon,
-			style.IconBox(style.IconSm),
+			widgetstyle.IconBox(widgetstyle.IconSm),
 		).
 		Part(PartPanel,
-			style.Glyph(style.Inactive),
-			style.FontSize(style.TextXs),
-			style.RevealedBy(widget.Open),
+			widgetstyle.Glyph(widgetstyle.Inactive),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.RevealedBy(widget.Open),
 		).
 		Stylesheet()
 }

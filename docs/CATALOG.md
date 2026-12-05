@@ -84,6 +84,14 @@ prompt) can be added later as their own two-word component.
 
 ---
 
+## [PhotoCapture](../photocapture/README.md) — ✅ Slot-ready
+Live camera with «Take photo» and «Done»; each photo reaches the caller as JPEG bytes. Any other trigger (a USB foot
+switch, an endoscope button through `webtyp/gamepad`) calls `TakePhoto`, the same method as the button. Tests:
+`photocapture/frontend/photocapture_test.go` (shutter waits for the camera, «Done», status announced).
+[Detailed Documentation →](../photocapture/README.md)
+
+---
+
 ## [StepIndicator](../stepindicator/README.md) — ✅ Slot-ready
 A numbered wizard/stepper control.
 [Detailed Documentation →](../stepindicator/README.md)

@@ -27,8 +27,11 @@ import (
 	"webtyp.com/components/herobanner"
 	"webtyp.com/components/infobar"
 	"webtyp.com/components/languagepicker"
+	"webtyp.com/components/mediaviewer"
 	"webtyp.com/components/modaldialog"
 	"webtyp.com/components/pagedots"
+	"webtyp.com/components/photocapture"
+	photocapturebuildassets "webtyp.com/components/photocapture/buildassets"
 	"webtyp.com/components/scheduleeditor"
 	"webtyp.com/components/searchbar"
 	"webtyp.com/components/segmentedcontrol"
@@ -37,9 +40,9 @@ import (
 	"webtyp.com/components/statgrid"
 	"webtyp.com/components/stepaccordion"
 	"webtyp.com/components/stepindicator"
+	"webtyp.com/components/tapinfotip"
 	"webtyp.com/components/targethour"
 	"webtyp.com/components/targetlist"
-	"webtyp.com/components/tapinfotip"
 	"webtyp.com/components/themetoggle"
 	"webtyp.com/components/weekgrid"
 	"webtyp.com/components/yeargrid"
@@ -211,13 +214,13 @@ func TestConformance(t *testing.T) {
 			var renderCSSCount int
 			for _, decl := range node.Decls {
 				if fn, ok := decl.(*ast.FuncDecl); ok {
-					if fn.Recv != nil && len(fn.Recv.List) > 0 {
-						if fn.Name.Name == "Style" {
-							hasStyleMethod = true
-						}
-						if fn.Name.Name == "RenderCSS" {
-							renderCSSCount++
-						}
+					// beside the component: a RenderCSS method; in <component>/buildassets/: a package function (D30, D34)
+					isMethod := fn.Recv != nil && len(fn.Recv.List) > 0
+					if isMethod && fn.Name.Name == "Style" {
+						hasStyleMethod = true
+					}
+					if fn.Name.Name == "RenderCSS" && isMethod != inBuildAssets(path) {
+						renderCSSCount++
 					}
 				}
 			}
@@ -225,7 +228,7 @@ func TestConformance(t *testing.T) {
 				t.Errorf("%s: declares Style(); the SSR CSS entry point is RenderCSS() *css.Stylesheet", path)
 			}
 			if renderCSSCount != 1 {
-				t.Errorf("%s: expected exactly one RenderCSS() method, got %d", path, renderCSSCount)
+				t.Errorf("%s: expected exactly one RenderCSS() (a method beside the component, a function in buildassets/), got %d", path, renderCSSCount)
 			}
 		}
 
@@ -333,6 +336,17 @@ func TestConformance(t *testing.T) {
 	}
 }
 
+// buildAssetsCSS lets a component's package function buildassets.RenderCSS (BUILD_DESTINATIONS D30, D34) stand beside the
+// components that still carry a RenderCSS method.
+type buildAssetsCSS func() *css.Stylesheet
+
+func (f buildAssetsCSS) RenderCSS() *css.Stylesheet { return f() }
+
+// inBuildAssets: a file of a component's buildassets/ folder.
+func inBuildAssets(path string) bool {
+	return filepath.Base(filepath.Dir(path)) == "buildassets"
+}
+
 func TestEveryPackageEmits(t *testing.T) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -349,7 +363,9 @@ func TestEveryPackageEmits(t *testing.T) {
 		&datatable.DataTable{},
 		&herobanner.HeroBanner{},
 		&infobar.InfoBar{},
+		&mediaviewer.MediaViewer{},
 		&modaldialog.ModalDialog{},
+		buildAssetsCSS(photocapturebuildassets.RenderCSS),
 		&scheduleeditor.ScheduleEditor{Zone: time.MachineZone()},
 		&searchbar.SearchBar{},
 		&selectsearch.SelectSearch{},
@@ -395,7 +411,9 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"datatable":        &datatable.DataTable{},
 		"herobanner":       &herobanner.HeroBanner{},
 		"infobar":          &infobar.InfoBar{},
+		"mediaviewer":      &mediaviewer.MediaViewer{},
 		"modaldialog":      &modaldialog.ModalDialog{},
+		"photocapture":     photocapture.Identity{},
 		"scheduleeditor":   &scheduleeditor.ScheduleEditor{Zone: time.MachineZone()},
 		"searchbar":        &searchbar.SearchBar{},
 		"selectsearch":     &selectsearch.SelectSearch{},
@@ -433,6 +451,9 @@ func TestKindAllowsEveryState(t *testing.T) {
 	for pkg, comp := range packageComponents {
 		t.Run(pkg, func(t *testing.T) {
 			path := filepath.Join(pkg, "css.go")
+			if _, err := os.Stat(filepath.Join(pkg, "buildassets", "css.go")); err == nil {
+				path = filepath.Join(pkg, "buildassets", "css.go")
+			}
 			fset := token.NewFileSet()
 			node, err := parser.ParseFile(fset, path, nil, parser.AllErrors)
 			if err != nil {

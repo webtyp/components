@@ -5,7 +5,7 @@ package calendarslider
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS describe el aspecto del calendario con los tokens del tema: un
@@ -26,7 +26,7 @@ import (
 // aparte: la celda sale de la escala de controles, no del contenedor, así
 // que no hace falta ninguna regla de dispositivo.
 func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
-	return style.For(c).
+	return widgetstyle.For(c).
 		// Compact (min(100%, 24rem)), NOT Full: a day cell is a CONTROL, not
 		// content. It holds a number and a 4px meter — nothing inside it
 		// benefits from more room, so it must not grow. An agenda view
@@ -48,31 +48,31 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// the cell — the standard picker proportion. A 400px phone resolves
 		// min(100%, 24rem) to the same box: one value, zero breakpoints.
 		Root(
-			style.Center(style.Compact),
+			widgetstyle.Center(widgetstyle.Compact),
 		).
 		// FixedGrid with a real gap (not SpaceNone): the cells grow with
 		// their track but the gutters stay one constant Space2 step — the
 		// original calendar read as separate cards with even air, never as
 		// one fused slab. Same gap header and weeks, so the columns align.
 		Part(PartWeekRow,
-			style.FixedGrid(7, style.Space2),
+			widgetstyle.FixedGrid(7, widgetstyle.Space2),
 		).
 		Part(PartStrip,
-			style.ScrollRow(style.SpaceNone),
+			widgetstyle.ScrollRow(widgetstyle.SpaceNone),
 			// The strip shows if and only if expanded — on EVERY viewport,
 			// not just mobile: collapsing must work on desktop too (which
 			// simply defaults to expanded, as there is room). MotionSlow,
 			// not Base: 250ms reads as a cut on a panel this tall, 400ms as
 			// a fold — still instant under prefers-reduced-motion.
-			style.Animate(style.MotionSlow),
-			style.RevealedBy(widget.Current),
+			widgetstyle.Animate(widgetstyle.MotionSlow),
+			widgetstyle.RevealedBy(widget.Current),
 		).
 		Part(PartMonth,
-			style.As(style.Panel),
-			style.Pad(style.Space2),
-			style.Anchor(),
-			style.Width(style.Full),
-			style.Stack(style.Space1),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Anchor(),
+			widgetstyle.Width(widgetstyle.Full),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		// The month nav is one static row, identical on every device: prev,
 		// label, next centered at the TOP of the card, always in flow, never
@@ -84,22 +84,22 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// them vanish under the pointer, and hiding the row on focus
 		// cancelled taps on mobile.
 		Part(PartMonthNav,
-			style.Row(style.Space2),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartWeekday,
-			style.CenterContent(),
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.CenterContent(),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartMonthName,
-			style.CenterContent(),
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightBold),
-			style.Pad(style.Space1),
+			widgetstyle.CenterContent(),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Pad(widgetstyle.Space1),
 		).
 		Part(PartDayStack,
-			style.Stack(style.SpaceNone),
+			widgetstyle.Stack(widgetstyle.SpaceNone),
 		).
 		// A selectable day renders this <button> in place of PartDayStack, so
 		// the day is reachable by keyboard and Enter/Space select it for free
@@ -114,10 +114,10 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// click target, not shrink to the glyph. Fill's height:100% resolves
 		// because PartDay's aspect-ratio gives the cell a definite height.
 		Part(PartDayButton,
-			style.As(style.Bare),
-			style.Stack(style.SpaceNone),
-			style.Fill(),
-			style.Width(style.Full),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.Stack(widgetstyle.SpaceNone),
+			widgetstyle.Fill(),
+			widgetstyle.Width(widgetstyle.Full),
 		).
 		// The day fills its grid track and keeps the square shape:
 		// MediaBox(AspectSquare) sizes the box off the column. The aspect was
@@ -128,13 +128,13 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// IconBox — a fixed box is what stranded the small cells.
 		// Centering comes with the MediaBox recipe itself.
 		Part(PartDay,
-			style.MediaBox(style.AspectSquare),
+			widgetstyle.MediaBox(widgetstyle.AspectSquare),
 		).
 		Part(PartDayNum,
-			style.Grow(),
-			style.CenterContent(),
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.Grow(),
+			widgetstyle.CenterContent(),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		// PartDayUse carries the SHAPE of the meter; the three parts below
 		// carry its colour. Meter() emits only a height and
@@ -153,37 +153,37 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// shape to the level's RadiusSm, and Inset's 1px outline ate half of
 		// a 4px-tall bar. One element, one surface.
 		Part(PartDayUse,
-			style.Meter(style.Space1),
-			style.CenterSelf(),
+			widgetstyle.Meter(widgetstyle.Space1),
+			widgetstyle.CenterSelf(),
 		).
 		// El trazo de disponibilidad: color primario, un solo estado. No entra
 		// en la rampa de ocupación — ver useLevelClass.
 		Part(PartDayUseOn,
-			style.As(style.Primary),
-			style.Round(style.RadiusFull),
+			widgetstyle.As(widgetstyle.Primary),
+			widgetstyle.Round(widgetstyle.RadiusFull),
 		).
 		Part(PartDayUseLow,
-			style.As(style.Success),
-			style.Round(style.RadiusFull),
+			widgetstyle.As(widgetstyle.Success),
+			widgetstyle.Round(widgetstyle.RadiusFull),
 		).
 		Part(PartDayUseMid,
-			style.As(style.DangerWash),
-			style.Round(style.RadiusFull),
+			widgetstyle.As(widgetstyle.DangerWash),
+			widgetstyle.Round(widgetstyle.RadiusFull),
 		).
 		Part(PartDayUseHigh,
-			style.As(style.Danger),
-			style.Round(style.RadiusFull),
+			widgetstyle.As(widgetstyle.Danger),
+			widgetstyle.Round(widgetstyle.RadiusFull),
 		).
 		Part(PartDaySelectable,
-			style.As(style.Inset),
-			style.Interactive(style.Inset),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Interactive(widgetstyle.Inset),
 		).
 		Part(PartDayRed,
-			style.Glyph(style.Danger),
+			widgetstyle.Glyph(widgetstyle.Danger),
 		).
 		Part(PartDayToday,
-			style.As(style.Primary),
-			style.Round(style.RadiusSm),
+			widgetstyle.As(widgetstyle.Primary),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
 		// The nav arrows are exact 50px squares from closed scales only:
 		// FontSize(TextLg) + IconBox(IconLg) = 2.5em of 1.25rem — the same
@@ -192,26 +192,26 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// light; change --text-xl or the IconSize scale once and every
 		// square control follows, no per-component edits.
 		Part(PartPrev,
-			style.As(style.Bare),
-			style.CenterContent(),
-			style.FontSize(style.TextLg),
-			style.FontWeight(style.WeightBold),
-			style.IconBox(style.IconLg),
-			style.Interactive(style.Panel),
-			style.Round(style.RadiusSm),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.CenterContent(),
+			widgetstyle.FontSize(widgetstyle.TextLg),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.IconBox(widgetstyle.IconLg),
+			widgetstyle.Interactive(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
 		Part(PartNext,
-			style.As(style.Bare),
-			style.CenterContent(),
-			style.FontSize(style.TextLg),
-			style.FontWeight(style.WeightBold),
-			style.IconBox(style.IconLg),
-			style.Interactive(style.Panel),
-			style.Round(style.RadiusSm),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.CenterContent(),
+			widgetstyle.FontSize(widgetstyle.TextLg),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.IconBox(widgetstyle.IconLg),
+			widgetstyle.Interactive(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
 		When(widget.Selected, PartDay,
-			style.As(style.Accent),
-			style.Raise(style.Raised),
+			widgetstyle.As(widgetstyle.Accent),
+			widgetstyle.Raise(widgetstyle.Raised),
 		).
 		// The field is the component's FIRST row, above the strip, in normal
 		// flow — never floating, never overlapping: expanded it reads as the
@@ -227,14 +227,14 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// stacked on top of that and made the row 66px — the dead band the
 		// mobile layout was paying for in BOTH states.
 		Part(PartCollapsed,
-			style.Row(style.Space2),
-			style.CenterContent(),
-			style.As(style.Panel),
-			style.Round(style.RadiusSm),
-			style.Interactive(style.Panel),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.Interactive(widgetstyle.Panel),
 		).
 		Part(PartCollapsedToggle,
-			style.Hide(),
+			widgetstyle.Hide(),
 		).
 		// The calendar glyph wears the same chrome as every other icon cap in
 		// the chassis (searchbar's PartIcon, selectsearch's): a filled Primary
@@ -249,13 +249,13 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// glyph (this calendar's path spans its whole 448x512 viewBox, unlike
 		// a thin one such as icons/plus) then filled the square edge to edge.
 		Part(PartCollapsedCap,
-			style.As(style.Primary),
-			style.IconCap(),
+			widgetstyle.As(widgetstyle.Primary),
+			widgetstyle.IconCap(),
 		).
 		Part(PartCollapsedText,
-			style.Grow(),
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.Grow(),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Stylesheet()
 }

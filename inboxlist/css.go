@@ -5,49 +5,49 @@ package inboxlist
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the inboxlist visual contract using the style DSL.
 func (l *InboxList) RenderCSS() *css.Stylesheet {
-	return style.For(l).
+	return widgetstyle.For(l).
 		Root(
-			style.Fill(),
-			style.Stack(style.SpaceNone),
+			widgetstyle.Fill(),
+			widgetstyle.Stack(widgetstyle.SpaceNone),
 		).
 		Part(PartList,
-			style.Stack(style.Space1),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		Part(PartRow,
-			style.Anchor(),
-			style.Button(style.Panel),
-			style.Pad(style.Space3),
-			style.Round(style.RadiusMd),
-			style.Stack(style.Space1),
+			widgetstyle.Anchor(),
+			widgetstyle.Button(widgetstyle.Panel),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		Part(PartTitle,
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightMedium),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightMedium),
 		).
 		Part(PartTitleUnread,
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartTime,
-			style.FontSize(style.TextXs),
-			style.As(style.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.As(widgetstyle.Subtle),
 		).
 		Part(PartPreview,
-			style.FontSize(style.TextXs),
-			style.As(style.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.As(widgetstyle.Subtle),
 		).
 		Part(PartEmpty,
-			style.Pad(style.Space4),
-			style.As(style.Subtle),
-			style.CenterContent(),
+			widgetstyle.Pad(widgetstyle.Space4),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.CenterContent(),
 		).
 		When(widget.Selected, PartRow,
-			style.As(style.AccentWash),
+			widgetstyle.As(widgetstyle.AccentWash),
 		).
 		Stylesheet()
 }

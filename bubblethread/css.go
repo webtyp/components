@@ -4,55 +4,55 @@ package bubblethread
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the bubblethread visual contract using the style DSL.
 func (t *BubbleThread) RenderCSS() *css.Stylesheet {
-	return style.For(t).
+	return widgetstyle.For(t).
 		Root(
-			style.Fill(),
-			style.Stack(style.SpaceNone),
+			widgetstyle.Fill(),
+			widgetstyle.Stack(widgetstyle.SpaceNone),
 		).
 		Part(PartThread,
-			style.Scroll(),
-			style.Fill(),
-			style.Pad(style.Space3),
-			style.Stack(style.Space3),
+			widgetstyle.Scroll(),
+			widgetstyle.Fill(),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Stack(widgetstyle.Space3),
 		).
 		Part(PartMine,
-			style.PushEnd(),
-			style.As(style.AccentWash),
-			style.Pad(style.Space3),
-			style.Round(style.RadiusLg),
-			style.Stack(style.Space1),
+			widgetstyle.PushEnd(),
+			widgetstyle.As(widgetstyle.AccentWash),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Round(widgetstyle.RadiusLg),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		Part(PartTheirs,
-			style.As(style.Inset),
-			style.Pad(style.Space3),
-			style.Round(style.RadiusLg),
-			style.Stack(style.Space1),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Round(widgetstyle.RadiusLg),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		Part(PartAuthor,
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
-			style.As(style.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.As(widgetstyle.Subtle),
 		).
 		Part(PartBody,
-			style.FontSize(style.TextSm),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(PartTime,
-			style.FontSize(style.TextXs),
-			style.As(style.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.As(widgetstyle.Subtle),
 		).
 		Part(PartRead,
-			style.FontSize(style.TextXs),
-			style.As(style.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.As(widgetstyle.Subtle),
 		).
 		Part(PartEmpty,
-			style.Pad(style.Space4),
-			style.As(style.Subtle),
-			style.CenterContent(),
+			widgetstyle.Pad(widgetstyle.Space4),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.CenterContent(),
 		).
 		Stylesheet()
 }

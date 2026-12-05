@@ -4,29 +4,29 @@ package contentcard
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the visual sheet for contentcard.
 func (c *ContentCard) RenderCSS() *css.Stylesheet {
-	return style.For(c).
+	return widgetstyle.For(c).
 		Root(
-			style.Stack(style.SpaceNone),
-			style.As(style.Panel),
-			style.Round(style.RadiusMd),
-			style.Raise(style.Raised),
+			widgetstyle.Stack(widgetstyle.SpaceNone),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Raise(widgetstyle.Raised),
 		).
 		Part(PartHeader,
-			style.Pad(style.Space2),
-			style.Heading(),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Heading(),
 		).
 		Part(PartBody,
-			style.Pad(style.Space2),
-			style.Fill(),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Fill(),
 		).
 		Part(PartFooter,
-			style.Pad(style.Space2),
-			style.As(style.Inset),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Inset),
 		).
 		Stylesheet()
 }

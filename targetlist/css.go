@@ -7,7 +7,7 @@ import (
 	"webtyp.com/components/listselect"
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the targetlist visual contract using the style DSL.
@@ -16,10 +16,10 @@ func (t *TargetList) RenderCSS() *css.Stylesheet {
 }
 
 // sheet builds the style Sheet.
-func (t *TargetList) sheet() *style.Sheet {
-	s := style.For(t).Root(
-		style.Fill(),
-		style.Stack(style.SpaceNone),
+func (t *TargetList) sheet() *widgetstyle.Sheet {
+	s := widgetstyle.For(t).Root(
+		widgetstyle.Fill(),
+		widgetstyle.Stack(widgetstyle.SpaceNone),
 	)
 	listgap.Apply(s, PartList)
 	s.On(css.Mobile, PartList, listgap.MobileOpts()...)
@@ -28,18 +28,18 @@ func (t *TargetList) sheet() *style.Sheet {
 
 	return s.
 		Part(PartRow,
-			style.Anchor(),
-			style.Row(style.Space2),
-			style.KeepSize(),
-			style.ControlBox(),
-			style.As(style.Page),
-			style.Interactive(style.Page),
-			style.Pad(style.Space3),
-			style.Round(style.RadiusMd),
+			widgetstyle.Anchor(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
+			widgetstyle.ControlBox(),
+			widgetstyle.As(widgetstyle.Page),
+			widgetstyle.Interactive(widgetstyle.Page),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 		).
 		Part(PartLabel,
-			style.FontWeight(style.WeightBold),
-			style.Grow(),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Grow(),
 		).
 		// The badge is data (a code), not an action: neutral and outlined, never
 		// the primary fill, which belongs to action buttons. It rides the row's
@@ -47,38 +47,38 @@ func (t *TargetList) sheet() *style.Sheet {
 		// the row's whole width and the badge never moves — it does not wrap
 		// under the label when the two do not fit side by side.
 		Part(PartBadge,
-			style.As(style.Panel),
-			style.Round(style.RadiusSm),
-			style.FontSize(style.TextXs),
-			style.ChipBox(),
-			style.CenterContent(),
-			style.KeepSize(),
-			style.OnEdge(style.EdgeBottom, style.SideEnd, style.SpaceNone, style.Space3),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.ChipBox(),
+			widgetstyle.CenterContent(),
+			widgetstyle.KeepSize(),
+			widgetstyle.OnEdge(widgetstyle.EdgeBottom, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.Space3),
 		).
 		Part(PartAlertDot,
-			style.Docked(style.Parent, style.EdgeTop, style.SideEnd, style.Space1),
-			style.FontSize(style.TextXs),
-			style.IconBox(style.IconSm),
-			style.Round(style.RadiusFull),
-			style.As(style.Danger),
-			style.RevealedBy(widget.Open),
+			widgetstyle.Docked(widgetstyle.Parent, widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.Space1),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.IconBox(widgetstyle.IconSm),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.As(widgetstyle.Danger),
+			widgetstyle.RevealedBy(widget.Open),
 		).
 		When(widget.Selected, PartRow,
-			style.As(style.Accent),
+			widgetstyle.As(widgetstyle.Accent),
 		).
 		When(widget.RecentlyChanged, PartRow,
-			style.As(style.AccentOutline),
+			widgetstyle.As(widgetstyle.AccentOutline),
 		).
 		// Outline for a passing state, fill for a confirmed one: hover and focus
 		// outline the row in the accent and leave its content alone; pressed and
 		// selected fill it.
 		Cue(widget.Hover, PartRow,
-			style.As(style.AccentOutline),
+			widgetstyle.As(widgetstyle.AccentOutline),
 		).
 		Cue(widget.Focus, PartRow,
-			style.As(style.AccentOutline),
+			widgetstyle.As(widgetstyle.AccentOutline),
 		).
 		Cue(widget.Press, PartRow,
-			style.As(style.Accent),
+			widgetstyle.As(widgetstyle.Accent),
 		)
 }

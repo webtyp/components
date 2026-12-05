@@ -4,12 +4,12 @@ package modaldialog
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the modaldialog visual contract using the style DSL.
 func (m *ModalDialog) RenderCSS() *css.Stylesheet {
-	return style.For(m).
+	return widgetstyle.For(m).
 		// Backdrop(Viewport), not Fill(): in the flow the dialog was a flex item
 		// of whatever mounted it and got dealt a column of that layout — a
 		// sliver between the form and the list. A modal answers to the screen,
@@ -24,36 +24,36 @@ func (m *ModalDialog) RenderCSS() *css.Stylesheet {
 		// sibling is the one element the DSL cannot place under an in-flow
 		// peer, which is why the catcher had to paint above the panel.
 		Root(
-			style.Backdrop(style.Viewport),
-			style.Veil(),
-			style.CenterContent(),
-			style.Pad(style.Space4),
+			widgetstyle.Backdrop(widgetstyle.Viewport),
+			widgetstyle.Veil(),
+			widgetstyle.CenterContent(),
+			widgetstyle.Pad(widgetstyle.Space4),
 		).
 		Part(PartPanel,
-			style.As(style.Panel),
-			style.Round(style.RadiusLg),
-			style.Raise(style.Popover),
-			style.Pad(style.Space3),
-			style.Stack(style.Space2),
-			style.Width(style.Content),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusLg),
+			widgetstyle.Raise(widgetstyle.Popover),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Stack(widgetstyle.Space2),
+			widgetstyle.Width(widgetstyle.Content),
 		).
 		Part(PartHeader,
-			style.Row(style.Space2),
-			style.OneLine(),
-			style.CenterContent(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.OneLine(),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartTitle,
-			style.Heading(),
-			style.Grow(),
+			widgetstyle.Heading(),
+			widgetstyle.Grow(),
 		).
 		Part(PartBody,
-			style.Stack(style.Space1),
+			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		Part(PartClose,
-			style.Button(style.Subtle),
-			style.Round(style.RadiusSm),
-			style.PadInline(style.Space2),
-			style.KeepSize(),
+			widgetstyle.Button(widgetstyle.Subtle),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
 		).
 		Stylesheet()
 }

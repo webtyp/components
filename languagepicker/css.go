@@ -5,7 +5,7 @@ package languagepicker
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS: the closed picker is the same quiet pill as themetoggle (Inset,
@@ -13,47 +13,47 @@ import (
 // INSIDE the pill, in the flow, pushing what follows down instead of floating
 // over it; a long list (a demo with every language) scrolls inside it.
 func (p *LanguagePicker) RenderCSS() *css.Stylesheet {
-	return style.For(p).
+	return widgetstyle.For(p).
 		Root(
-			style.Stack(style.Space1),
-			style.As(style.Inset),
-			style.Round(style.RadiusFull),
-			style.Pad(style.Space1),
-			style.Width(style.Full),
+			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.Width(widgetstyle.Full),
 		).
-		When(widget.Open, "", style.Round(style.RadiusLg)).
+		When(widget.Open, "", widgetstyle.Round(widgetstyle.RadiusLg)).
 		// StartContent: the value and the names read from the leading edge, as
 		// a list does; Button() alone would centre them.
 		Part(PartTrigger,
-			style.Button(style.Subtle),
-			style.Row(style.Space2),
-			style.StartContent(),
-			style.Round(style.RadiusFull),
-			style.Width(style.Full),
+			widgetstyle.Button(widgetstyle.Subtle),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.StartContent(),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.Width(widgetstyle.Full),
 		).
-		Part(PartGlobe, style.IconBox(style.IconSm)).
+		Part(PartGlobe, widgetstyle.IconBox(widgetstyle.IconSm)).
 		Part(PartChevron,
-			style.IconBox(style.IconSm),
-			style.PushEnd(),
-			style.Animate(style.MotionFast),
+			widgetstyle.IconBox(widgetstyle.IconSm),
+			widgetstyle.PushEnd(),
+			widgetstyle.Animate(widgetstyle.MotionFast),
 		).
-		When(widget.Open, PartChevron, style.Rotate(style.TurnHalf)).
+		When(widget.Open, PartChevron, widgetstyle.Rotate(widgetstyle.TurnHalf)).
 		Part(PartList,
-			style.Stack(style.Space1),
-			style.RevealedBy(widget.Open),
-			style.Capped(style.ExtentHalf),
-			style.Scroll(),
+			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.RevealedBy(widget.Open),
+			widgetstyle.Capped(widgetstyle.ExtentHalf),
+			widgetstyle.Scroll(),
 		).
 		Part(PartOption,
-			style.Button(style.Subtle),
-			style.Row(style.Space2),
-			style.StartContent(),
-			style.Round(style.RadiusFull),
-			style.Width(style.Full),
+			widgetstyle.Button(widgetstyle.Subtle),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.StartContent(),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.Width(widgetstyle.Full),
 		).
 		// PushEnd: the check sits at the row's end, the names stay at its start.
-		Part(PartCheck, style.IconBox(style.IconSm), style.PushEnd()).
+		Part(PartCheck, widgetstyle.IconBox(widgetstyle.IconSm), widgetstyle.PushEnd()).
 		// The choice in effect is a raised row, as in themetoggle.
-		When(widget.Current, PartOption, style.As(style.Panel)).
+		When(widget.Current, PartOption, widgetstyle.As(widgetstyle.Panel)).
 		Stylesheet()
 }

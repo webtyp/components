@@ -5,7 +5,7 @@ package countbadge
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the countbadge visual contract using the style DSL.
@@ -21,19 +21,19 @@ import (
 // own figure — "7" is round, "128" is a pill — instead of lining up with a
 // column that does not exist here.
 func (b *CountBadge) RenderCSS() *css.Stylesheet {
-	return style.For(b).
+	return widgetstyle.For(b).
 		Part(PartBadge,
-			style.OnEdge(style.EdgeTop, style.SideEnd, style.SpaceNone, style.SpaceNone),
-			style.As(style.AccentInverse),
-			style.Round(style.RadiusFull),
-			style.FontSize(style.TextXs),
-			style.FontWeight(style.WeightBold),
-			style.PadInline(style.Space1),
-			style.CenterContent(),
-			style.RevealedBy(widget.Open),
+			widgetstyle.OnEdge(widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.SpaceNone),
+			widgetstyle.As(widgetstyle.AccentInverse),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.PadInline(widgetstyle.Space1),
+			widgetstyle.CenterContent(),
+			widgetstyle.RevealedBy(widget.Open),
 		).
 		Part(PartDanger,
-			style.As(style.Danger),
+			widgetstyle.As(widgetstyle.Danger),
 		).
 		Stylesheet()
 }

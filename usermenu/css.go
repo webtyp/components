@@ -5,16 +5,16 @@ package usermenu
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the usermenu visual contract using the style DSL.
 func (m *UserMenu) RenderCSS() *css.Stylesheet {
-	return style.For(m).
+	return widgetstyle.For(m).
 		// Anchor, not a flow: the panel hangs off this element, and a corner
 		// pin needs a positioned ancestor to hang from.
 		Root(
-			style.Anchor(),
+			widgetstyle.Anchor(),
 		).
 		// The resting state: avatar and name, nothing else. Whatever a shell
 		// puts here has to have a bounded width, and a name does.
@@ -24,55 +24,55 @@ func (m *UserMenu) RenderCSS() *css.Stylesheet {
 		// gradient. No surface at all: the avatar and the name read on-primary,
 		// the way the brand mark does.
 		Part(PartTrigger,
-			style.Row(style.Space2),
-			style.As(style.Bare),
-			style.Interactive(style.Bare),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.Interactive(widgetstyle.Bare),
 			// A pill, not a 4px-cornered box, for the focus ring.
-			style.Round(style.RadiusFull),
-			style.Pad(style.Space1),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.Pad(widgetstyle.Space1),
 		).
 		// IconMd, not IconLg: the trigger lives in the platform header, and a
 		// 40px avatar inflated the bar past 65px. At 24px the header settles
 		// near 40px. The brand mark mirrors this box — change both or neither.
 		Part(PartAvatar,
-			style.IconBox(style.IconMd),
-			style.Round(style.RadiusFull),
-			style.HideOverflow(),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.HideOverflow(),
 		).
 		Part(PartName,
-			style.FontSize(style.TextBase),
-			style.FontWeight(style.WeightBold),
-			style.KeepSize(),
+			widgetstyle.FontSize(widgetstyle.TextBase),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.KeepSize(),
 		).
 		// In flow by default, which is what a phone wants: the menu lives inside
 		// a drawer there, and a flyout sized to its content is wider than the
 		// drawer — it would hang off the side as a second floating panel over
 		// the content. Opening it should expand the drawer entry instead.
 		Part(PartPanel,
-			style.Stack(style.Space2),
-			style.As(style.Panel),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space2),
-			style.Width(style.Full),
+			widgetstyle.Stack(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Width(widgetstyle.Full),
 		).
 		Part(PartRoles,
-			style.Row(style.Space1),
+			widgetstyle.Row(widgetstyle.Space1),
 		).
 		// The same chip box the rest of the system uses, so a role beside a
 		// field legend or a list badge reads as the same kind of object.
 		Part(PartRole,
-			style.As(style.Inset),
-			style.Round(style.RadiusSm),
-			style.FontSize(style.TextXs),
-			style.ChipBox(),
-			style.CenterContent(),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.ChipBox(),
+			widgetstyle.CenterContent(),
 		).
 		// One preference under the other (theme, language).
 		Part(PartPrefs,
-			style.Stack(style.Space2),
+			widgetstyle.Stack(widgetstyle.Space2),
 		).
 		Part(PartActions,
-			style.Row(style.Space1),
+			widgetstyle.Row(widgetstyle.Space1),
 		).
 		// Secondary, not Primary: a menu action is a quiet exit, and the
 		// gradient every primary control in the app wears would make logging
@@ -84,17 +84,17 @@ func (m *UserMenu) RenderCSS() *css.Stylesheet {
 		// Full width because the panel is a narrow column: a shrink-wrapped
 		// button floating in it reads as a stray label, not an action.
 		Within(PartActions, PartAction,
-			style.Button(style.Secondary),
-			style.Width(style.Full),
-			style.CenterContent(),
+			widgetstyle.Button(widgetstyle.Secondary),
+			widgetstyle.Width(widgetstyle.Full),
+			widgetstyle.CenterContent(),
 		).
 		// Keeping its size is a HEADER concern: there the menu shares a row with
 		// a message slot that will happily squeeze it. On a phone the menu sits
 		// in a drawer narrower than its own content, and refusing to shrink
 		// there makes it size to its widest role chip and hang out over the
 		// content as a panel of its own.
-		On(css.Tablet, "", style.KeepSize()).
-		On(css.Desktop, "", style.KeepSize()).
+		On(css.Tablet, "", widgetstyle.KeepSize()).
+		On(css.Desktop, "", widgetstyle.KeepSize()).
 		// From a tablet up the menu sits in a header row, where an inline panel
 		// would push that row open and shove the content beneath it down every
 		// time someone looked at who they were logged in as. There it hangs —
@@ -105,22 +105,22 @@ func (m *UserMenu) RenderCSS() *css.Stylesheet {
 		// would sit ON TOP of an in-flow panel and eat every tap meant for the
 		// controls inside it.
 		On(css.Tablet, PartPanel,
-			style.Width(style.Content),
-			style.Raise(style.Floating),
-			style.Flyout(style.SideEnd),
+			widgetstyle.Width(widgetstyle.Content),
+			widgetstyle.Raise(widgetstyle.Floating),
+			widgetstyle.Flyout(widgetstyle.SideEnd),
 		).
 		On(css.Tablet, PartBackdrop,
-			style.Backdrop(style.Viewport),
-			style.RevealedBy(widget.Open),
+			widgetstyle.Backdrop(widgetstyle.Viewport),
+			widgetstyle.RevealedBy(widget.Open),
 		).
 		On(css.Desktop, PartPanel,
-			style.Width(style.Content),
-			style.Raise(style.Floating),
-			style.Flyout(style.SideEnd),
+			widgetstyle.Width(widgetstyle.Content),
+			widgetstyle.Raise(widgetstyle.Floating),
+			widgetstyle.Flyout(widgetstyle.SideEnd),
 		).
 		On(css.Desktop, PartBackdrop,
-			style.Backdrop(style.Viewport),
-			style.RevealedBy(widget.Open),
+			widgetstyle.Backdrop(widgetstyle.Viewport),
+			widgetstyle.RevealedBy(widget.Open),
 		).
 		Stylesheet()
 }

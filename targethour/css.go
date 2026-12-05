@@ -7,7 +7,7 @@ import (
 	"webtyp.com/components/listselect"
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the targethour visual contract using the style DSL.
@@ -16,10 +16,10 @@ func (t *TargetHour) RenderCSS() *css.Stylesheet {
 }
 
 // sheet builds the style Sheet.
-func (t *TargetHour) sheet() *style.Sheet {
-	s := style.For(t).Root(
-		style.Fill(),
-		style.Stack(style.SpaceNone),
+func (t *TargetHour) sheet() *widgetstyle.Sheet {
+	s := widgetstyle.For(t).Root(
+		widgetstyle.Fill(),
+		widgetstyle.Stack(widgetstyle.SpaceNone),
 	)
 	listgap.Apply(s, PartList)
 	s.On(css.Mobile, PartList, listgap.MobileOpts()...)
@@ -28,75 +28,75 @@ func (t *TargetHour) sheet() *style.Sheet {
 
 	return s.
 		Part(PartRow,
-			style.Anchor(),
-			style.Row(style.Space2),
-			style.KeepSize(),
-			style.ControlBox(),
-			style.As(style.Page),
-			style.Interactive(style.Page),
-			style.Round(style.RadiusMd),
+			widgetstyle.Anchor(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
+			widgetstyle.ControlBox(),
+			widgetstyle.As(widgetstyle.Page),
+			widgetstyle.Interactive(widgetstyle.Page),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 		).
 		Part(PartFree,
-			style.Anchor(),
-			style.Row(style.Space2),
-			style.KeepSize(),
-			style.ControlBox(),
-			style.Interactive(style.Page),
-			style.Round(style.RadiusMd),
-			style.As(style.Subtle),
+			widgetstyle.Anchor(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
+			widgetstyle.ControlBox(),
+			widgetstyle.Interactive(widgetstyle.Page),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.As(widgetstyle.Subtle),
 			// Dashed leading edge: visually a "still to fill" row, never a
 			// fully booked record. Kept as a side inset so the row keeps its
 			// Interactive(Page) surface over the whole box.
-			style.PadInline(style.Space3),
+			widgetstyle.PadInline(widgetstyle.Space3),
 		).
 		Part(PartFreeAdd,
-			style.FontSize(style.TextLg),
-			style.FontWeight(style.WeightBold),
-			style.CenterContent(),
-			style.KeepSize(),
+			widgetstyle.FontSize(widgetstyle.TextLg),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.CenterContent(),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartContent,
-			style.Row(style.Space2),
-			style.Grow(),
-			style.Pad(style.Space2),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.Grow(),
+			widgetstyle.Pad(widgetstyle.Space2),
 		).
 		Part(PartHour,
-			style.FontSize(style.TextLg),
-			style.FontWeight(style.WeightBold),
-			style.KeepSize(),
-			style.CenterContent(),
-			style.Divider(style.SideEnd),
-			style.Pad(style.Space2),
+			widgetstyle.FontSize(widgetstyle.TextLg),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.KeepSize(),
+			widgetstyle.CenterContent(),
+			widgetstyle.Divider(widgetstyle.SideEnd),
+			widgetstyle.Pad(widgetstyle.Space2),
 		).
 		Part(PartLabel,
-			style.FontWeight(style.WeightBold),
-			style.Grow(),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Grow(),
 		).
 		Part(PartBadge,
-			style.As(style.Inset), // data is neutral, never the brand colour (ui-consistency)
-			style.Round(style.RadiusSm),
-			style.FontSize(style.TextXs),
-			style.ChipBox(),
-			style.CenterContent(),
-			style.KeepSize(),
-			style.OnEdge(style.EdgeBottom, style.SideEnd, style.SpaceNone, style.Space3),
+			widgetstyle.As(widgetstyle.Inset), // data is neutral, never the brand colour (ui-consistency)
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.ChipBox(),
+			widgetstyle.CenterContent(),
+			widgetstyle.KeepSize(),
+			widgetstyle.OnEdge(widgetstyle.EdgeBottom, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.Space3),
 		).
 		When(widget.Selected, PartRow,
-			style.As(style.Accent),
+			widgetstyle.As(widgetstyle.Accent),
 		).
 		When(widget.Locked, PartRow,
-			style.As(style.AccentWash),
+			widgetstyle.As(widgetstyle.AccentWash),
 		).
 		When(widget.Busy, PartRow,
-			style.As(style.Subtle),
+			widgetstyle.As(widgetstyle.Subtle),
 		).
 		Cue(widget.Hover, PartRow,
-			style.As(style.AccentWash),
+			widgetstyle.As(widgetstyle.AccentWash),
 		).
 		Cue(widget.Focus, PartRow,
-			style.As(style.AccentWash),
+			widgetstyle.As(widgetstyle.AccentWash),
 		).
 		Cue(widget.Press, PartRow,
-			style.As(style.Accent),
+			widgetstyle.As(widgetstyle.Accent),
 		)
 }

@@ -135,6 +135,7 @@ See [Component Catalog](docs/CATALOG.md) for full documentation.
 -   **DataTable**: Data tables with headers and rows.
 -   **LanguagePicker**: The page's language choice among `lang.Offered()`; reloads the page in it.
 -   **ModalDialog**: Centered modal overlay with backdrop.
+-   **PhotoCapture**: Live camera with «Take photo» and «Done»; any other trigger (a foot switch, an endoscope button) calls `TakePhoto`.
 -   **ScheduleEditor**: Weekly schedule template + per-date exceptions (pure editor).
 -   **SelectSearch**: Searchable dropdown with live filtering.
 -   **TargetHour**: Booked slot list with hour lead and optional status tint (plus reservable free-slot rows).

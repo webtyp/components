@@ -4,34 +4,34 @@ package agedate
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 func (a *AgeDate) RenderCSS() *css.Stylesheet {
-	s := style.For(a)
+	s := widgetstyle.For(a)
 
 	s.Root(
-		style.Row(style.Space2),
+		widgetstyle.Row(widgetstyle.Space2),
 	)
 
 	s.Part(PartAge,
-		style.ControlBox(),
-		style.As(style.Field),
-		style.Round(style.RadiusMd),
-		style.PadInline(style.Space4),
+		widgetstyle.ControlBox(),
+		widgetstyle.As(widgetstyle.Field),
+		widgetstyle.Round(widgetstyle.RadiusMd),
+		widgetstyle.PadInline(widgetstyle.Space4),
 	)
 
 	s.Part(PartDate,
-		style.ControlBox(),
-		style.As(style.Field),
-		style.Round(style.RadiusMd),
-		style.PadInline(style.Space4),
-		style.Grow(),
+		widgetstyle.ControlBox(),
+		widgetstyle.As(widgetstyle.Field),
+		widgetstyle.Round(widgetstyle.RadiusMd),
+		widgetstyle.PadInline(widgetstyle.Space4),
+		widgetstyle.Grow(),
 	)
 
 	s.Part(PartError,
-		style.Glyph(style.Danger),
-		style.FontSize(style.TextXs),
+		widgetstyle.Glyph(widgetstyle.Danger),
+		widgetstyle.FontSize(widgetstyle.TextXs),
 	)
 
 	return s.Stylesheet()

@@ -4,35 +4,35 @@ package footerbutton
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the single source of truth for card-footer buttons across
 // modules: full-width Grow bars on desktop (50px tall via ControlBox) and exact
 // 50px squares on mobile (FontSize TextLg + IconBox IconLg), matching crudview.
 func (b *FooterButton) RenderCSS() *css.Stylesheet {
-	return style.For(b).
+	return widgetstyle.For(b).
 		Root(
-			style.Button(style.Primary),
-			style.Grow(),
-			style.Row(style.SpaceNone),
-			style.CenterContent(),
+			widgetstyle.Button(widgetstyle.Primary),
+			widgetstyle.Grow(),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartRow,
-			style.Row(style.Space1),
-			style.Fill(),
-			style.Width(style.Full),
+			widgetstyle.Row(widgetstyle.Space1),
+			widgetstyle.Fill(),
+			widgetstyle.Width(widgetstyle.Full),
 		).
 		Part(PartBack,
-			style.Button(style.AccentInverse),
-			style.Grow(),
-			style.Row(style.SpaceNone),
-			style.CenterContent(),
+			widgetstyle.Button(widgetstyle.AccentInverse),
+			widgetstyle.Grow(),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartIcon,
-			style.IconBox(style.IconMd),
+			widgetstyle.IconBox(widgetstyle.IconMd),
 		).
-		On(css.Mobile, "", style.FontSize(style.TextLg), style.IconBox(style.IconLg)).
-		On(css.Mobile, PartBack, style.FontSize(style.TextLg), style.IconBox(style.IconLg)).
+		On(css.Mobile, "", widgetstyle.FontSize(widgetstyle.TextLg), widgetstyle.IconBox(widgetstyle.IconLg)).
+		On(css.Mobile, PartBack, widgetstyle.FontSize(widgetstyle.TextLg), widgetstyle.IconBox(widgetstyle.IconLg)).
 		Stylesheet()
 }

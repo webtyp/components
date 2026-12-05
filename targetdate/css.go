@@ -7,7 +7,7 @@ import (
 	"webtyp.com/components/listselect"
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the targetdate visual contract using the style DSL.
@@ -16,10 +16,10 @@ func (t *TargetDate) RenderCSS() *css.Stylesheet {
 }
 
 // sheet builds the style Sheet.
-func (t *TargetDate) sheet() *style.Sheet {
-	s := style.For(t).Root(
-		style.Fill(),
-		style.Stack(style.SpaceNone),
+func (t *TargetDate) sheet() *widgetstyle.Sheet {
+	s := widgetstyle.For(t).Root(
+		widgetstyle.Fill(),
+		widgetstyle.Stack(widgetstyle.SpaceNone),
 	)
 	listgap.Apply(s, PartList)
 	s.On(css.Mobile, PartList, listgap.MobileOpts()...)
@@ -28,64 +28,64 @@ func (t *TargetDate) sheet() *style.Sheet {
 
 	return s.
 		Part(PartRow,
-			style.Anchor(),
-			style.Row(style.Space2),
-			style.KeepSize(),
-			style.ControlBox(),
-			style.As(style.Page),
-			style.Interactive(style.Page),
-			style.Round(style.RadiusMd),
+			widgetstyle.Anchor(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
+			widgetstyle.ControlBox(),
+			widgetstyle.As(widgetstyle.Page),
+			widgetstyle.Interactive(widgetstyle.Page),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 		).
 		Part(PartContent,
-			style.Row(style.Space2),
-			style.Grow(),
-			style.Pad(style.Space2),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.Grow(),
+			widgetstyle.Pad(widgetstyle.Space2),
 		).
 		Part(PartLead,
-			style.StartContent(),
-			style.MediaBox(style.AspectSquare),
-			style.ControlBox(),
-			style.Pad(style.Space2),
-			style.Divider(style.SideEnd),
-			style.KeepSize(),
+			widgetstyle.StartContent(),
+			widgetstyle.MediaBox(widgetstyle.AspectSquare),
+			widgetstyle.ControlBox(),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Divider(widgetstyle.SideEnd),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartLeadStack,
-			style.Stack(style.SpaceNone),
-			style.CenterContent(), // weekday, day and month on one axis
+			widgetstyle.Stack(widgetstyle.SpaceNone),
+			widgetstyle.CenterContent(), // weekday, day and month on one axis
 		).
 		Part(PartLeadTop,
-			style.FontSize(style.TextXs),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
 		Part(PartLeadMain,
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartLeadBottom,
-			style.FontSize(style.TextXs),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
 		Part(PartLabel,
-			style.FontWeight(style.WeightBold),
-			style.Grow(),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Grow(),
 		).
 		Part(PartBadge,
-			style.As(style.Inset), // data is neutral, never the brand colour (ui-consistency)
-			style.Round(style.RadiusSm),
-			style.FontSize(style.TextXs),
-			style.ChipBox(),
-			style.CenterContent(),
-			style.KeepSize(),
-			style.OnEdge(style.EdgeBottom, style.SideEnd, style.SpaceNone, style.Space3),
+			widgetstyle.As(widgetstyle.Inset), // data is neutral, never the brand colour (ui-consistency)
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.ChipBox(),
+			widgetstyle.CenterContent(),
+			widgetstyle.KeepSize(),
+			widgetstyle.OnEdge(widgetstyle.EdgeBottom, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.Space3),
 		).
 		When(widget.Selected, PartRow,
-			style.As(style.Accent),
+			widgetstyle.As(widgetstyle.Accent),
 		).
 		Cue(widget.Hover, PartRow,
-			style.As(style.AccentWash),
+			widgetstyle.As(widgetstyle.AccentWash),
 		).
 		Cue(widget.Focus, PartRow,
-			style.As(style.AccentWash),
+			widgetstyle.As(widgetstyle.AccentWash),
 		).
 		Cue(widget.Press, PartRow,
-			style.As(style.Accent),
+			widgetstyle.As(widgetstyle.Accent),
 		)
 }

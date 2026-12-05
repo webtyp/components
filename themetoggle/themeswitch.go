@@ -48,7 +48,7 @@ type ThemeToggle struct {
 	theme *SignalString // "system" | "dark" | "light"
 
 	// supported es falso solo cuando el navegador no puede resolver
-	// light-dark() (ver dom.SupportsLightDark): en ese caso el toggle no
+	// light-dark() (ver domfrontend.SupportsLightDark): en ese caso el toggle no
 	// tiene nada que hacer — el color ya está fijo en modo claro por el
 	// fallback de webtyp/css — y un botón que no responde al pulsarlo se
 	// lee como un bug, no como una limitación del dispositivo. Calculado una

@@ -6,7 +6,7 @@ import (
 	"webtyp.com/components/listgap"
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the selectsearch visual contract using the style DSL.
@@ -15,20 +15,20 @@ func (c *SelectSearch) RenderCSS() *css.Stylesheet {
 }
 
 // sheet is split out from RenderCSS so tests can call Validate() on the
-// *style.Sheet directly, without the *css.Stylesheet conversion — the same
+// *widgetstyle.Sheet directly, without the *css.Stylesheet conversion — the same
 // split targetlist/css.go uses (see targetlist_test.go's TestSheetValidates).
-func (c *SelectSearch) sheet() *style.Sheet {
-	s := style.For(c).
+func (c *SelectSearch) sheet() *widgetstyle.Sheet {
+	s := widgetstyle.For(c).
 		// Anchor: what lets PartDropdown's Flyout (added below, tablet/desktop
 		// only) hang from THIS box instead of some positioned ancestor further
 		// up the tree. Mirrors usermenu's Root(Anchor()) exactly — same
 		// primitive, same reason ("a corner pin needs a positioned ancestor to
 		// hang from").
 		Root(
-			style.Anchor(),
-			style.Stack(style.Space1),
-			style.As(style.Panel),
-			style.Round(style.RadiusMd),
+			widgetstyle.Anchor(),
+			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 		)
 	// The same list container targetlist and targetdate assemble — one lego
 	// piece, so the dropdown's scroll region, its block gutter and its lateral
@@ -58,16 +58,16 @@ func (c *SelectSearch) sheet() *style.Sheet {
 	// under the last row with nothing after it to separate — a list that reads
 	// as cut off rather than as ended.
 	listgap.Apply(s, PartOptions)
-	s.Part(PartOptions, style.Stack(style.SpaceNone), style.DividerBetween())
+	s.Part(PartOptions, widgetstyle.Stack(widgetstyle.SpaceNone), widgetstyle.DividerBetween())
 	s.On(css.Mobile, PartOptions, listgap.MobileOpts()...)
-	s.On(css.Mobile, PartOptions, style.Stack(style.SpaceNone))
+	s.On(css.Mobile, PartOptions, widgetstyle.Stack(widgetstyle.SpaceNone))
 	return s.
 		// The checkbox drives PartDropdown's open state via the label's `for`
 		// attribute (see selectsearch.go) — it is the CSS-only toggle
 		// mechanism, never meant to be seen. A label still activates a
 		// display:none checkbox natively, so Hide() loses nothing.
 		Part(PartToggle,
-			style.Hide(),
+			widgetstyle.Hide(),
 		).
 		// One shape at every breakpoint: a floating sheet hanging off the Root
 		// anchor. This USED to be an in-flow accordion on a phone, on the
@@ -102,15 +102,15 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// the inset focus ring, which is what made the search box look sawn
 		// off. The padding is what keeps every child inside the rounded area.
 		Part(PartDropdown,
-			style.Stack(style.Space1),
-			style.As(style.Page),
-			style.Round(style.RadiusMd),
-			style.Pad(style.Space1),
-			style.HideOverflow(),
-			style.Capped(style.ExtentMost),
-			style.Raise(style.Popover),
-			style.Flyout(style.SideStart),
-			style.Width(style.Full),
+			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.As(widgetstyle.Page),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.HideOverflow(),
+			widgetstyle.Capped(widgetstyle.ExtentMost),
+			widgetstyle.Raise(widgetstyle.Popover),
+			widgetstyle.Flyout(widgetstyle.SideStart),
+			widgetstyle.Width(widgetstyle.Full),
 		).
 		// The scrim. This is the cue that answers "which list am I using?" —
 		// the other list stops looking actionable instead of merely looking
@@ -120,8 +120,8 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// this one is not gated on a breakpoint, because the confusion it
 		// fixes is worst on a phone.
 		Part(PartBackdrop,
-			style.Backdrop(style.Viewport),
-			style.Veil(),
+			widgetstyle.Backdrop(widgetstyle.Viewport),
+			widgetstyle.Veil(),
 		).
 		// SpaceNone, not Space2: the gap between the icon and the content comes
 		// from PartHeaderBody's own left padding below, same as searchbar's
@@ -141,12 +141,12 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// patient the two-line body makes the header taller than one control,
 		// and that is fine.
 		Part(PartHeader,
-			style.Row(style.SpaceNone),
-			style.OneLine(), // icon and picked text stay on one line at any width
-			style.Round(style.RadiusMd),
-			style.HideOverflow(),
-			style.ControlBox(),
-			style.KeepSize(),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.OneLine(), // icon and picked text stay on one line at any width
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.HideOverflow(),
+			widgetstyle.ControlBox(),
+			widgetstyle.KeepSize(),
 		).
 		// The header's content area, beside the flush icon cap. It carries the
 		// inline padding (the cap must not — see PartHeader) so the name column
@@ -161,18 +161,18 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// header's min-height being taller than the text — the lines centre in
 		// the leftover space.
 		Part(PartHeaderBody,
-			style.Grow(),
-			style.Row(style.Space2),
-			style.OneLine(), // name/RUT column gives way, the time chip keeps its size
-			style.PadInline(style.Space2),
+			widgetstyle.Grow(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.OneLine(), // name/RUT column gives way, the time chip keeps its size
+			widgetstyle.PadInline(widgetstyle.Space2),
 		).
 		// The empty-state line: shown only until a choice is made. Subtle so it
 		// reads as a prompt, not as content — the same muted treatment
 		// PartSublabel wears. Once a patient is picked this is replaced by the
 		// PartText column, which is bold.
 		Part(PartPlaceholder,
-			style.Glyph(style.Subtle),
-			style.Grow(),
+			widgetstyle.Glyph(widgetstyle.Subtle),
+			widgetstyle.Grow(),
 		).
 		// The filled square cap around the arrow, FIRST child of the header
 		// (see selectsearch.go) — searchbar's own PartIcon recipe
@@ -190,8 +190,8 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// pushing it taller — the header stays one control tall and the
 		// centred cap fills it edge to edge.
 		Part(PartIcon,
-			style.As(style.Primary),
-			style.IconCap(),
+			widgetstyle.As(widgetstyle.Primary),
+			widgetstyle.IconCap(),
 		).
 		// PartGlyph survives IconCap for ONE reason: the GLYPH turns, not
 		// PartIcon — rotating the cap would spin the whole filled square. It
@@ -200,8 +200,8 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// resting rule Animate() transitions from — without a base value
 		// there is no start state to move off.
 		Part(PartGlyph,
-			style.Rotate(style.TurnNone),
-			style.Animate(style.MotionBase),
+			widgetstyle.Rotate(widgetstyle.TurnNone),
+			widgetstyle.Animate(widgetstyle.MotionBase),
 		).
 		// A radius of its own so the box reads as a control, not as a slab
 		// filling the panel's width. ControlBox answers to the same
@@ -214,11 +214,11 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// first thing the list squeezes as options pile up, and the field the
 		// user is typing into collapses while they type.
 		Part(PartSearch,
-			style.Pad(style.Space2),
-			style.As(style.Inset),
-			style.Round(style.RadiusSm),
-			style.ControlBox(),
-			style.KeepSize(),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.ControlBox(),
+			widgetstyle.KeepSize(),
 		).
 		// Interactive(Bare), not Interactive(Page): a row on a floating sheet
 		// has no card of its own. This deliberately walks back "a dropdown
@@ -248,34 +248,34 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// the point. The DSL silences it under prefers-reduced-motion on its
 		// own — hasMotion is what emitReducedMotion scans for.
 		Part(PartOption,
-			style.Row(style.Space2),
-			style.KeepSize(),
-			style.ControlBox(),
-			style.As(style.Bare),
-			style.Interactive(style.Bare),
-			style.Pad(style.Space3),
-			style.Round(style.RadiusNone),
-			style.Animate(style.MotionFast),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
+			widgetstyle.ControlBox(),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.Interactive(widgetstyle.Bare),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Round(widgetstyle.RadiusNone),
+			widgetstyle.Animate(widgetstyle.MotionFast),
 		).
 		// The Label/Sublabel column: Grow() takes the row's free width so
 		// PartDesc's badge lands at the trailing edge instead of hugging
 		// straight after the name — same reasoning as targetlist's own
 		// PartLabel.
 		Part(PartText,
-			style.Stack(style.SpaceNone),
-			style.Grow(),
-			style.HideOverflow(),
+			widgetstyle.Stack(widgetstyle.SpaceNone),
+			widgetstyle.Grow(),
+			widgetstyle.HideOverflow(),
 		).
 		Part(PartLabel,
-			style.FontWeight(style.WeightBold),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		// Muted and small — a second line under the name, not competing with
 		// it for attention. Glyph, not As(Inset): a tinted color reads as
 		// secondary text, a filled box reads as its own control — a plain
 		// two-line name+id has no control to be.
 		Part(PartSublabel,
-			style.Glyph(style.Subtle),
-			style.FontSize(style.TextXs),
+			widgetstyle.Glyph(widgetstyle.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
 		// The trailing badge. PadInline is not optional decoration here: the
 		// chip is a FILLED box, and text flush against a filled edge reads as
@@ -291,17 +291,17 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// row on "09:00". CenterContent still applies, so should this slot
 		// ever carry a shorter string it stays centred in its own box.
 		Part(PartDesc,
-			style.As(style.Inset),
-			style.FontSize(style.TextXs),
-			style.PadInline(style.Space2),
-			style.CenterContent(),
-			style.KeepSize(),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
+			widgetstyle.KeepSize(),
 		).
 		// The chevron IS the open state. WhenWithin from the root, because
 		// data-open lives on the root (see selectsearch.go's BindState) and the
 		// glyph is two levels down inside the header.
 		WhenWithin(widget.Open, "", PartGlyph,
-			style.Rotate(style.TurnHalf),
+			widgetstyle.Rotate(widgetstyle.TurnHalf),
 		).
 		// The cap goes amber while the list is open, tying the open sheet back
 		// to the control that opened it — otherwise the trigger looks identical
@@ -313,7 +313,7 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// clears the Primary family gradient underneath — without that the
 		// blue gradient paints straight over the amber.
 		WhenWithin(widget.Open, "", PartIcon,
-			style.As(style.AccentInverse),
+			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		// Amber is the chassis' one "where I am" statement — the rail's current
 		// nav item and a selected list row wear it too. AccentWash on hover and
@@ -329,11 +329,11 @@ func (c *SelectSearch) sheet() *style.Sheet {
 		// rule's square corners were being restored to 4px the moment a row
 		// was hovered or selected, leaving a wedge of sheet showing at each
 		// corner of the fill the hairlines were supposed to bound.
-		When(widget.Selected, PartOption, style.As(style.Accent), style.Round(style.RadiusNone)).
-		When(widget.Disabled, PartOption, style.As(style.Inactive)).
-		Cue(widget.Hover, PartOption, style.As(style.AccentWash), style.Round(style.RadiusNone)).
-		Cue(widget.Focus, PartOption, style.As(style.AccentWash), style.Round(style.RadiusNone)).
-		Cue(widget.Press, PartOption, style.As(style.Accent), style.Round(style.RadiusNone))
+		When(widget.Selected, PartOption, widgetstyle.As(widgetstyle.Accent), widgetstyle.Round(widgetstyle.RadiusNone)).
+		When(widget.Disabled, PartOption, widgetstyle.As(widgetstyle.Inactive)).
+		Cue(widget.Hover, PartOption, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone)).
+		Cue(widget.Focus, PartOption, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone)).
+		Cue(widget.Press, PartOption, widgetstyle.As(widgetstyle.Accent), widgetstyle.Round(widgetstyle.RadiusNone))
 	// No per-breakpoint escalation for PartDropdown any more: the sheet, its
 	// elevation and its cap are declared once in the base rule above and apply
 	// everywhere. The old On(Tablet)/On(Desktop) pair existed only to withhold

@@ -4,28 +4,28 @@ package statgrid
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the stylesheet for statgrid.
 func (s *StatGrid) RenderCSS() *css.Stylesheet {
-	return style.For(s).
+	return widgetstyle.For(s).
 		Root(
-			style.Grid(4, style.ColumnMedium, style.Space4),
+			widgetstyle.Grid(4, widgetstyle.ColumnMedium, widgetstyle.Space4),
 		).
 		Part(PartItem,
-			style.Stack(style.Space1),
-			style.As(style.Panel),
-			style.Pad(style.Space4),
-			style.Round(style.RadiusMd),
-			style.CenterContent(),
+			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Pad(widgetstyle.Space4),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.CenterContent(),
 		).
 		Part(PartValue,
-			style.FontSize(style.Text2xl),
-			style.FontWeight(style.WeightBold),
+			widgetstyle.FontSize(widgetstyle.Text2xl),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		Part(PartLabel,
-			style.FontSize(style.TextSm),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Stylesheet()
 }

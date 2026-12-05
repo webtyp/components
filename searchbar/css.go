@@ -5,35 +5,35 @@ package searchbar
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the search bar's visual contract using the style DSL.
 // The searchbar integrates subtle magnifier and bare input into one cohesive field.
 func (s *SearchBar) RenderCSS() *css.Stylesheet {
-	return style.For(s).
+	return widgetstyle.For(s).
 		Root(
-			style.Row(style.SpaceNone),
-			style.Round(style.RadiusMd),
-			style.HideOverflow(),
-			style.ControlBox(),
-			style.KeepSize(),
-			style.As(style.Field),
+			widgetstyle.Row(widgetstyle.SpaceNone),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.HideOverflow(),
+			widgetstyle.ControlBox(),
+			widgetstyle.KeepSize(),
+			widgetstyle.As(widgetstyle.Field),
 		).
 		On(css.Mobile, widget.Part(""),
-			style.ControlBoxCompact(),
+			widgetstyle.ControlBoxCompact(),
 		).
 		Part(PartIcon,
-			style.As(style.Subtle),
-			style.IconCap(),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.IconCap(),
 		).
 		On(css.Mobile, PartIcon,
-			style.IconCapCompact(),
+			widgetstyle.IconCapCompact(),
 		).
 		Part(PartInput,
-			style.As(style.Bare),
-			style.PadInline(style.Space2),
-			style.Grow(),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.Grow(),
 		).
 		Stylesheet()
 }

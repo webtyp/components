@@ -4,28 +4,28 @@ package datatable
 
 import (
 	"webtyp.com/css"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS defines the datatable visual contract using the style DSL.
 func (t *DataTable) RenderCSS() *css.Stylesheet {
-	return style.For(t).
+	return widgetstyle.For(t).
 		Root(
-			style.Width(style.Full),
-			style.As(style.Panel),
-			style.Round(style.RadiusNone),
+			widgetstyle.Width(widgetstyle.Full),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusNone),
 		).
 		Part(PartHeader,
-			style.As(style.Inset),
-			style.FontWeight(style.WeightBold),
-			style.Pad(style.Space2),
-			style.Round(style.RadiusNone),
+			widgetstyle.As(widgetstyle.Inset),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Round(widgetstyle.RadiusNone),
 		).
 		Part(PartRow,
-			style.Pad(style.Space2),
-			style.As(style.Panel),
-			style.Interactive(style.Panel),
-			style.Round(style.RadiusNone),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Panel),
+			widgetstyle.Interactive(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusNone),
 		).
 		Stylesheet()
 }

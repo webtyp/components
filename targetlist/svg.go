@@ -3,9 +3,9 @@
 package targetlist
 
 import (
-	"webtyp.com/icons/pencil"
-	"webtyp.com/icons/selectall"
-	"webtyp.com/icons/trash"
+	pencil "webtyp.com/icons/pencil/buildassets"
+	selectall "webtyp.com/icons/selectall/buildassets"
+	trash "webtyp.com/icons/trash/buildassets"
 	"webtyp.com/svg/sprite"
 )
 

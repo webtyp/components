@@ -3,7 +3,7 @@
 package tapinfotip
 
 import (
-	"webtyp.com/icons/circleinfo"
+	circleinfo "webtyp.com/icons/circleinfo/buildassets"
 	"webtyp.com/svg/sprite"
 )
 
