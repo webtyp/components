@@ -24,6 +24,7 @@ const (
 	PartDropdown    = widget.Part("dropdown")
 	PartHeader      = widget.Part("header")
 	PartHeaderBody  = widget.Part("header-body")
+	PartClear       = widget.Part("clear")
 	PartPlaceholder = widget.Part("placeholder")
 	PartIcon        = widget.Part("icon")
 	PartGlyph       = widget.Part("glyph")
@@ -43,6 +44,7 @@ var (
 	ClsSsDropdown    = NameSelectSearch.Class(PartDropdown)
 	ClsSsHeader      = NameSelectSearch.Class(PartHeader)
 	ClsSsHeaderBody  = NameSelectSearch.Class(PartHeaderBody)
+	ClsSsClear       = NameSelectSearch.Class(PartClear)
 	ClsSsPlaceholder = NameSelectSearch.Class(PartPlaceholder)
 	ClsSsIcon        = NameSelectSearch.Class(PartIcon)
 	ClsSsGlyph       = NameSelectSearch.Class(PartGlyph)
@@ -109,9 +111,10 @@ type SelectSearch struct {
 	Placeholder lang.Text                    // text shown when nothing is selected
 	Options     []SsOption                   // initial static options
 	Search      SearchMode                   // whether the search field appears; zero value is SearchAuto
-	OnSelect    func(id, description string) // called when user picks an option
+	OnSelect    func(id, description string) // called when user picks an option (id="" when cleared)
 	OnSearch    func(term string) []SsOption // called when ALL local options are filtered out
 	StartOpen   bool                         // opens by itself the first time it has options and nothing is chosen
+	Clearable   bool                         // shows a × button when an option is selected so cooperative filters can clear one slot
 
 	// Internal state signals
 	selectedLabel *SignalString
@@ -199,6 +202,43 @@ func (c *SelectSearch) SetOptions(options []SsOption) {
 	c.openAtStart()
 }
 
+// Select sets the current option by ID without firing OnSelect/OnFilterChange.
+// Passing "" clears the visual selection silently (useful when cooperative filters
+// narrow or reset each other without re-triggering callbacks).
+func (c *SelectSearch) Select(id string) {
+	if id == "" {
+		c.selectedLabel.Set("")
+		c.selectedID.Set("")
+		c.selectedSublabel.Set("")
+		c.selectedDesc.Set("")
+		c.isOpen.Set(false)
+		return
+	}
+	for _, opt := range c.Options {
+		if opt.ID == id {
+			c.selectedLabel.Set(opt.Label)
+			c.selectedID.Set(opt.ID)
+			c.selectedSublabel.Set(opt.Sublabel)
+			c.selectedDesc.Set(opt.Description)
+			c.isOpen.Set(false)
+			return
+		}
+	}
+}
+
+// Clear clears the current selection and notifies OnSelect("", "") and OnFilterChange("").
+func (c *SelectSearch) Clear() {
+	c.Select("")
+	c.query.Set("")
+	c.rows.Set(c.buildRows(""))
+	if c.OnSelect != nil {
+		c.OnSelect("", "")
+	}
+	if c.onFilter != nil {
+		c.onFilter("")
+	}
+}
+
 func (c *SelectSearch) Render() *Element {
 	placeholderText := c.Placeholder
 	if placeholderText == "" {
@@ -264,12 +304,24 @@ func (c *SelectSearch) Render() *Element {
 			BindText(DeriveString(func() string { return shortLabel(c.selectedLabel.Get()) }))).
 		Child(Show(hasSublabel, func() *Element { return Span().Set(ClsSsSublabel.AsAttr()).BindText(c.selectedSublabel) }))
 
+	showClear := DeriveBool(func() bool { return c.Clearable && c.selectedLabel.Get() != "" })
+	clearBtn := Button().Set(ClsSsClear.AsAttr()).
+		Attr("type", "button").
+		Attr("aria-label", "Clear").
+		Text("×").
+		OnClick(func(e Event) {
+			e.PreventDefault()
+			e.StopPropagation()
+			c.Clear()
+		})
+
 	headerBody := Div().Set(ClsSsHeaderBody.AsAttr()).
 		Child(Show(noSelection, func() *Element {
 			return Span().Set(ClsSsPlaceholder.AsAttr()).Text(lang.Translate(placeholderText).String())
 		})).
 		Child(Show(hasSelection, func() *Element { return pickedText })).
-		Child(Show(hasDesc, func() *Element { return Span().Set(ClsSsDesc.AsAttr()).BindText(c.selectedDesc) }))
+		Child(Show(hasDesc, func() *Element { return Span().Set(ClsSsDesc.AsAttr()).BindText(c.selectedDesc) })).
+		Child(Show(showClear, func() *Element { return clearBtn }))
 
 	header := Label().Set(ClsSsHeader.AsAttr()).
 		For(toggle).

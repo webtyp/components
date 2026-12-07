@@ -69,7 +69,8 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		).
 		Part(PartMonth,
 			widgetstyle.As(widgetstyle.Panel),
-			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 			widgetstyle.Anchor(),
 			widgetstyle.Width(widgetstyle.Full),
 			widgetstyle.Stack(widgetstyle.Space1),
@@ -177,6 +178,7 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		Part(PartDaySelectable,
 			widgetstyle.As(widgetstyle.Inset),
 			widgetstyle.Interactive(widgetstyle.Inset),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
 		Part(PartDayRed,
 			widgetstyle.Glyph(widgetstyle.Danger),
@@ -212,6 +214,7 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		When(widget.Selected, PartDay,
 			widgetstyle.As(widgetstyle.Accent),
 			widgetstyle.Raise(widgetstyle.Raised),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
 		// The field is the component's FIRST row, above the strip, in normal
 		// flow — never floating, never overlapping: expanded it reads as the

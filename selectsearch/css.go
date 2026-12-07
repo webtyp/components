@@ -203,6 +203,15 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 			widgetstyle.Rotate(widgetstyle.TurnNone),
 			widgetstyle.Animate(widgetstyle.MotionBase),
 		).
+		Part(PartClear,
+			widgetstyle.As(widgetstyle.Accent),
+			widgetstyle.Round(widgetstyle.RadiusFull),
+			widgetstyle.CenterContent(),
+			widgetstyle.KeepSize(),
+			widgetstyle.FontSize(widgetstyle.TextXs),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.PadInline(widgetstyle.Space1),
+		).
 		// A radius of its own so the box reads as a control, not as a slab
 		// filling the panel's width. ControlBox answers to the same
 		// --control-height token the header uses, so the search field and the

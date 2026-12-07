@@ -44,6 +44,7 @@ import (
 	"webtyp.com/components/targethour"
 	"webtyp.com/components/targetlist"
 	"webtyp.com/components/themetoggle"
+	"webtyp.com/components/thumbstrip"
 	"webtyp.com/components/weekgrid"
 	"webtyp.com/components/yeargrid"
 	"webtyp.com/css"
@@ -376,6 +377,7 @@ func TestEveryPackageEmits(t *testing.T) {
 		&tapinfotip.TapInfotip{},
 		&languagepicker.LanguagePicker{},
 		&themetoggle.ThemeToggle{},
+		&thumbstrip.ThumbStrip{},
 		&agedate.AgeDate{},
 		&assistantpanel.AssistantPanel{},
 		&stepindicator.StepIndicator{},
@@ -424,6 +426,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"tapinfotip":       &tapinfotip.TapInfotip{},
 		"languagepicker":   &languagepicker.LanguagePicker{},
 		"themetoggle":      &themetoggle.ThemeToggle{},
+		"thumbstrip":       &thumbstrip.ThumbStrip{},
 		"agedate":          &agedate.AgeDate{},
 		"assistantpanel":   &assistantpanel.AssistantPanel{},
 		"stepindicator":    &stepindicator.StepIndicator{},

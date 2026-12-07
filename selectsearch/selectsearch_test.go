@@ -247,12 +247,15 @@ func TestPairMarkupAndStylesheet(t *testing.T) {
 		return filtered
 	}
 
-	ss := &SelectSearch{}
+	ss := &SelectSearch{Clearable: true}
 	ss.Init(nil)
 	ss.isOpen.Set(true)
 	ss.SetOptions([]SsOption{{ID: "1", Label: "A", Sublabel: "C", Description: "B"}})
 	ss.searchShown.Set(true)
 	html := ss.Render().String()
+	// Render selected + clearable state so PartClear is also checked against CSS.
+	ss.Select("1")
+	html += ss.Render().String()
 	// Render option row too
 	html += ss.buildRows("")[0].String()
 
