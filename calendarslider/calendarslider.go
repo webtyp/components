@@ -143,6 +143,7 @@ type Options struct {
 	Selected     *SignalString
 	SelectedMany *SignalString
 	Expanded     *SignalBool
+	AlwaysOpen   bool
 	OnSelect     func(date string)
 	OnToggle     func(date string, selected bool)
 }
@@ -160,6 +161,7 @@ func New(zone time.Zone, opts ...Options) *CalendarSlider {
 		c.Selected = o.Selected
 		c.SelectedMany = o.SelectedMany
 		c.Expanded = o.Expanded
+		c.AlwaysOpen = o.AlwaysOpen
 		c.OnSelect = o.OnSelect
 		c.OnToggle = o.OnToggle
 	}
@@ -194,6 +196,8 @@ type CalendarSlider struct {
 	SelectedMany *SignalString
 	// Expanded controls whether the full calendar strip (true) or collapsed chip (false) is shown.
 	Expanded *SignalBool
+	// AlwaysOpen hides the collapsed "Select date" trigger bar and renders the month grid directly inline.
+	AlwaysOpen bool
 	// OnSelect se invoca al hacer clic en un día ocupable, con "YYYY-MM-DD".
 	OnSelect func(date string)
 	// OnToggle fires in multi-select mode with the date and its new state (true=selected, false=unselected).
@@ -352,12 +356,11 @@ func (c *CalendarSlider) Render() *Element {
 		strip.Child(c.buildMonth(y, m, prevKey, nextKey, prevWraps, nextWraps))
 	}
 
-	// Field first, strip second: the collapsed label is the TRIGGER, and a
-	// trigger belongs above the panel it opens — it used to sit underneath
-	// the calendar it unfolded.
-	return Div().Set(clsRoot.AsAttr()).
-		Child(c.buildCollapsed()).
-		Child(strip)
+	root := Div().Set(clsRoot.AsAttr())
+	if !c.AlwaysOpen {
+		root.Child(c.buildCollapsed())
+	}
+	return root.Child(strip)
 }
 
 func (c *CalendarSlider) buildCollapsed() *Element {
@@ -675,7 +678,9 @@ func (c *CalendarSlider) buildDay(year, month, day int) *Element {
 				if c.Selected != nil {
 					c.Selected.Set(dateStr)
 				}
-				c.Expanded.Set(false)
+				if !c.AlwaysOpen {
+					c.Expanded.Set(false)
+				}
 				if c.OnSelect != nil {
 					c.OnSelect(dateStr)
 				}

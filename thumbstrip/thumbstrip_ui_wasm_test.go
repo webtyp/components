@@ -60,16 +60,32 @@ func TestThumbStrip_PictureReplacesTheName(t *testing.T) {
 	s := &thumbstrip.ThumbStrip{}
 	s.SetThumbs([]thumbstrip.Thumb{{ID: "a1", Label: "foto.jpg"}})
 	app := mount(t, s)
-	if !app.Call("querySelector", "img").IsNull() {
-		t.Fatal("no picture before SetImage")
+	img := app.Call("querySelector", "img")
+	name := app.Call("querySelector", "span")
+	if !img.Get("hidden").Bool() || name.Get("hidden").Bool() {
+		t.Fatal("before SetImage the tile shows the name, not a picture")
 	}
 	s.SetImage("a1", "blob:x")
-	img := app.Call("querySelector", "img")
-	if img.IsNull() || img.Call("getAttribute", "src").String() != "blob:x" {
+	if img.Get("hidden").Bool() || img.Call("getAttribute", "src").String() != "blob:x" {
 		t.Fatal("SetImage must show the picture")
 	}
-	if !app.Call("querySelector", "span").IsNull() {
+	if !name.Get("hidden").Bool() {
 		t.Error("the name gives way to the picture")
 	}
 	s.SetImage("zz", "blob:y") // a file no longer shown: ignored
+}
+
+// Setting the same files again keeps each tile and its picture: the page keeps a keyed node, so a new tile would
+// never reach it and the picture would be lost.
+func TestThumbStrip_SameFilesKeepTheirPicture(t *testing.T) {
+	s := &thumbstrip.ThumbStrip{}
+	s.SetThumbs([]thumbstrip.Thumb{{ID: "a1", Label: "foto.jpg"}})
+	app := mount(t, s)
+	s.SetImage("a1", "blob:x")
+	s.SetThumbs([]thumbstrip.Thumb{{ID: "a1", Label: "foto.jpg"}, {ID: "a2", Label: "informe.pdf"}})
+	s.SetImage("a1", "blob:z") // the owner frees the old URL and gives a new one
+	img := app.Call("querySelector", "img")
+	if img.Get("hidden").Bool() || img.Call("getAttribute", "src").String() != "blob:z" {
+		t.Fatalf("a1 must keep showing its picture, got src %q", img.Call("getAttribute", "src").String())
+	}
 }

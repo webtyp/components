@@ -33,6 +33,9 @@ var (
 	clsRemove = NameThumbStrip.Class(PartRemove)
 )
 
+// attrHidden is HTML's own boolean "hidden": the picture or the name, whichever the tile does not show.
+const attrHidden = "hidden"
+
 // aria-selected takes the words, never presence alone.
 const (
 	ariaTrue  = "true"
@@ -58,6 +61,7 @@ type ThumbStrip struct {
 
 	thumbs []Thumb
 	images []*SignalString // images[i] is the picture URL of thumbs[i]; "" shows its Label
+	nodes  []*Element      // nodes[i] is the tile of thumbs[i]
 	tiles  *SignalNodes
 }
 
@@ -73,27 +77,38 @@ func (s *ThumbStrip) ensure() {
 	}
 }
 
-// SetThumbs replaces the files shown; each shows its Label until SetImage.
+// SetThumbs replaces the files shown; a new one shows its Label until SetImage. A file already shown keeps its tile
+// and its picture: the tiles are keyed by id, so the page keeps that node, and a new tile would never reach it.
 func (s *ThumbStrip) SetThumbs(thumbs []Thumb) {
 	s.ensure()
-	s.thumbs = thumbs
-	s.images = make([]*SignalString, len(thumbs))
-	nodes := make([]*Element, 0, len(thumbs))
+	images := make([]*SignalString, len(thumbs))
+	nodes := make([]*Element, len(thumbs))
 	for i, t := range thumbs {
-		s.images[i] = NewString("")
-		nodes = append(nodes, s.tile(t, s.images[i]))
+		if at := s.indexOf(t.ID); at >= 0 && s.thumbs[at].Label == t.Label {
+			images[i], nodes[i] = s.images[at], s.nodes[at]
+			continue
+		}
+		images[i] = NewString("")
+		nodes[i] = s.tile(t, images[i])
 	}
+	s.thumbs, s.images, s.nodes = thumbs, images, nodes
 	s.tiles.Set(nodes)
+}
+
+func (s *ThumbStrip) indexOf(id string) int {
+	for i, t := range s.thumbs {
+		if t.ID == id {
+			return i
+		}
+	}
+	return -1
 }
 
 // SetImage shows the picture at url in the tile of the file id, in place of its name; an id not shown is ignored
 // (its picture arrived after the files changed).
 func (s *ThumbStrip) SetImage(id, url string) {
-	for i, t := range s.thumbs {
-		if t.ID == id {
-			s.images[i].Set(url)
-			return
-		}
+	if at := s.indexOf(id); at >= 0 {
+		s.images[at].Set(url)
 	}
 }
 
@@ -102,13 +117,12 @@ func (s *ThumbStrip) Thumbs() []Thumb { return s.thumbs }
 
 func (s *ThumbStrip) tile(t Thumb, image *SignalString) *Element {
 	id := t.ID
-	hasImage := DeriveBool(func() bool { return image.Get() != "" })
-	noImage := DeriveBool(func() bool { return image.Get() == "" })
+	// Picture and name are both direct children, one hidden: the open part's MediaBox crops its own <img>.
 	open := Button().Set(clsOpen.AsAttr()).Attr("type", "button").Attr("title", t.Label).
-		Child(Show(hasImage, func() *Element {
-			return NewElement("img").Set(clsImage.AsAttr()).BindAttr("src", image).Attr("alt", t.Label)
-		})).
-		Child(Show(noImage, func() *Element { return Span().Set(clsName.AsAttr()).Text(t.Label) }))
+		Child(NewElement("img").Set(clsImage.AsAttr()).BindAttr("src", image).Attr("alt", t.Label).
+			BindAttrBoolFunc(attrHidden, func() bool { return image.Get() == "" })).
+		Child(Span().Set(clsName.AsAttr()).Text(t.Label).
+			BindAttrBoolFunc(attrHidden, func() bool { return image.Get() != "" }))
 	open.OnClick(func(Event) {
 		s.Selected.Set(id)
 		if s.OnOpen != nil {

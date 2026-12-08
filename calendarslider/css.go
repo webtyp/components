@@ -69,7 +69,7 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		).
 		Part(PartMonth,
 			widgetstyle.As(widgetstyle.Panel),
-			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Pad(widgetstyle.Space2),
 			widgetstyle.Round(widgetstyle.RadiusMd),
 			widgetstyle.Anchor(),
 			widgetstyle.Width(widgetstyle.Full),

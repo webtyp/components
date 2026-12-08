@@ -141,11 +141,11 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 		// patient the two-line body makes the header taller than one control,
 		// and that is fine.
 		Part(PartHeader,
-			widgetstyle.Row(widgetstyle.SpaceNone),
-			widgetstyle.OneLine(), // icon and picked text stay on one line at any width
+			widgetstyle.Row(widgetstyle.Space1),
+			widgetstyle.OneLine(), // picked text and trailing chevron stay on one line at any width
 			widgetstyle.Round(widgetstyle.RadiusMd),
 			widgetstyle.HideOverflow(),
-			widgetstyle.ControlBox(),
+			widgetstyle.Pad(widgetstyle.Space1),
 			widgetstyle.KeepSize(),
 		).
 		// The header's content area, beside the flush icon cap. It carries the
@@ -190,8 +190,10 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 		// pushing it taller — the header stays one control tall and the
 		// centred cap fills it edge to edge.
 		Part(PartIcon,
-			widgetstyle.As(widgetstyle.Primary),
-			widgetstyle.IconCap(),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.CenterContent(),
+			widgetstyle.PadInline(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
 		).
 		// PartGlyph survives IconCap for ONE reason: the GLYPH turns, not
 		// PartIcon — rotating the cap would spin the whole filled square. It
@@ -200,6 +202,7 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 		// resting rule Animate() transitions from — without a base value
 		// there is no start state to move off.
 		Part(PartGlyph,
+			widgetstyle.IconBox(widgetstyle.IconSm),
 			widgetstyle.Rotate(widgetstyle.TurnNone),
 			widgetstyle.Animate(widgetstyle.MotionBase),
 		).

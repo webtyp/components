@@ -325,8 +325,8 @@ func (c *SelectSearch) Render() *Element {
 
 	header := Label().Set(ClsSsHeader.AsAttr()).
 		For(toggle).
-		Child(icon).
-		Child(headerBody)
+		Child(headerBody).
+		Child(icon)
 
 	optList := Ul().Set(ClsSsOptions.AsAttr()).
 		Key("options").
