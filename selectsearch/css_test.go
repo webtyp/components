@@ -84,3 +84,19 @@ func TestOptionsReuseTheSharedListContainer(t *testing.T) {
 		t.Errorf("expected the shared list container on the options, got:\n%s", s)
 	}
 }
+
+func TestBackdropVeilIsMobileOnly(t *testing.T) {
+	s := (&SelectSearch{}).RenderCSS().String()
+	mediaIdx := strings.Index(s, "@media (max-width: 639.98px)")
+	if mediaIdx < 0 {
+		t.Fatalf("expected mobile media query for backdrop veil, got:\n%s", s)
+	}
+	desktop := s[:mediaIdx]
+	mobile := s[mediaIdx:]
+	if strings.Contains(desktop, "backdrop-filter: blur(") {
+		t.Errorf("desktop backdrop must not blur the page, got:\n%s", desktop)
+	}
+	if !strings.Contains(mobile, "backdrop-filter: blur(") {
+		t.Errorf("mobile backdrop must keep Veil() blur, got:\n%s", mobile)
+	}
+}

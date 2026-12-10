@@ -43,8 +43,10 @@ func TestCountBadge_VisibilityIsAState(t *testing.T) {
 	if !strings.Contains(cssStr, `.countbadge__badge[data-open="true"]`) {
 		t.Error("expected the stylesheet to reveal the badge on data-open, got:\n" + cssStr)
 	}
-	if !strings.Contains(cssStr, `.countbadge__danger`) {
-		t.Error("expected the stylesheet to style danger badges with .countbadge__danger, got:\n" + cssStr)
+	for _, cls := range []string{`.countbadge__warning`, `.countbadge__error`} {
+		if !strings.Contains(cssStr, cls) {
+			t.Error("expected the stylesheet to style " + cls + ", got:\n" + cssStr)
+		}
 	}
 }
 
@@ -80,5 +82,34 @@ func TestPairMarkupAndStylesheet(t *testing.T) {
 	}
 	if strings.Contains(cssStr, "!important") {
 		t.Error("stylesheet contains forbidden !important directive")
+	}
+}
+
+// TestCountBadge_LevelPicksTheClass: nil is Notice (no level class), Warning and Error add their own class, and a
+// level function is read again on every render, so the bubble follows its module.
+func TestCountBadge_LevelPicksTheClass(t *testing.T) {
+	level := Notice
+	b := newBadge("2", true)
+	b.Level = func() Level { return level }
+	cases := []struct {
+		level      Level
+		want, gone string
+	}{
+		{Notice, "", "countbadge__warning"},
+		{Warning, "countbadge__warning", "countbadge__error"},
+		{Error, "countbadge__error", "countbadge__warning"},
+	}
+	for _, c := range cases {
+		level = c.level
+		html := b.Render().String()
+		if c.want != "" && !strings.Contains(html, c.want) {
+			t.Errorf("level %d: want class %s, got %s", c.level, c.want, html)
+		}
+		if strings.Contains(html, c.gone) {
+			t.Errorf("level %d: class %s must not be there, got %s", c.level, c.gone, html)
+		}
+	}
+	if (&CountBadge{}).CurrentLevel() != Notice {
+		t.Error("a bubble without Level must be a Notice")
 	}
 }

@@ -49,3 +49,25 @@ func TestSegmentedControl_Click(t *testing.T) {
 		t.Fatalf("expected selected to be 'B', got %q", selected)
 	}
 }
+
+// A tap marks the chosen tab as selected for a screen reader too, and only that one.
+func TestSegmentedControl_TappedTabSaysItIsSelected(t *testing.T) {
+	app := js.Global().Get("document").Call("getElementById", "app")
+	app.Set("innerHTML", "")
+
+	comp := &segmentedcontrol.SegmentedControl{
+		Options:  []segmentedcontrol.Option{{Value: "day", Label: "Day"}, {Value: "week", Label: "Week"}},
+		Selected: "day",
+	}
+	comp.Init(nil)
+	dom.Render("app", comp)
+
+	tabs := app.Call("querySelectorAll", `[role="tab"]`)
+	tabs.Index(1).Call("click")
+	if got := tabs.Index(1).Call("getAttribute", "aria-selected").String(); got != "true" {
+		t.Errorf("the tapped tab says so: want aria-selected=true, got %q", got)
+	}
+	if got := tabs.Index(0).Call("getAttribute", "aria-selected").String(); got != "false" {
+		t.Errorf("the other tab is not selected: want false, got %q", got)
+	}
+}

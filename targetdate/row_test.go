@@ -36,6 +36,25 @@ func TestTargetDate_RowHasLeadLabelAndCheck(t *testing.T) {
 	}
 }
 
+// A record that holds files says how many on its row (a clip and the number, model.Item.Files): the doctor sees which
+// visit has the photos without opening each one. A record without files says nothing.
+func TestTargetDate_RowSaysHowManyFilesTheRecordHolds(t *testing.T) {
+	td := &TargetDate{Zone: time.MachineZone()}
+	td.Init(nil)
+
+	with := td.buildRow(Item{ID: "7", Label: "Panendoscopía", Files: "11"}).String()
+	if !strings.Contains(with, "targetdate__files") || !strings.Contains(with, "paperclip") || !strings.Contains(with, ">11<") {
+		t.Errorf("a row with files must show the clip and the number\ngot: %s", with)
+	}
+	for _, none := range []string{"", "0"} {
+		html := td.buildRow(Item{ID: "8", Label: "Control", Files: none}).String()
+		i := strings.Index(html, "targetdate__files")
+		if i < 0 || !strings.Contains(html[i:i+80], "hidden") {
+			t.Errorf("a row with files %q must hide the count\ngot: %s", none, html)
+		}
+	}
+}
+
 func TestLeadLines_StoredDate(t *testing.T) {
 	u := time.DateUTC(2026, 10, 27, 12, 0, 0)
 	badge := strconv.FormatInt(int64(u), 10)

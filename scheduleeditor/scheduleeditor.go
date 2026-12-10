@@ -667,7 +667,7 @@ func (e *ScheduleEditor) buildCloseAction() *Element {
 
 	closeBtn := Button().Set(clsExcAdd.AsAttr()).
 		Attr("type", "button").
-		Text(lang.Translate("I do not work that day").String())
+		Text(lang.Translate("I do not work", "that day").String())
 	closeBtn.OnClick(func(Event) {
 		e.excType.Set(ExcHoliday)
 		e.addException()
@@ -676,7 +676,7 @@ func (e *ScheduleEditor) buildCloseAction() *Element {
 	box.Child(notes).Child(closeBtn)
 
 	box.Child(Span().Set(clsExcHint.AsAttr()).
-		Text(lang.Translate("or work different hours that day").String()))
+		Text(lang.Translate("or work different hours", "that day").String()))
 	box.Child(Div().Set(clsExcHours.AsAttr()).
 		Child(boundTimePick(PartExcHours, "exc-from", e.excFrom, e.Bounds)).
 		Child(boundTimePick(PartExcHours, "exc-to", e.excTo, e.Bounds)))
@@ -708,7 +708,7 @@ func (e *ScheduleEditor) buildOpenAction() *Element {
 
 	open := Button().Set(clsExcAdd.AsAttr()).
 		Attr("type", "button").
-		Text(lang.Translate("Work that day").String())
+		Text(lang.Translate("Work", "that day").String())
 	open.OnClick(func(Event) {
 		// SPECIAL_HOURS, no un "día extra": el backend resuelve esta excepción
 		// ANTES de mirar los bloques semanales (service.go:564), así que abre

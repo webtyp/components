@@ -14,13 +14,15 @@ import (
 const NameSearchBar = widget.Name("searchbar")
 
 const (
-	PartIcon  = widget.Part("icon")  // the square coloured cap holding the magnifier
+	PartIcon  = widget.Part("icon")  // subtle inline leading container holding the magnifier
+	PartGlyph = widget.Part("glyph") // the magnifier glyph (IconSm, currentColor)
 	PartInput = widget.Part("input") // the text field, the body of the bar
 )
 
 var (
 	clsSearchBar = NameSearchBar.Root()
 	clsIcon      = NameSearchBar.Class(PartIcon)
+	clsGlyph     = NameSearchBar.Class(PartGlyph)
 	clsInput     = NameSearchBar.Class(PartInput)
 )
 
@@ -123,7 +125,7 @@ func (s *SearchBar) Render() *Element {
 	// A <label> for the field: a click on the magnifier focuses the field, and
 	// the glyph stays decoration (aria-hidden), not a button.
 	root.Child(Label().Set(clsIcon.AsAttr()).For(input).
-		Child(iconMagnifier.Render()))
+		Child(iconMagnifier.Render(string(clsGlyph))))
 	root.Child(input)
 
 	return root

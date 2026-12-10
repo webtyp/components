@@ -16,15 +16,16 @@ import (
 // the whole point of this component (an in-flow counter stretches its
 // button the moment it appears).
 //
-// As(AccentInverse): amber on a Primary button, the same language the
-// toggle button speaks while open. No ChipBox: a bubble shrink-wraps its
+// As(Notice) by default, As(Warning) and As(Danger) for the other two levels
+// (see Level). Every surface fixes its own figure colour, so a bubble inside a
+// current nav item (which paints its text white) keeps its figure. No ChipBox: a bubble shrink-wraps its
 // own figure — "7" is round, "128" is a pill — instead of lining up with a
 // column that does not exist here.
 func (b *CountBadge) RenderCSS() *css.Stylesheet {
 	return widgetstyle.For(b).
 		Part(PartBadge,
 			widgetstyle.OnEdge(widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.SpaceNone),
-			widgetstyle.As(widgetstyle.AccentInverse),
+			widgetstyle.As(widgetstyle.Notice),
 			widgetstyle.Round(widgetstyle.RadiusFull),
 			widgetstyle.FontSize(widgetstyle.TextXs),
 			widgetstyle.FontWeight(widgetstyle.WeightBold),
@@ -32,7 +33,10 @@ func (b *CountBadge) RenderCSS() *css.Stylesheet {
 			widgetstyle.CenterContent(),
 			widgetstyle.RevealedBy(widget.Open),
 		).
-		Part(PartDanger,
+		Part(PartWarning,
+			widgetstyle.As(widgetstyle.Warning),
+		).
+		Part(PartError,
 			widgetstyle.As(widgetstyle.Danger),
 		).
 		Stylesheet()

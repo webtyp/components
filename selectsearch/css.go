@@ -27,8 +27,6 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 		Root(
 			widgetstyle.Anchor(),
 			widgetstyle.Stack(widgetstyle.Space1),
-			widgetstyle.As(widgetstyle.Panel),
-			widgetstyle.Round(widgetstyle.RadiusMd),
 		)
 	// The same list container targetlist and targetdate assemble — one lego
 	// piece, so the dropdown's scroll region, its block gutter and its lateral
@@ -112,15 +110,12 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 			widgetstyle.Flyout(widgetstyle.SideStart),
 			widgetstyle.Width(widgetstyle.Full),
 		).
-		// The scrim. This is the cue that answers "which list am I using?" —
-		// the other list stops looking actionable instead of merely looking
-		// different. usermenu's PartBackdrop is the same recipe (Backdrop +
-		// RevealedBy, declared BEFORE the panel so the two tie at the dropdown
-		// layer and DOM order puts the panel on top); the difference is that
-		// this one is not gated on a breakpoint, because the confusion it
-		// fixes is worst on a phone.
+		// Desktop backdrop is transparent (click-outside to close, no page blur);
+		// mobile adds Veil() so the floating sheet separates clearly on small screens.
 		Part(PartBackdrop,
 			widgetstyle.Backdrop(widgetstyle.Viewport),
+		).
+		On(css.Mobile, PartBackdrop,
 			widgetstyle.Veil(),
 		).
 		// SpaceNone, not Space2: the gap between the icon and the content comes
@@ -141,11 +136,11 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 		// patient the two-line body makes the header taller than one control,
 		// and that is fine.
 		Part(PartHeader,
+			widgetstyle.InputBox(),
 			widgetstyle.Row(widgetstyle.Space1),
 			widgetstyle.OneLine(), // picked text and trailing chevron stay on one line at any width
-			widgetstyle.Round(widgetstyle.RadiusMd),
 			widgetstyle.HideOverflow(),
-			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.PadInline(widgetstyle.Space2),
 			widgetstyle.KeepSize(),
 		).
 		// The header's content area, beside the flush icon cap. It carries the
@@ -191,6 +186,7 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 		// centred cap fills it edge to edge.
 		Part(PartIcon,
 			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.Glyph(widgetstyle.Subtle),
 			widgetstyle.CenterContent(),
 			widgetstyle.PadInline(widgetstyle.Space2),
 			widgetstyle.KeepSize(),
@@ -226,11 +222,21 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 		// first thing the list squeezes as options pile up, and the field the
 		// user is typing into collapses while they type.
 		Part(PartSearch,
-			widgetstyle.Pad(widgetstyle.Space2),
-			widgetstyle.As(widgetstyle.Inset),
-			widgetstyle.Round(widgetstyle.RadiusSm),
-			widgetstyle.ControlBox(),
+			widgetstyle.InputBox(),
+			widgetstyle.PadInline(widgetstyle.Space3),
 			widgetstyle.KeepSize(),
+		).
+		Part(PartCreate,
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.KeepSize(),
+			widgetstyle.ControlBox(),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.Interactive(widgetstyle.Bare),
+			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.Round(widgetstyle.RadiusNone),
+			widgetstyle.Glyph(widgetstyle.Primary),
+			widgetstyle.FontWeight(widgetstyle.WeightMedium),
+			widgetstyle.Animate(widgetstyle.MotionFast),
 		).
 		// Interactive(Bare), not Interactive(Page): a row on a floating sheet
 		// has no card of its own. This deliberately walks back "a dropdown
@@ -315,37 +321,13 @@ func (c *SelectSearch) sheet() *widgetstyle.Sheet {
 		WhenWithin(widget.Open, "", PartGlyph,
 			widgetstyle.Rotate(widgetstyle.TurnHalf),
 		).
-		// The cap goes amber while the list is open, tying the open sheet back
-		// to the control that opened it — otherwise the trigger looks identical
-		// open or closed and the sheet reads as free-floating chrome that
-		// belongs to nothing. AccentInverse is the surface written for exactly
-		// this case; its own doc in widget/style/surface.go describes it as
-		// "the 'add' button gone amber while its panel is open". Being a
-		// derived surface it also emits background-image: none, which is what
-		// clears the Primary family gradient underneath — without that the
-		// blue gradient paints straight over the amber.
-		WhenWithin(widget.Open, "", PartIcon,
-			widgetstyle.As(widgetstyle.AccentInverse),
-		).
-		// Amber is the chassis' one "where I am" statement — the rail's current
-		// nav item and a selected list row wear it too. AccentWash on hover and
-		// focus reads as "on the way to selected"; a grey mix reads as chrome
-		// with no relation to what clicking does. Focus repeats Hover on
-		// purpose: a keyboard user gets no :hover and must not be stranded on a
-		// different colour.
-		//
-		// Round(RadiusNone) is repeated on every one of them, and it is not
-		// noise: a state rule with no Round of its own falls back to the
-		// SURFACE's default radius (Accent and AccentWash both resolve to
-		// RadiusSm), and @layer states outranks @layer widgets — so the base
-		// rule's square corners were being restored to 4px the moment a row
-		// was hovered or selected, leaving a wedge of sheet showing at each
-		// corner of the fill the hairlines were supposed to bound.
 		When(widget.Selected, PartOption, widgetstyle.As(widgetstyle.Accent), widgetstyle.Round(widgetstyle.RadiusNone)).
 		When(widget.Disabled, PartOption, widgetstyle.As(widgetstyle.Inactive)).
 		Cue(widget.Hover, PartOption, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone)).
 		Cue(widget.Focus, PartOption, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone)).
-		Cue(widget.Press, PartOption, widgetstyle.As(widgetstyle.Accent), widgetstyle.Round(widgetstyle.RadiusNone))
+		Cue(widget.Press, PartOption, widgetstyle.As(widgetstyle.Accent), widgetstyle.Round(widgetstyle.RadiusNone)).
+		Cue(widget.Hover, PartCreate, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone)).
+		Cue(widget.Focus, PartCreate, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone))
 	// No per-breakpoint escalation for PartDropdown any more: the sheet, its
 	// elevation and its cap are declared once in the base rule above and apply
 	// everywhere. The old On(Tablet)/On(Desktop) pair existed only to withhold

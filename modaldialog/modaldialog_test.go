@@ -119,7 +119,10 @@ func TestPairMarkupAndStylesheet(t *testing.T) {
 	md := &ModalDialog{Title: "Title", Content: &simpleComponent{html: "<p>Content</p>"}}
 	md.Init(nil)
 	md.Open()
-	html := md.Render().String()
+	full := &ModalDialog{Title: "Title", Content: &simpleComponent{html: "<p>Content</p>"}, FillsScreen: true}
+	full.Init(nil)
+	full.Open()
+	html := md.Render().String() + full.Render().String() // both panels: the content-sized one and FillsScreen's
 	css := md.RenderCSS().String()
 
 	htmlClasses := filterClasses(extractHTMLClasses(html), "modaldialog")

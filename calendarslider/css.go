@@ -9,9 +9,8 @@ import (
 )
 
 // RenderCSS describe el aspecto del calendario con los tokens del tema: un
-// mes a la vez, centrado (Center), con los meses vecinos fuera de vista en
-// una tira de scroll-snap (ScrollRow) — cada mes ocupa el 100% de la tira,
-// así que solo uno es visible; el hoy se rellena con el color primario y las
+// mes a la vez, centrado (Center): los meses vecinos siguen montados pero
+// ocultos, y solo el que lleva widget.Current se ve (RevealedBy); el hoy se rellena con el color primario y las
 // flechas ‹ › son una fila compacta centrada junto al nombre del mes
 // (PartMonthNav), idéntica en desktop y táctil. Es estática a propósito:
 // sin reveal en hover/foco — volver las flechas absolutas las hacía
@@ -58,7 +57,7 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 			widgetstyle.FixedGrid(7, widgetstyle.Space2),
 		).
 		Part(PartStrip,
-			widgetstyle.ScrollRow(widgetstyle.SpaceNone),
+			widgetstyle.Stack(widgetstyle.SpaceNone),
 			// The strip shows if and only if expanded — on EVERY viewport,
 			// not just mobile: collapsing must work on desktop too (which
 			// simply defaults to expanded, as there is room). MotionSlow,
@@ -74,6 +73,7 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 			widgetstyle.Anchor(),
 			widgetstyle.Width(widgetstyle.Full),
 			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.RevealedBy(widget.Current),
 		).
 		// The month nav is one static row, identical on every device: prev,
 		// label, next centered at the TOP of the card, always in flow, never
@@ -196,18 +196,18 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		Part(PartPrev,
 			widgetstyle.As(widgetstyle.Bare),
 			widgetstyle.CenterContent(),
-			widgetstyle.FontSize(widgetstyle.TextLg),
+			widgetstyle.FontSize(widgetstyle.TextBase),
 			widgetstyle.FontWeight(widgetstyle.WeightBold),
-			widgetstyle.IconBox(widgetstyle.IconLg),
+			widgetstyle.IconBox(widgetstyle.IconMd),
 			widgetstyle.Interactive(widgetstyle.Panel),
 			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
 		Part(PartNext,
 			widgetstyle.As(widgetstyle.Bare),
 			widgetstyle.CenterContent(),
-			widgetstyle.FontSize(widgetstyle.TextLg),
+			widgetstyle.FontSize(widgetstyle.TextBase),
 			widgetstyle.FontWeight(widgetstyle.WeightBold),
-			widgetstyle.IconBox(widgetstyle.IconLg),
+			widgetstyle.IconBox(widgetstyle.IconMd),
 			widgetstyle.Interactive(widgetstyle.Panel),
 			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
@@ -230,30 +230,21 @@ func (c *CalendarSlider) RenderCSS() *css.Stylesheet {
 		// stacked on top of that and made the row 66px — the dead band the
 		// mobile layout was paying for in BOTH states.
 		Part(PartCollapsed,
+			widgetstyle.InputBox(),
 			widgetstyle.Row(widgetstyle.Space2),
 			widgetstyle.CenterContent(),
-			widgetstyle.As(widgetstyle.Panel),
-			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.PadInline(widgetstyle.Space3),
 			widgetstyle.Interactive(widgetstyle.Panel),
 		).
 		Part(PartCollapsedToggle,
 			widgetstyle.Hide(),
 		).
-		// The calendar glyph wears the same chrome as every other icon cap in
-		// the chassis (searchbar's PartIcon, selectsearch's): a filled Primary
-		// square with a white glyph, not a bare mark. IconCap is that cap —
-		// one recipe instead of the four options this used to spell out, and
-		// it sizes the <svg> inside it too (half the cap), which is the part
-		// the four never covered. As() paints the primary gradient and the
-		// on-primary (white) text colour the glyph inherits via currentColor.
-		//
-		// This component is why IconCap exists: composed by hand, the glyph
-		// was sized IconLg+TextLg — 50px inside a 50px cap — and a SOLID
-		// glyph (this calendar's path spans its whole 448x512 viewBox, unlike
-		// a thin one such as icons/plus) then filled the square edge to edge.
 		Part(PartCollapsedCap,
-			widgetstyle.As(widgetstyle.Primary),
-			widgetstyle.IconCap(),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.Glyph(widgetstyle.Subtle),
+			widgetstyle.CenterContent(),
+			widgetstyle.IconBox(widgetstyle.IconSm),
+			widgetstyle.KeepSize(),
 		).
 		Part(PartCollapsedText,
 			widgetstyle.Grow(),

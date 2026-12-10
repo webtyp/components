@@ -24,6 +24,7 @@ func (t *TargetList) sheet() *widgetstyle.Sheet {
 	listgap.Apply(s, PartList)
 	s.On(css.Mobile, PartList, listgap.MobileOpts()...)
 	listselect.ApplyRow(s, PartRow)
+	listselect.ApplyEdgeTag(s, PartBadge)
 	listselect.ApplyHeader(s)
 
 	return s.
@@ -46,15 +47,6 @@ func (t *TargetList) sheet() *widgetstyle.Sheet {
 		// bottom-right edge, out of the flow (OnEdge), so the label always has
 		// the row's whole width and the badge never moves — it does not wrap
 		// under the label when the two do not fit side by side.
-		Part(PartBadge,
-			widgetstyle.As(widgetstyle.Panel),
-			widgetstyle.Round(widgetstyle.RadiusSm),
-			widgetstyle.FontSize(widgetstyle.TextXs),
-			widgetstyle.ChipBox(),
-			widgetstyle.CenterContent(),
-			widgetstyle.KeepSize(),
-			widgetstyle.OnEdge(widgetstyle.EdgeBottom, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.Space3),
-		).
 		Part(PartAlertDot,
 			widgetstyle.Docked(widgetstyle.Parent, widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.Space1),
 			widgetstyle.FontSize(widgetstyle.TextXs),

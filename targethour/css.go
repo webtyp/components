@@ -24,6 +24,7 @@ func (t *TargetHour) sheet() *widgetstyle.Sheet {
 	listgap.Apply(s, PartList)
 	s.On(css.Mobile, PartList, listgap.MobileOpts()...)
 	listselect.ApplyRow(s, PartRow)
+	listselect.ApplyEdgeTag(s, PartBadge)
 	listselect.ApplyHeader(s)
 
 	return s.
@@ -71,15 +72,6 @@ func (t *TargetHour) sheet() *widgetstyle.Sheet {
 		Part(PartLabel,
 			widgetstyle.FontWeight(widgetstyle.WeightBold),
 			widgetstyle.Grow(),
-		).
-		Part(PartBadge,
-			widgetstyle.As(widgetstyle.Inset), // data is neutral, never the brand colour (ui-consistency)
-			widgetstyle.Round(widgetstyle.RadiusSm),
-			widgetstyle.FontSize(widgetstyle.TextXs),
-			widgetstyle.ChipBox(),
-			widgetstyle.CenterContent(),
-			widgetstyle.KeepSize(),
-			widgetstyle.OnEdge(widgetstyle.EdgeBottom, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.Space3),
 		).
 		When(widget.Selected, PartRow,
 			widgetstyle.As(widgetstyle.Accent),

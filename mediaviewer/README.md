@@ -1,7 +1,9 @@
 # mediaviewer
 
-Single framework viewer for PDFs, images, and videos, with a shared header
-carrying the document name and direct print action (`webtyp.com/print`).
+Single framework viewer for PDFs, images, and videos, with one thin header: the
+document name, then its tools as bare glyphs — zoom −/+ (pictures), print
+(`webtyp.com/print`), full screen, and ✕ when `Close` is set. In full screen a
+picture shows whole, as large as the screen allows; Esc gives the screen back.
 
 ```go
 viewer := mediaviewer.New()
@@ -11,7 +13,7 @@ viewer.Show(mediaviewer.Video("Clip", clipURL))
 ```
 
 - **Desktop:** renders multi-page PDFs inline in the browser's native viewer
-  (`<iframe>`) with only the document name and print icon in the header.
+  (`<iframe>`) under the same header.
 - **Mobile without inline PDF** (Android Chrome, iOS/iPadOS): renders an
   «Open PDF» link (`target="_blank"`) so the user views all pages in the OS
   native PDF viewer with zero extra JS weight.

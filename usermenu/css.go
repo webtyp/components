@@ -71,6 +71,29 @@ func (m *UserMenu) RenderCSS() *css.Stylesheet {
 		Part(PartPrefs,
 			widgetstyle.Stack(widgetstyle.Space2),
 		).
+		// Rows: one line each, the whole width — an icon, what it is, and at the end what it shows now. Hover and
+		// focus outline the row in the accent; the one in effect is filled (outline = passing, fill = confirmed).
+		Part(PartRows,
+			widgetstyle.Stack(widgetstyle.Space1),
+		).
+		Part(PartRow,
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.As(widgetstyle.Bare),
+			widgetstyle.Interactive(widgetstyle.Panel),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Width(widgetstyle.Full),
+		).
+		Part(PartRowIcon, widgetstyle.IconBox(widgetstyle.IconSm)).
+		Part(PartRowLabel, widgetstyle.Grow(), widgetstyle.StartContent()).
+		Part(PartRowDetail,
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.Glyph(widgetstyle.Subtle),
+			widgetstyle.KeepSize(),
+		).
+		When(widget.Current, PartRow, widgetstyle.As(widgetstyle.Accent)).
+		Cue(widget.Hover, PartRow, widgetstyle.As(widgetstyle.AccentOutline)).
+		Cue(widget.Focus, PartRow, widgetstyle.As(widgetstyle.AccentOutline)).
 		Part(PartActions,
 			widgetstyle.Row(widgetstyle.Space1),
 		).

@@ -29,14 +29,10 @@ func (m *ModalDialog) RenderCSS() *css.Stylesheet {
 			widgetstyle.CenterContent(),
 			widgetstyle.Pad(widgetstyle.Space4),
 		).
-		Part(PartPanel,
-			widgetstyle.As(widgetstyle.Panel),
-			widgetstyle.Round(widgetstyle.RadiusLg),
-			widgetstyle.Raise(widgetstyle.Popover),
-			widgetstyle.Pad(widgetstyle.Space3),
-			widgetstyle.Stack(widgetstyle.Space2),
-			widgetstyle.Width(widgetstyle.Content),
-		).
+		Part(PartPanel, append(panelLook(), widgetstyle.Width(widgetstyle.Content))...).
+		// FillsScreen: the same panel over most of the screen, never taller than it: the header with its × stays in
+		// view and the body scrolls inside.
+		Part(PartPanelFull, append(panelLook(), widgetstyle.Width(widgetstyle.Most), widgetstyle.Fill())...).
 		Part(PartHeader,
 			widgetstyle.Row(widgetstyle.Space2),
 			widgetstyle.OneLine(),
@@ -46,8 +42,10 @@ func (m *ModalDialog) RenderCSS() *css.Stylesheet {
 			widgetstyle.Heading(),
 			widgetstyle.Grow(),
 		).
+		// The body scrolls inside the panel: a body taller than the screen never pushes the header (and its ×) away.
 		Part(PartBody,
 			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.Scroll(),
 		).
 		Part(PartClose,
 			widgetstyle.Button(widgetstyle.Subtle),
@@ -56,4 +54,15 @@ func (m *ModalDialog) RenderCSS() *css.Stylesheet {
 			widgetstyle.KeepSize(),
 		).
 		Stylesheet()
+}
+
+// panelLook is what both panels share: the surface, its corners, its lift and its spacing.
+func panelLook() []widgetstyle.Option {
+	return []widgetstyle.Option{
+		widgetstyle.As(widgetstyle.Panel),
+		widgetstyle.Round(widgetstyle.RadiusLg),
+		widgetstyle.Raise(widgetstyle.Popover),
+		widgetstyle.Pad(widgetstyle.Space3),
+		widgetstyle.Stack(widgetstyle.Space2),
+	}
 }

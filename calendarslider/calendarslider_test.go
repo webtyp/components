@@ -24,7 +24,7 @@ import (
 // 6 semanas + fila de navegación (prev + etiqueta + next en una sola fila).
 func TestBuildMonthAgosto2026(t *testing.T) {
 	c := &CalendarSlider{zone: time.MachineZone(), today: "2026-08-11"}
-	m := c.buildMonth(2026, 8, "2026-07", "2026-09", false, false)
+	m := c.buildMonth(2026, 8, "2026-07", "2026-09")
 	if m == nil {
 		t.Fatal("buildMonth returned nil")
 	}
@@ -54,7 +54,7 @@ func TestBuildMonthAgosto2026(t *testing.T) {
 // bucle infinito es Render, no buildMonth — ver TestRenderWrapsAround.
 func TestBuildMonthAlwaysHasBothLinks(t *testing.T) {
 	c := &CalendarSlider{zone: time.MachineZone(), today: "2026-08-11"}
-	m := c.buildMonth(2026, 8, "2026-07", "2026-09", false, false).String()
+	m := c.buildMonth(2026, 8, "2026-07", "2026-09").String()
 	if !Contains(m, "Previous month") || !Contains(m, "Next month") {
 		t.Error("buildMonth debería incluir siempre ambos enlaces")
 	}
@@ -77,12 +77,12 @@ func TestRenderWrapsAround(t *testing.T) {
 	}
 
 	// Agosto (primero) enlaza hacia atrás con octubre (último) — el bucle.
-	augMonth := c.buildMonth(2026, 8, "2026-10", "2026-09", true, false).String()
+	augMonth := c.buildMonth(2026, 8, "2026-10", "2026-09").String()
 	if !Contains(augMonth, "data-target='2026-10'") {
 		t.Errorf("el 'prev' de agosto (primero) debería envolver a octubre (último), dice %s", augMonth)
 	}
 	// Octubre (último) enlaza hacia adelante con agosto (primero) — el bucle.
-	octMonth := c.buildMonth(2026, 10, "2026-09", "2026-08", false, true).String()
+	octMonth := c.buildMonth(2026, 10, "2026-09", "2026-08").String()
 	if !Contains(octMonth, "data-target='2026-08'") {
 		t.Errorf("el 'next' de octubre (último) debería envolver a agosto (primero), dice %s", octMonth)
 	}
@@ -95,7 +95,7 @@ func TestRenderWrapsAround(t *testing.T) {
 // filas reales — el caso más corto posible.
 func TestBuildMonthPadsToSixWeeks(t *testing.T) {
 	c := &CalendarSlider{zone: time.MachineZone(), today: "2021-02-11"}
-	m := c.buildMonth(2021, 2, "2021-01", "2021-03", false, false)
+	m := c.buildMonth(2021, 2, "2021-01", "2021-03")
 	children := m.Children()
 
 	if len(children) != 8 {
@@ -125,7 +125,7 @@ func TestBuildMonthCells(t *testing.T) {
 		Holidays:   []Holiday{{Date: "2026-08-15", Name: "Asunción de la Virgen"}},
 		Occupation: []OccupationDay{{Date: "2026-08-11", Percent: 60}, {Date: "2026-08-02", Percent: 30}},
 	}
-	firstWeek := c.buildMonth(2026, 8, "2026-07", "2026-09", false, false).Children()[2]
+	firstWeek := c.buildMonth(2026, 8, "2026-07", "2026-09").Children()[2]
 	cells := firstWeek.Children()
 	if len(cells) != 7 {
 		t.Fatalf("primera semana debería tener 7 celdas, tiene %d", len(cells))
@@ -464,11 +464,11 @@ func TestMonthNavMatchesEcosystemSize(t *testing.T) {
 		return false
 	}
 	for _, sel := range []string{".calendarslider__prev", ".calendarslider__next"} {
-		if !ruleHas(sel, "width: 2.5em") || !ruleHas(sel, "height: 2.5em") {
-			t.Errorf("%s debería ser caja exacta 50px (IconBox Lg a TextXl)", sel)
+		if !ruleHas(sel, "width: 1.5em") || !ruleHas(sel, "height: 1.5em") {
+			t.Errorf("%s debería ser caja proporcional (IconBox Md)", sel)
 		}
-		if !ruleHas(sel, "font-size: var(--text-lg") {
-			t.Errorf("%s debería escalar con TextXl (fuente única con IconBox)", sel)
+		if !ruleHas(sel, "font-size: var(--text-base") {
+			t.Errorf("%s debería escalar con TextBase (fuente única con IconBox)", sel)
 		}
 	}
 	if !ruleHas(".calendarslider__month-name", "font-size: var(--text-sm") {

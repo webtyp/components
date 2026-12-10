@@ -8,6 +8,7 @@ import (
 	"syscall/js"
 	. "webtyp.com/dom"
 	"webtyp.com/time"
+	"webtyp.com/widget"
 )
 
 func TestMain(m *testing.M) {
@@ -104,10 +105,9 @@ func TestAllMonthsAlwaysInDOM(t *testing.T) {
 }
 
 // TestNavButtonsSlideToNeighbor cubre la navegación: ‹ › son <button>s; su
-// handler llama a slideToMonth, que salta el scroll-snap al mes vecino sin
-// tocar location.hash — un <a href="#cs-m-..."> lo mutaría, y un shell con
-// enrutado por hash (platformd) lo leería como cambio de ruta, no como
-// scroll.
+// handler llama a slideToMonth, que muestra el mes vecino sin tocar
+// location.hash — un <a href="#cs-m-..."> lo mutaría, y un shell con
+// enrutado por hash (platformd) lo leería como cambio de ruta.
 func TestNavButtonsSlideToNeighbor(t *testing.T) {
 	c := &CalendarSlider{zone: time.MachineZone(), Start: "2026-08"}
 	c.Init(nil)
@@ -137,7 +137,7 @@ func TestNavButtonsSlideToNeighbor(t *testing.T) {
 	}
 
 	// El hash no debe cambiar al navegar: el botón vive dentro del widget y
-	// el slide es ScrollIntoView, nunca un salto de ancla.
+	// cambia el mes actual, nunca salta a un ancla.
 	before := js.Global().Get("location").Get("hash").String()
 	query(t, "[data-month='2026-08'] .calendarslider__next").Call("click")
 	if after := js.Global().Get("location").Get("hash").String(); after != before {
@@ -181,39 +181,35 @@ func TestExternalSelectedHighlights(t *testing.T) {
 // sin animación — un scroll suave ahí viaja visualmente en la dirección
 // contraria a través de todos los meses intermedios, lo que se lee como un
 // reinicio. La navegación entre meses vecinos sigue siendo suave.
-func TestWrapNavigationJumpsInstantly(t *testing.T) {
+func TestNavShowsOnlyTheNeighbourMonth(t *testing.T) {
 	c := &CalendarSlider{zone: time.MachineZone(), Start: "2026-08", NumMonths: 3}
 	c.Init(nil)
 	Render("app", c.Render())
 
-	var lastBehavior string
-	proto := js.Global().Get("Element").Get("prototype")
-	original := proto.Get("scrollIntoView")
-	spy := js.FuncOf(func(this js.Value, args []js.Value) any {
-		if len(args) > 0 {
-			lastBehavior = args[0].Get("behavior").String()
-		}
-		return nil
-	})
-	proto.Set("scrollIntoView", spy)
-	defer func() {
-		proto.Set("scrollIntoView", original)
-		spy.Release()
-	}()
+	expectCurrent(t, domDoc(), "2026-08")
 
 	query(t, "[data-month='2026-08'] .calendarslider__prev").Call("click")
-	if lastBehavior != "instant" {
-		t.Errorf("wrap prev (agosto -> octubre) behavior = %q, want instant", lastBehavior)
-	}
-
-	query(t, "[data-month='2026-08'] .calendarslider__next").Call("click")
-	if lastBehavior != "smooth" {
-		t.Errorf("adjacent next (agosto -> septiembre) behavior = %q, want smooth", lastBehavior)
-	}
+	expectCurrent(t, domDoc(), "2026-10") // wrap: agosto ‹ -> octubre
 
 	query(t, "[data-month='2026-10'] .calendarslider__next").Call("click")
-	if lastBehavior != "instant" {
-		t.Errorf("wrap next (octubre -> agosto) behavior = %q, want instant", lastBehavior)
+	expectCurrent(t, domDoc(), "2026-08") // wrap: octubre › -> agosto
+
+	query(t, "[data-month='2026-08'] .calendarslider__next").Call("click")
+	expectCurrent(t, domDoc(), "2026-09") // vecino: agosto › -> septiembre
+}
+
+// expectCurrent checks that, inside root, only the month want carries
+// widget.Current — the one month on screen.
+func expectCurrent(t *testing.T, root js.Value, want string) {
+	t.Helper()
+	cards := root.Call("querySelectorAll", "[data-month]")
+	for i := 0; i < cards.Get("length").Int(); i++ {
+		card := cards.Call("item", i)
+		month := card.Call("getAttribute", "data-month").String()
+		on := card.Call("getAttribute", widget.Current.Key()).String() == widget.Current.Value()
+		if on != (month == want) {
+			t.Errorf("month %s current=%v, want only %s current", month, on, want)
+		}
 	}
 }
 
@@ -299,31 +295,11 @@ func TestTwoInstancesShareAPage(t *testing.T) {
 	}
 	rootA := roots.Call("item", 0)
 
-	// Clicking instance A's ‹ (August wraps to October) scrolls a node inside
-	// A's own subtree, never B's.
-	var scrolledMonth string
-	var scrolledRootIsA bool
-	proto := js.Global().Get("Element").Get("prototype")
-	original := proto.Get("scrollIntoView")
-	spy := js.FuncOf(func(this js.Value, args []js.Value) any {
-		if card := this.Call("closest", "[data-month]"); !card.IsNull() && !card.IsUndefined() {
-			scrolledMonth = card.Call("getAttribute", "data-month").String()
-		}
-		scrolledRootIsA = this.Call("closest", ".calendarslider").Equal(rootA)
-		return nil
-	})
-	proto.Set("scrollIntoView", spy)
-	defer func() {
-		proto.Set("scrollIntoView", original)
-		spy.Release()
-	}()
+	rootB := roots.Call("item", 1)
 
+	// Clicking instance A's ‹ (August wraps to October) changes A's month
+	// only: B keeps showing August.
 	augCards.Call("item", 0).Call("querySelector", ".calendarslider__prev").Call("click")
-
-	if scrolledMonth != "2026-10" {
-		t.Errorf("A's ‹ from August should target October, scrolled %q", scrolledMonth)
-	}
-	if !scrolledRootIsA {
-		t.Error("A's ‹ scrolled a node outside instance A — cross-instance leak")
-	}
+	expectCurrent(t, rootA, "2026-10")
+	expectCurrent(t, rootB, "2026-08")
 }

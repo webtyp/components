@@ -61,6 +61,7 @@ func (c *SegmentedControl) Render() *dom.Element {
 		pill := html.Button().
 			Set(clsPill.AsAttr()).
 			BindState(widget.Selected, isCurrent).
+			BindAttrBool("aria-selected", isCurrent).
 			Attr("role", "tab").
 			Attr("type", "button").
 			OnClick(func(dom.Event) {

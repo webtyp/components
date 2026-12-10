@@ -88,6 +88,23 @@ func ApplyRow(s *widgetstyle.Sheet, row widget.Part) *widgetstyle.Sheet {
 		)
 }
 
+// ApplyEdgeTag styles part as the data tag of a list row (the doctor who attended, a code): neutral and outlined, on
+// the row's bottom-right edge out of the flow, so the label keeps the whole width (skill ui-consistency). It straddles
+// two surfaces — the row (white, or amber when selected) and the list under it (grey) — so it carries its own outline
+// on the brightest background (Field): a tonal grey vanished into the grey list. One recipe for every list
+// (targetdate, targethour, targetlist): their tags drifted apart when each had its own.
+func ApplyEdgeTag(s *widgetstyle.Sheet, part widget.Part) *widgetstyle.Sheet {
+	return s.Part(part,
+		widgetstyle.As(widgetstyle.Field),
+		widgetstyle.Round(widgetstyle.RadiusSm),
+		widgetstyle.FontSize(widgetstyle.TextXs),
+		widgetstyle.ChipBox(),
+		widgetstyle.CenterContent(),
+		widgetstyle.KeepSize(),
+		widgetstyle.OnEdge(widgetstyle.EdgeBottom, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.Space3),
+	)
+}
+
 // ApplyHeader adds the in-flow selection-header skin to s. The strip is the
 // host root's first child, ALWAYS in flow: it never carries Hide(), so the
 // list never shifts when selection mode opens or closes. Its reserved

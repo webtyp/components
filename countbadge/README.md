@@ -28,3 +28,14 @@ span := (&countbadge.CountBadge{Count: count, Visible: visible}).Render()
 The host button must be an `Anchor` (`style.Anchor()` — `position:
 relative`, zero visual change) so the bubble resolves against the button,
 not the page.
+- `Level` (`func() countbadge.Level`): nil is `Notice`; `countbadge.Fixed(countbadge.Error)` for a bubble that never changes level; a function reading signals for one that follows its module.
+
+## Levels
+
+| Level | Bubble | Says | Example |
+|---|---|---|---|
+| `Notice` (zero value) | white, amber figure | something new, look when you can | unread messages |
+| `Warning` | amber `#d97706`, white figure | safe, but look | changes kept only on this device while offline |
+| `Error` | red (`css.ColorDanger`), white figure | look now | a change the server refused |
+
+When one bubble stands for several things the most urgent level wins (`layout.SumBadges`).

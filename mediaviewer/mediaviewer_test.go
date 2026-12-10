@@ -12,7 +12,7 @@ func TestMediaViewerShowsPDFImageVideoAndControlsPrintButton(t *testing.T) {
 
 	// Empty state: print button hidden, empty placeholder shown.
 	out := v.Render().String()
-	if !strings.Contains(out, " hidden") {
+	if !printHidden(out) {
 		t.Errorf("empty viewer must hide print button:\n%s", out)
 	}
 	if !strings.Contains(out, "No document selected") {
@@ -25,7 +25,7 @@ func TestMediaViewerShowsPDFImageVideoAndControlsPrintButton(t *testing.T) {
 	if !strings.Contains(out, "<iframe") || !strings.Contains(out, "src='blob:pdf'") {
 		t.Errorf("desktop PDF must render inline iframe:\n%s", out)
 	}
-	if strings.Contains(out, " hidden") {
+	if printHidden(out) {
 		t.Errorf("PDF must show print button:\n%s", out)
 	}
 	if strings.Contains(out, "Open PDF") {
@@ -46,13 +46,26 @@ func TestMediaViewerShowsPDFImageVideoAndControlsPrintButton(t *testing.T) {
 	}
 	v.inlinePDF = nil
 
+	// HTML: inline <iframe>, print button visible.
+	v.Show(HTML("Voucher", []byte("<!doctype html><html><body>ok</body></html>")))
+	out = v.Render().String()
+	if !strings.Contains(out, "<iframe") || !strings.Contains(out, "src='blob:html'") {
+		t.Errorf("HTML must render inline iframe:\n%s", out)
+	}
+	if printHidden(out) {
+		t.Errorf("HTML must show print button:\n%s", out)
+	}
+	if err := v.Print(); err != nil {
+		t.Errorf("Print() on valid HTML failed: %v", err)
+	}
+
 	// Image: <img>, print button visible.
 	v.Show(Image("Photo 1", "/files/1.jpg"))
 	out = v.Render().String()
 	if !strings.Contains(out, "<img") || !strings.Contains(out, "src='/files/1.jpg'") {
 		t.Errorf("Image must render <img>:\n%s", out)
 	}
-	if strings.Contains(out, " hidden") {
+	if printHidden(out) {
 		t.Errorf("Image must show print button:\n%s", out)
 	}
 	if err := v.Print(); err != nil {
@@ -65,7 +78,7 @@ func TestMediaViewerShowsPDFImageVideoAndControlsPrintButton(t *testing.T) {
 	if !strings.Contains(out, "<video") || !strings.Contains(out, "controls") {
 		t.Errorf("Video must render <video controls>:\n%s", out)
 	}
-	if !strings.Contains(out, " hidden") {
+	if !printHidden(out) {
 		t.Errorf("Video must hide print button:\n%s", out)
 	}
 
@@ -91,4 +104,31 @@ func TestMediaViewerRepeatableRenderAndCapabilities(t *testing.T) {
 	if len(scripts) != 1 || !scripts[0].BlobMedia {
 		t.Errorf("RenderJS() = %+v, want BlobMedia=true", scripts)
 	}
+}
+
+// A viewer that its screen can close shows the ✕ in its own top-right toolbar, so it reads as the viewer's; without
+// Close there is none.
+func TestMediaViewerDrawsItsCloseOnlyWhenTheScreenCanClose(t *testing.T) {
+	v := New()
+	if strings.Contains(v.Render().String(), NameMediaViewer.Class(PartClose).String()) {
+		t.Fatal("a viewer without Close draws a ✕")
+	}
+	closed := 0
+	v.Close = func() { closed++ }
+	out := v.Render().String()
+	tools := strings.Index(out, NameMediaViewer.Class(PartTools).String())
+	cls := strings.Index(out, NameMediaViewer.Class(PartClose).String())
+	if cls < 0 || tools < 0 || cls < tools {
+		t.Fatalf("the ✕ must be inside the viewer's toolbar:\n%s", out)
+	}
+}
+
+// printHidden reports whether the print button's own tag carries hidden.
+func printHidden(out string) bool {
+	at := strings.Index(out, string(clsPrint))
+	if at < 0 {
+		return false
+	}
+	end := strings.Index(out[at:], ">")
+	return strings.Contains(out[at:at+end], " hidden")
 }

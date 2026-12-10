@@ -10,6 +10,7 @@ import (
 const (
 	pdfMagic = "%PDF-"
 	pdfMIME  = "application/pdf"
+	htmlMIME = "text/html;charset=utf-8"
 )
 
 func createPDFBlobURL(data []byte) string {
@@ -27,6 +28,20 @@ func createPDFBlobURL(data []byte) string {
 	parts.SetIndex(0, arr)
 	opts := js.Global().Get("Object").New()
 	opts.Set("type", pdfMIME)
+	blob := js.Global().Get("Blob").New(parts, opts)
+	return js.Global().Get("URL").Call("createObjectURL", blob).String()
+}
+
+func createHTMLBlobURL(data []byte) string {
+	if len(data) == 0 {
+		return ""
+	}
+	arr := js.Global().Get("Uint8Array").New(len(data))
+	js.CopyBytesToJS(arr, data)
+	parts := js.Global().Get("Array").New(1)
+	parts.SetIndex(0, arr)
+	opts := js.Global().Get("Object").New()
+	opts.Set("type", htmlMIME)
 	blob := js.Global().Get("Blob").New(parts, opts)
 	return js.Global().Get("URL").Call("createObjectURL", blob).String()
 }

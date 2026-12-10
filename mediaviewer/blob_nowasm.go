@@ -11,6 +11,13 @@ func createPDFBlobURL(data []byte) string {
 	return "blob:pdf"
 }
 
+func createHTMLBlobURL(data []byte) string {
+	if len(data) == 0 {
+		return ""
+	}
+	return "blob:html"
+}
+
 func revokeBlobURL(string) {}
 
 func supportsInlinePDF() bool { return true }

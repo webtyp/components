@@ -36,19 +36,32 @@ const (
 	PartAction = widget.Part("action")
 
 	PartBackdrop = widget.Part("backdrop")
+
+	// PartRows holds the rows (Row); PartRow is one, PartRowIcon its glyph, PartRowLabel what it is and
+	// PartRowDetail what it shows now, at the end.
+	PartRows      = widget.Part("rows")
+	PartRow       = widget.Part("row")
+	PartRowIcon   = widget.Part("row-icon")
+	PartRowLabel  = widget.Part("row-label")
+	PartRowDetail = widget.Part("row-detail")
 )
 
 var (
-	clsRoot     = NameUserMenu.Root()
-	clsTrigger  = NameUserMenu.Class(PartTrigger)
-	clsAvatar   = NameUserMenu.Class(PartAvatar)
-	clsName     = NameUserMenu.Class(PartName)
-	clsPanel    = NameUserMenu.Class(PartPanel)
-	clsRoles    = NameUserMenu.Class(PartRoles)
-	clsRole     = NameUserMenu.Class(PartRole)
-	clsActions  = NameUserMenu.Class(PartActions)
-	clsPrefs    = NameUserMenu.Class(PartPrefs)
-	clsBackdrop = NameUserMenu.Class(PartBackdrop)
+	clsRoot      = NameUserMenu.Root()
+	clsTrigger   = NameUserMenu.Class(PartTrigger)
+	clsAvatar    = NameUserMenu.Class(PartAvatar)
+	clsName      = NameUserMenu.Class(PartName)
+	clsPanel     = NameUserMenu.Class(PartPanel)
+	clsRoles     = NameUserMenu.Class(PartRoles)
+	clsRole      = NameUserMenu.Class(PartRole)
+	clsActions   = NameUserMenu.Class(PartActions)
+	clsRows      = NameUserMenu.Class(PartRows)
+	clsRow       = NameUserMenu.Class(PartRow)
+	clsRowIcon   = NameUserMenu.Class(PartRowIcon)
+	clsRowLabel  = NameUserMenu.Class(PartRowLabel)
+	clsRowDetail = NameUserMenu.Class(PartRowDetail)
+	clsPrefs     = NameUserMenu.Class(PartPrefs)
+	clsBackdrop  = NameUserMenu.Class(PartBackdrop)
 )
 
 // roleChars is the chip's budget, calibrated against the --chip-width the skin
@@ -96,11 +109,28 @@ type UserMenu struct {
 	// omits the section.
 	Preferences []Component
 
+	// Rows are lines that open or choose something — «Peripherals», the cases of a demo — drawn between the
+	// preferences and the actions: an icon, what it is, and at the end what it shows now. Optional.
+	Rows []Row
+
 	// Actions holds what the APP offers — a sign-out, a site picker.
 	// Optional; the panel simply omits the section.
 	Actions Component
 
 	open *SignalBool
+}
+
+// Row is one line of the menu: Icon (optional) and Label say what it is, Detail (optional) what it shows now
+// («Test ›», «camera + joystick»), Current marks the one in effect among its siblings, Choose runs when it is pressed.
+// Labels arrive translated: the menu takes plain data.
+//
+//	usermenu.Row{Icon: camera.Ref, Label: "Peripherals", Detail: "Test", Choose: check.Open}
+type Row struct {
+	Icon    svg.Icon
+	Label   string
+	Detail  string
+	Current bool
+	Choose  func()
 }
 
 func (m *UserMenu) ensure() {
@@ -151,6 +181,14 @@ func (m *UserMenu) Render() *Element {
 		panel.Child(prefs)
 	}
 
+	if len(m.Rows) > 0 {
+		rows := Div().Set(clsRows.AsAttr())
+		for _, r := range m.Rows {
+			rows.Child(renderRow(r))
+		}
+		panel.Child(rows)
+	}
+
 	if m.Actions != nil {
 		panel.Child(Div().Set(clsActions.AsAttr()).Child(m.Actions))
 	}
@@ -187,4 +225,26 @@ func (m *UserMenu) Render() *Element {
 	})
 
 	return menu
+}
+
+// renderRow draws one Row as a button.
+func renderRow(r Row) *Element {
+	row := Button().Set(clsRow.AsAttr()).Attr("type", "button")
+	if r.Icon != "" {
+		row.Child(r.Icon.Render(string(clsRowIcon)))
+	}
+	row.Child(Span().Set(clsRowLabel.AsAttr()).Text(r.Label))
+	if r.Detail != "" {
+		row.Child(Span().Set(clsRowDetail.AsAttr()).Text(r.Detail))
+	}
+	if r.Current {
+		row.Attr("aria-current", "true").SetState(widget.Current)
+	}
+	choose := r.Choose
+	row.OnClick(func(Event) {
+		if choose != nil {
+			choose()
+		}
+	})
+	return row
 }

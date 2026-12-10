@@ -15,17 +15,13 @@ func (a *AgeDate) RenderCSS() *css.Stylesheet {
 	)
 
 	s.Part(PartAge,
-		widgetstyle.ControlBox(),
-		widgetstyle.As(widgetstyle.Field),
-		widgetstyle.Round(widgetstyle.RadiusMd),
-		widgetstyle.PadInline(widgetstyle.Space4),
+		widgetstyle.InputBox(),
+		widgetstyle.PadInline(widgetstyle.Space3),
 	)
 
 	s.Part(PartDate,
-		widgetstyle.ControlBox(),
-		widgetstyle.As(widgetstyle.Field),
-		widgetstyle.Round(widgetstyle.RadiusMd),
-		widgetstyle.PadInline(widgetstyle.Space4),
+		widgetstyle.InputBox(),
+		widgetstyle.PadInline(widgetstyle.Space3),
 		widgetstyle.Grow(),
 	)
 

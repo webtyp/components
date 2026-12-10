@@ -30,6 +30,8 @@ import (
 	"webtyp.com/components/mediaviewer"
 	"webtyp.com/components/modaldialog"
 	"webtyp.com/components/pagedots"
+	"webtyp.com/components/peripheralcheck"
+	peripheralcheckbuildassets "webtyp.com/components/peripheralcheck/buildassets"
 	"webtyp.com/components/photocapture"
 	photocapturebuildassets "webtyp.com/components/photocapture/buildassets"
 	"webtyp.com/components/scheduleeditor"
@@ -38,6 +40,8 @@ import (
 	"webtyp.com/components/selectsearch"
 	"webtyp.com/components/sitenav"
 	"webtyp.com/components/statgrid"
+	"webtyp.com/components/statusbutton"
+	statusbuttonbuildassets "webtyp.com/components/statusbutton/buildassets"
 	"webtyp.com/components/stepaccordion"
 	"webtyp.com/components/stepindicator"
 	"webtyp.com/components/tapinfotip"
@@ -366,7 +370,9 @@ func TestEveryPackageEmits(t *testing.T) {
 		&infobar.InfoBar{},
 		&mediaviewer.MediaViewer{},
 		&modaldialog.ModalDialog{},
+		buildAssetsCSS(peripheralcheckbuildassets.RenderCSS),
 		buildAssetsCSS(photocapturebuildassets.RenderCSS),
+		buildAssetsCSS(statusbuttonbuildassets.RenderCSS),
 		&scheduleeditor.ScheduleEditor{Zone: time.MachineZone()},
 		&searchbar.SearchBar{},
 		&selectsearch.SelectSearch{},
@@ -415,6 +421,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"infobar":          &infobar.InfoBar{},
 		"mediaviewer":      &mediaviewer.MediaViewer{},
 		"modaldialog":      &modaldialog.ModalDialog{},
+		"peripheralcheck":  peripheralcheck.Identity{},
 		"photocapture":     photocapture.Identity{},
 		"scheduleeditor":   &scheduleeditor.ScheduleEditor{Zone: time.MachineZone()},
 		"searchbar":        &searchbar.SearchBar{},
@@ -438,6 +445,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"footerbutton":     &footerbutton.FooterButton{},
 		"pagedots":         &pagedots.PageDots{},
 		"weekgrid":         &weekgrid.WeekGrid{},
+		"statusbutton":     &statusbutton.StatusButton{},
 		"yeargrid":         &yeargrid.YearGrid{},
 	}
 
@@ -566,6 +574,7 @@ func TestNoHandRolledButtons(t *testing.T) {
 	allowlist := map[string]map[string]bool{
 		"selectsearch/css.go": {
 			"PartOption": true, // a list option
+			"PartCreate": true, // a list option ("+ Add <term>")
 		},
 		"targethour/css.go": {
 			"PartRow":  true, // a list row

@@ -14,15 +14,37 @@ const (
 	// corner (see css.go); the host must be an Anchor — position: relative —
 	// so the bubble resolves against the button, not the page.
 	PartBadge = widget.Part("badge")
-	// PartDanger is the alert/error surface variant for PartBadge (red Danger
-	// fill instead of AccentInverse amber).
-	PartDanger = widget.Part("danger")
+	// PartWarning paints PartBadge at the Warning level.
+	PartWarning = widget.Part("warning")
+	// PartError paints PartBadge at the Error level.
+	PartError = widget.Part("error")
 )
 
 var (
-	clsBadge  = NameCountBadge.Class(PartBadge)
-	clsDanger = NameCountBadge.Class(PartDanger)
+	clsBadge   = NameCountBadge.Class(PartBadge)
+	clsWarning = NameCountBadge.Class(PartWarning)
+	clsError   = NameCountBadge.Class(PartError)
 )
+
+// Level says how much a bubble asks for attention. No bubble means all is well; the three levels go from the
+// calmest to the most urgent, and when one bubble stands for several things the most urgent wins.
+type Level uint8
+
+const (
+	// Notice: something new, look when you can (unread messages, a new appointment). White bubble, amber figure.
+	Notice Level = iota
+	// Warning: safe, but look (changes kept only on this device while offline). Amber bubble, white figure.
+	Warning
+	// Error: look now (an action failed, a change the server refused). Red bubble, white figure.
+	Error
+)
+
+// Fixed is the Level of a bubble that never changes level.
+//
+// Example: &countbadge.CountBadge{Count: n, Visible: clash, Level: countbadge.Fixed(countbadge.Error)}
+func Fixed(l Level) func() Level {
+	return func() Level { return l }
+}
 
 // CountBadge is a notification bubble: a count riding the top-end corner of
 // the button that owns it. Out of the flow by construction (OnEdge), so the
@@ -38,21 +60,26 @@ type CountBadge struct {
 	Element
 	Count   *SignalString
 	Visible *SignalBool
-	// Danger marks the bubble as an alert/error count (red Danger surface
-	// instead of AccentInverse amber), so it reads as a problem and keeps
-	// contrast even over an active AccentInverse nav item.
-	Danger bool
+	// Level is the bubble's level now; nil is Notice. A function, not a value, so one bubble follows its module from
+	// one level to another (offline, then a refused change): the signals it reads repaint the bubble.
+	Level func() Level
+}
+
+// CurrentLevel is the level the bubble shows now.
+func (b *CountBadge) CurrentLevel() Level {
+	if b.Level == nil {
+		return Notice
+	}
+	return b.Level()
 }
 
 func (b *CountBadge) WidgetName() widget.Name { return NameCountBadge }
 func (b *CountBadge) WidgetKind() widget.Kind { return widget.Region }
 
 func (b *CountBadge) Render() *Element {
-	cls := clsBadge.String()
-	if b.Danger {
-		cls += " " + clsDanger.String()
-	}
-	return Span().Class(cls).
+	return Span().Class(clsBadge.String()).
+		BindClassFunc(clsWarning.String(), func() bool { return b.CurrentLevel() == Warning }).
+		BindClassFunc(clsError.String(), func() bool { return b.CurrentLevel() == Error }).
 		BindText(b.Count).
 		BindStateFunc(widget.Open, func() bool { return b.Visible.Get() })
 }

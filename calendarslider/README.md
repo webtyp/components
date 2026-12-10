@@ -4,7 +4,7 @@ Declarative, JavaScript-free month calendar: one month visible at a time, slidin
 
 ## Features
 
-- One month on screen at a time, starting at `Start` (default: today's month) and sliding forward through up to `NumMonths` (max 12) consecutive months. ‹ › are `<button>`s; a small click handler (`slideToMonth`) jumps the scroll-snap strip to the neighbouring month card with `ScrollIntoView`, and the browser's scroll-snap animates it. They are deliberately **not** `<a href="#cs-m-...">`: an anchor mutates `location.hash`, which a hash-routed shell (`platformd`) reads as a route change, blanking the view. No rebuild, no JS.
+- One month on screen at a time, starting at `Start` (default: today's month) and sliding forward through up to `NumMonths` (max 12) consecutive months. ‹ › are `<button>`s; their click handler (`slideToMonth`) makes the neighbouring month the current one (`widget.Current`): every month stays mounted, only the current one is shown, and ‹ on the first month wraps to the last (› on the last to the first). They are deliberately **not** `<a href="#cs-m-...">`: an anchor mutates `location.hash`, which a hash-routed shell (`platformd`) reads as a route change, blanking the view. No rebuild, no JS.
 - Week starts Monday; Sunday and holidays render red (Danger). Each month card opens with its `‹ month year ›` header, then the weekday row, then the grid — the label names the grid underneath it, so it is read first.
 - Occupation days (`Occupation []OccupationDay`) are selectable and show a `N%` bar (`data-use`) whose **colour is the level**, not just its length: Success under 50%, DangerWash to 84%, Danger at 85% and over. A bar with no track behind it cannot be read as a fraction by length alone. Values clamp to 0–100, and the percentage goes into the day's `aria-label`, not only `title`.
 - Today's date is marked with a Today style and `title` from the `Today` key.
@@ -41,7 +41,7 @@ cal.Selected.Set("2026-08-11")
 
 ### CalendarSlider Struct
 
-- `Start string`: Month key `YYYY-MM`, the first (leftmost) month of the strip; empty means the current month. There is nothing to slide to before `Start` — like the original, this is built for booking forward, not browsing past months.
+- `Start string`: Month key `YYYY-MM`, the first month shown; empty means the current month. There is nothing to slide to before `Start` — like the original, this is built for booking forward, not browsing past months.
 - `NumMonths int`: How many consecutive months forward from `Start` are slidable (default 3, max 12).
 - `Holidays []Holiday`: `{Date, Name string}`; `Date` is `YYYY-MM-DD`, shown as the day's `title` and rendered red. Slice, not a map — TinyGo.
 - `Occupation []OccupationDay`: `{Date string; Percent int}`; `Percent` clamps to 0–100. A date's presence in the list makes that day selectable. Slice, not a map — TinyGo.

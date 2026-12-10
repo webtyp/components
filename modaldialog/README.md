@@ -22,6 +22,12 @@ m := &modaldialog.ModalDialog{
 m.Open()
 ```
 
+## Above the whole page
+
+The root is a `<dialog>` that `Open` shows with `showModal` (`dom.Reference.Modal`): the browser's top layer. Mounted
+anywhere — inside a card with a scroll fade, under a transformed panel — nothing the page draws clips or covers it,
+and the page behind takes no clicks or focus. Esc closes it natively and the component follows (`Element.OnModalClosed`).
+
 ## Click model
 
 The root of the dialog IS the wash: it covers the viewport (`Backdrop(Viewport)` +

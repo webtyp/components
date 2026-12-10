@@ -3,10 +3,10 @@
 // sliding between neighboring months — to the webtyp construction harness:
 // pure Go, zero JavaScript. The old infinite slider (JS that animated
 // margin-left and recycled DOM nodes) becomes a bounded, pre-rendered strip
-// of up to maxMonths months. The ‹ › controls are <button>s; a small click
-// handler (slideToMonth) jumps the scroll-snap strip to the neighbouring
-// month card with ScrollIntoView, and the browser's scroll-snap animates it.
-// They are deliberately not <a href="#cs-m-...">: an anchor mutates
+// of up to maxMonths months, one shown at a time: the shown month carries
+// widget.Current and the others stay mounted but hidden. The ‹ › controls are
+// <button>s; their click handler (slideToMonth) makes the neighbouring month
+// the current one. They are deliberately not <a href="#cs-m-...">: an anchor mutates
 // location.hash, which a hash-routed shell (platformd) reads as a route
 // change, blanking the view.
 package calendarslider
@@ -207,23 +207,13 @@ type CalendarSlider struct {
 
 	today string // fecha local de hoy, "YYYY-MM-DD"
 
-	// months lets slideToMonth reach a month card's live node WITHOUT the
-	// component inventing a global id — ids belong to dom.
-	months []monthRef
+	// activeMonth is the key ("YYYY-MM") of the month on screen; ‹ › move it.
+	activeMonth *SignalString
 
 	// curNav is the monthNav of the month card being built. buildDay reads
 	// it for the active day and appends its button; buildMonth closes over
 	// it in the card's OnKeyDown. Sequential builds only.
 	curNav *monthNav
-}
-
-// monthRef pairs a month key ("YYYY-MM") with the month card element.
-type monthRef struct {
-	key string
-	el  *Element
-	// days are the month's selectable day buttons in DOM order, for the
-	// keyboard navigation the grid role promises.
-	days []dayRef
 }
 
 // dayRef is one selectable day button in DOM order with its week row, so
@@ -341,7 +331,11 @@ func (c *CalendarSlider) Render() *Element {
 		keys[i] = calendar.MonthKey(y, m)
 	}
 
-	c.months = c.months[:0]
+	if c.activeMonth == nil {
+		c.activeMonth = NewString(keys[0])
+	} else if c.activeMonth.Get() == "" {
+		c.activeMonth.Set(keys[0])
+	}
 
 	strip := Div().Set(clsStrip.AsAttr()).
 		Attr("role", "grid").
@@ -351,9 +345,7 @@ func (c *CalendarSlider) Render() *Element {
 		y, m := calendar.ParseMonthKey(key)
 		prevKey := keys[(i-1+n)%n]
 		nextKey := keys[(i+1)%n]
-		prevWraps := i == 0
-		nextWraps := i == n-1
-		strip.Child(c.buildMonth(y, m, prevKey, nextKey, prevWraps, nextWraps))
+		strip.Child(c.buildMonth(y, m, prevKey, nextKey))
 	}
 
 	root := Div().Set(clsRoot.AsAttr())
@@ -420,11 +412,12 @@ func (c *CalendarSlider) buildWeekdayRow() *Element {
 
 const weeksPerMonth = 6
 
-func (c *CalendarSlider) buildMonth(year, month int, prevKey, nextKey string, prevWraps, nextWraps bool) *Element {
+func (c *CalendarSlider) buildMonth(year, month int, prevKey, nextKey string) *Element {
 	key := calendar.MonthKey(year, month)
 	monthEl := Div().Set(clsMonth.AsAttr()).
 		Key(key).
-		Attr("data-month", key)
+		Attr("data-month", key).
+		BindStateFunc(widget.Current, func() bool { return c.activeMonth.Get() == key })
 
 	// Keyboard state first: the active day must be known before the cells
 	// are built, because each button's tabindex is static markup.
@@ -440,14 +433,14 @@ func (c *CalendarSlider) buildMonth(year, month int, prevKey, nextKey string, pr
 		Attr("title", lang.Translate("Previous month").String()).
 		Attr("data-target", prevKey).
 		Text("‹")
-	prev.OnClick(func(Event) { c.slideToMonth(prevKey, prevWraps) })
+	prev.OnClick(func(Event) { c.slideToMonth(prevKey) })
 	next := Button().Set(clsNext.AsAttr()).
 		Attr("type", "button").
 		Attr("aria-label", lang.Translate("Next month").String()).
 		Attr("title", lang.Translate("Next month").String()).
 		Attr("data-target", nextKey).
 		Text("›")
-	next.OnClick(func(Event) { c.slideToMonth(nextKey, nextWraps) })
+	next.OnClick(func(Event) { c.slideToMonth(nextKey) })
 
 	// Header first: the label names the grid underneath it, so it has to be
 	// readable before the days are. It used to be appended last.
@@ -480,8 +473,6 @@ func (c *CalendarSlider) buildMonth(year, month int, prevKey, nextKey string, pr
 		monthEl.Child(fillerWeek)
 	}
 
-	c.months = append(c.months, monthRef{key: key, el: monthEl, days: nav.days})
-
 	// The WAI-ARIA grid pattern the strip's role="grid" names requires
 	// arrow-key navigation. Movement stays inside the month card: crossing
 	// a boundary would have to decide whether the strip slides, and an
@@ -510,8 +501,8 @@ func (c *CalendarSlider) buildMonth(year, month int, prevKey, nextKey string, pr
 		if next < 0 || next >= len(nav.days) {
 			return
 		}
-		// Arrows natively scroll the overflow-x strip; without this the
-		// browser moves the strip instead of the focus.
+		// Arrows natively scroll the page; without this the browser moves
+		// the page instead of the focus.
 		e.PreventDefault()
 		nav.focusAt(next)
 	})
@@ -519,26 +510,11 @@ func (c *CalendarSlider) buildMonth(year, month int, prevKey, nextKey string, pr
 	return monthEl
 }
 
-func (c *CalendarSlider) slideToMonth(key string, instant bool) {
-	var el *Element
-	for i := range c.months {
-		if c.months[i].key == key {
-			el = c.months[i].el
-			break
-		}
+// slideToMonth shows the month key ("YYYY-MM") in place of the current one.
+func (c *CalendarSlider) slideToMonth(key string) {
+	if c.activeMonth != nil {
+		c.activeMonth.Set(key)
 	}
-	if el == nil {
-		return
-	}
-	ref, ok := el.Ref()
-	if !ok {
-		return
-	}
-	if instant {
-		ref.ScrollIntoViewInstant()
-		return
-	}
-	ref.ScrollIntoView()
 }
 
 func (c *CalendarSlider) buildDayCells(year, month int) []*Element {

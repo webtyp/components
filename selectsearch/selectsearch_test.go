@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"webtyp.com/dom"
 	"webtyp.com/fmt"
 	"webtyp.com/widget"
 )
@@ -247,7 +248,7 @@ func TestPairMarkupAndStylesheet(t *testing.T) {
 		return filtered
 	}
 
-	ss := &SelectSearch{Clearable: true}
+	ss := &SelectSearch{Clearable: true, OnCreate: func(string) {}}
 	ss.Init(nil)
 	ss.isOpen.Set(true)
 	ss.SetOptions([]SsOption{{ID: "1", Label: "A", Sublabel: "C", Description: "B"}})
@@ -256,8 +257,9 @@ func TestPairMarkupAndStylesheet(t *testing.T) {
 	// Render selected + clearable state so PartClear is also checked against CSS.
 	ss.Select("1")
 	html += ss.Render().String()
-	// Render option row too
+	// Render option row and create row too
 	html += ss.buildRows("")[0].String()
+	html += ss.buildRows("no-match-term")[0].String()
 
 	css := ss.RenderCSS().String()
 
@@ -381,5 +383,87 @@ func TestStartOpenOpensOnceWhenOptionsFirstArrive(t *testing.T) {
 	static.Init(nil)
 	if !static.isOpen.Get() {
 		t.Fatal("static options with StartOpen: must start open")
+	}
+}
+
+func TestSelectSearch_KeyboardNavigationAndEscapePreservesSelection(t *testing.T) {
+	var picked string
+	c := &SelectSearch{
+		Options: []SsOption{
+			{ID: "1", Label: "Apple"},
+			{ID: "2", Label: "Banana", Disabled: true},
+			{ID: "3", Label: "Cherry"},
+		},
+		OnSelect: func(id, _ string) { picked = id },
+	}
+	c.Init(nil)
+	c.Select("1")
+
+	// ArrowDown opens without clearing the current selection and moves to first enabled option.
+	if !c.handleKey(dom.KeyArrowDown) {
+		t.Fatal("ArrowDown must be handled")
+	}
+	if !c.isOpen.Get() {
+		t.Fatal("ArrowDown on closed combobox must open it")
+	}
+	if c.selectedID.Get() != "1" {
+		t.Fatalf("opening must preserve selection, got %q", c.selectedID.Get())
+	}
+	// Advance past disabled option to "3" (Cherry).
+	c.handleKey(dom.KeyArrowDown)
+	// Escape closes and preserves selection "1".
+	if !c.handleKey(dom.KeyEscape) {
+		t.Fatal("Escape must be handled while open")
+	}
+	if c.isOpen.Get() {
+		t.Fatal("Escape must close the dropdown")
+	}
+	if c.selectedID.Get() != "1" {
+		t.Fatalf("Escape must preserve selection, got %q", c.selectedID.Get())
+	}
+
+	// Open again, move to Cherry, press Enter to select.
+	c.handleKey(dom.KeyArrowDown) // index 0 (Apple)
+	c.handleKey(dom.KeyArrowDown) // index 1 (Cherry, Banana skipped because disabled)
+	if !c.handleKey(dom.KeyEnter) {
+		t.Fatal("Enter on active option must be handled")
+	}
+	if picked != "3" || c.selectedID.Get() != "3" {
+		t.Fatalf("expected Cherry (3) selected, got picked=%q selectedID=%q", picked, c.selectedID.Get())
+	}
+	if c.isOpen.Get() {
+		t.Fatal("Enter selection must close dropdown")
+	}
+}
+
+func TestSelectSearch_MaxVisibleAndOnCreate(t *testing.T) {
+	var created string
+	c := &SelectSearch{
+		Options:    manyOptions(15),
+		MaxVisible: 8,
+		OnCreate:   func(term string) { created = term },
+	}
+	c.Init(nil)
+
+	rows := c.buildRows("")
+	if len(rows) != 8 {
+		t.Fatalf("MaxVisible=8 must cap rendered rows to 8, got %d", len(rows))
+	}
+
+	// Unmatched term shows "+ Add <term>" row and Enter invokes OnCreate.
+	c.isOpen.Set(true)
+	c.query.Set("12.345.678-9")
+	emptyRows := c.buildRows("12.345.678-9")
+	if len(emptyRows) != 1 || !strings.Contains(emptyRows[0].String(), "12.345.678-9") {
+		t.Fatalf("expected OnCreate row for unmatched term, got %d rows", len(emptyRows))
+	}
+	if !c.handleKey(dom.KeyEnter) {
+		t.Fatal("Enter with empty matches and OnCreate must be handled")
+	}
+	if created != "12.345.678-9" {
+		t.Fatalf("expected OnCreate(%q), got %q", "12.345.678-9", created)
+	}
+	if c.isOpen.Get() {
+		t.Fatal("OnCreate must close dropdown")
 	}
 }

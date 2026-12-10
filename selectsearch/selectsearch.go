@@ -17,6 +17,7 @@ const NameSelectSearch = widget.Name("selectsearch")
 // components/searchbar uses on purpose: two spellings of one word would make
 // every consuming app register the same translation twice.
 const searchPlaceholder lang.Text = "Search…"
+const createAction lang.Text = "Add"
 
 const (
 	PartToggle      = widget.Part("toggle")
@@ -29,6 +30,7 @@ const (
 	PartIcon        = widget.Part("icon")
 	PartGlyph       = widget.Part("glyph")
 	PartSearch      = widget.Part("search")
+	PartCreate      = widget.Part("create")
 	PartOptions     = widget.Part("options")
 	PartOption      = widget.Part("option")
 	PartText        = widget.Part("text")
@@ -49,6 +51,7 @@ var (
 	ClsSsIcon        = NameSelectSearch.Class(PartIcon)
 	ClsSsGlyph       = NameSelectSearch.Class(PartGlyph)
 	ClsSsSearch      = NameSelectSearch.Class(PartSearch)
+	ClsSsCreate      = NameSelectSearch.Class(PartCreate)
 	ClsSsOptions     = NameSelectSearch.Class(PartOptions)
 	ClsSsOption      = NameSelectSearch.Class(PartOption)
 	ClsSsText        = NameSelectSearch.Class(PartText)
@@ -113,6 +116,8 @@ type SelectSearch struct {
 	Search      SearchMode                   // whether the search field appears; zero value is SearchAuto
 	OnSelect    func(id, description string) // called when user picks an option (id="" when cleared)
 	OnSearch    func(term string) []SsOption // called when ALL local options are filtered out
+	OnCreate    func(term string)            // called when no options match term and user picks "+ Add <term>"
+	MaxVisible  int                          // caps rendered option rows when > 0 (0 = show all, scrolled inside dropdown)
 	StartOpen   bool                         // opens by itself the first time it has options and nothing is chosen
 	Clearable   bool                         // shows a × button when an option is selected so cooperative filters can clear one slot
 
@@ -130,6 +135,11 @@ type SelectSearch struct {
 	rows             *SignalNodes
 	searchShown      *SignalBool
 	startedOpen      bool // StartOpen already fired: it opens once, never again on a later SetOptions
+
+	activeIdx   int
+	visibleOpts []SsOption
+	visibleEls  []*Element
+	searchEl    *Element
 
 	onFilter func(term string) // set via OnFilterChange — satisfies widget.Filterable
 }
@@ -159,6 +169,7 @@ func (c *SelectSearch) Init(_ Ctx) {
 	c.selectedDesc = NewString("")
 	c.query = NewString("")
 	c.isOpen = NewBool(false)
+	c.activeIdx = -1
 	c.rows = NewNodes(c.buildRows("")...)
 	c.searchShown = NewBool(c.searchVisible())
 	c.openAtStart()
@@ -262,6 +273,7 @@ func (c *SelectSearch) Render() *Element {
 		Attr("role", "combobox").
 		BindAttrBool("aria-expanded", c.isOpen).
 		Bind(c.query)
+	c.searchEl = searchInput
 
 	toggle := Input("checkbox").Set(ClsSsToggle.AsAttr()).
 		Key("toggle").
@@ -343,7 +355,7 @@ func (c *SelectSearch) Render() *Element {
 			if term != "" {
 				allHidden := true
 				for _, opt := range c.Options {
-					if fmt.Matches(opt.Label, term) || fmt.Matches(opt.Description, term) {
+					if matchesOption(opt, term) {
 						allHidden = false
 						break
 					}
@@ -380,10 +392,102 @@ func (c *SelectSearch) Render() *Element {
 	// in Go.
 	return Div().Set(ClsSsBox.AsAttr()).
 		BindState(widget.Open, c.isOpen).
+		OnKeyDown(func(e KeyEvent) {
+			if c.handleKey(e.Key()) {
+				e.PreventDefault()
+			}
+		}).
 		Child(toggle).
 		Child(header).
 		Child(Show(c.isOpen, func() *Element { return backdrop })).
 		Child(Show(c.isOpen, func() *Element { return dropdown }))
+}
+
+func matchesOption(opt SsOption, term string) bool {
+	return fmt.Matches(opt.Label, term) ||
+		fmt.Matches(opt.Sublabel, term) ||
+		fmt.Matches(opt.Description, term)
+}
+
+// handleKey implements WAI-ARIA combobox keyboard navigation (ArrowDown, ArrowUp, Enter, Escape).
+// Escape closes the dropdown without clearing the current selection.
+func (c *SelectSearch) handleKey(key Key) bool {
+	switch key {
+	case KeyEscape:
+		if !c.isOpen.Get() {
+			return false
+		}
+		c.isOpen.Set(false)
+		c.activeIdx = -1
+		return true
+	case KeyArrowDown:
+		if !c.isOpen.Get() {
+			c.isOpen.Set(true)
+			c.activeIdx = -1
+		}
+		if len(c.visibleOpts) == 0 {
+			return true
+		}
+		if c.activeIdx < 0 || c.activeIdx+1 >= len(c.visibleOpts) {
+			c.activeIdx = 0
+		} else {
+			c.activeIdx++
+		}
+		c.focusActive()
+		return true
+	case KeyArrowUp:
+		if !c.isOpen.Get() || len(c.visibleOpts) == 0 {
+			return false
+		}
+		if c.activeIdx <= 0 {
+			c.activeIdx = -1
+			if c.searchEl != nil && c.searchShown.Get() {
+				if ref, ok := c.searchEl.Ref(); ok {
+					ref.Focus()
+				}
+			}
+			return true
+		}
+		c.activeIdx--
+		c.focusActive()
+		return true
+	case KeyEnter:
+		if !c.isOpen.Get() {
+			return false
+		}
+		if c.activeIdx >= 0 && c.activeIdx < len(c.visibleOpts) {
+			c.selectOption(c.visibleOpts[c.activeIdx])
+			return true
+		}
+		if len(c.visibleOpts) == 0 && c.OnCreate != nil {
+			if term := c.query.Get(); term != "" {
+				c.triggerCreate(term)
+				return true
+			}
+		}
+		return false
+	default:
+		return false
+	}
+}
+
+func (c *SelectSearch) focusActive() {
+	if c.activeIdx < 0 || c.activeIdx >= len(c.visibleEls) {
+		return
+	}
+	if ref, ok := c.visibleEls[c.activeIdx].Ref(); ok {
+		ref.Focus()
+	}
+}
+
+func (c *SelectSearch) triggerCreate(term string) {
+	c.isOpen.Set(false)
+	c.activeIdx = -1
+	c.query.Set("")
+	c.rows.Set(c.buildRows(""))
+	if c.OnCreate != nil {
+		c.OnCreate(term)
+	}
 }
 
 // selectOption is the single place an option becomes "chosen" — today only
@@ -407,10 +511,17 @@ func (c *SelectSearch) selectOption(o SsOption) {
 }
 
 func (c *SelectSearch) buildRows(term string) []*Element {
+	c.visibleOpts = nil
+	c.visibleEls = nil
+	c.activeIdx = -1
+
 	var rows []*Element
 	for _, opt := range c.Options {
-		if term != "" && !fmt.Matches(opt.Label, term) && !fmt.Matches(opt.Description, term) {
+		if term != "" && !matchesOption(opt, term) {
 			continue
+		}
+		if c.MaxVisible > 0 && len(rows) >= c.MaxVisible {
+			break
 		}
 
 		o := opt // capture loop variable
@@ -432,13 +543,26 @@ func (c *SelectSearch) buildRows(term string) []*Element {
 		if opt.Disabled {
 			item.Attr("aria-disabled", "true").BindState(widget.Disabled, NewBool(true))
 		} else {
-			item.OnClick(func(e Event) { c.selectOption(o) })
+			item.Attr("tabindex", "-1").OnClick(func(e Event) { c.selectOption(o) })
+			c.visibleOpts = append(c.visibleOpts, o)
+			c.visibleEls = append(c.visibleEls, item)
 		}
 
 		if opt.Description != "" {
 			item.Child(Span().Set(ClsSsDesc.AsAttr()).Text(opt.Description))
 		}
 		rows = append(rows, item)
+	}
+
+	if len(rows) == 0 && term != "" && c.OnCreate != nil {
+		t := term
+		createRow := Li().Set(ClsSsCreate.AsAttr()).
+			Key("create").
+			Attr("role", "option").
+			Attr("tabindex", "-1").
+			Text("+ " + lang.Translate(createAction).String() + " \"" + t + "\"").
+			OnClick(func(e Event) { c.triggerCreate(t) })
+		rows = append(rows, createRow)
 	}
 	return rows
 }

@@ -14,6 +14,7 @@ import (
 	"webtyp.com/widget"
 
 	"webtyp.com/components/listselect"
+	"webtyp.com/icons/paperclip"
 )
 
 // Abbreviations, translated through lang.json (English keys).
@@ -57,6 +58,8 @@ const (
 	PartRow        = widget.Part("row")
 	PartContent    = widget.Part("content")
 	PartBadge      = widget.Part("badge")
+	PartFiles      = widget.Part("files")      // how many files the record holds: a clip and the number
+	PartFilesIcon  = widget.Part("files-icon") // the clip
 	PartLabel      = widget.Part("label")
 	PartList       = widget.Part("list")
 	PartLead       = widget.Part("lead")
@@ -73,6 +76,8 @@ var (
 	clsContent    = NameTargetDate.Class(PartContent)
 	clsLabel      = NameTargetDate.Class(PartLabel)
 	clsBadge      = NameTargetDate.Class(PartBadge)
+	clsFiles      = NameTargetDate.Class(PartFiles)
+	clsFilesIcon  = NameTargetDate.Class(PartFilesIcon)
 	clsLead       = NameTargetDate.Class(PartLead)
 	clsLeadStack  = NameTargetDate.Class(PartLeadStack)
 	clsLeadTop    = NameTargetDate.Class(PartLeadTop)
@@ -94,7 +99,7 @@ type Item = model.Item
 type rowState struct {
 	zone                  time.Zone
 	id                    string
-	label, desc           *SignalString
+	label, desc, files    *SignalString
 	top, main, bottom     *SignalString
 }
 
@@ -105,6 +110,7 @@ func newRowState(zone time.Zone, it Item) *rowState {
 		id:     it.ID,
 		label:  NewString(it.Label),
 		desc:   NewString(it.Description),
+		files:  NewString(it.Files),
 		top:    NewString(top),
 		main:   NewString(main),
 		bottom: NewString(bottom),
@@ -116,6 +122,7 @@ func (r *rowState) set(it Item) {
 	top, main, bottom := leadLines(r.zone, it.Badge)
 	r.label.Set(it.Label)
 	r.desc.Set(it.Description)
+	r.files.Set(it.Files)
 	r.top.Set(top)
 	r.main.Set(main)
 	r.bottom.Set(bottom)
@@ -295,6 +302,13 @@ func (t *TargetDate) buildRowEl(st *rowState) *Element {
 		Child(Span().Set(clsLabel.AsAttr()).
 			BindAttr("title", st.label).
 			BindText(DeriveString(func() string { return fmt.Convert(st.label.Get()).Truncate(labelChars).String() })))
+	// How many files the record holds (model.Item.Files): a clip and the number at the end of the label's line, neutral
+	// data; a record without files shows nothing. Mounted once and hidden, like the badge below, so a count that
+	// changes from 0 never needs a new node.
+	content.Child(Span().Set(clsFiles.AsAttr()).
+		BindAttrBoolFunc("hidden", func() bool { f := st.files.Get(); return f == "" || f == "0" }).
+		Child(paperclip.Ref.Render(string(clsFilesIcon))).
+		Child(Span().BindText(st.files)))
 	// The badge mounts once and hides on empty, instead of existing
 	// conditionally: a conditional would need a new node exactly when the
 	// description flips empty↔set (a reservation confirming), which is the
