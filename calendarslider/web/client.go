@@ -32,7 +32,7 @@ func (a *App) Init(_ Ctx) {
 			{Date: "2026-09-01", Percent: 25}, {Date: "2026-09-02", Percent: 70}, {Date: "2026-09-03", Percent: 45},
 		},
 		OnSelect: func(date string) { a.selected.Set(date) },
-	}
+	})
 }
 
 func (a *App) Render() *Element {
@@ -46,7 +46,7 @@ func (a *App) Render() *Element {
 	return Div().Child(
 		H1().Text("CalendarSlider — demo"),
 		P().Text("Empieza en agosto 2026. Desliza con ‹ › (o arrastra) para ver los meses siguientes. Los días con porcentaje son seleccionables; feriados y domingos en rojo."),
-		&a.cal,
+		a.cal,
 		sel,
 	)
 }

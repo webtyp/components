@@ -4,7 +4,6 @@ package themetoggle
 
 import (
 	. "webtyp.com/dom"
-	domfrontend "webtyp.com/dom/frontend"
 	"webtyp.com/preferences"
 )
 
@@ -12,7 +11,7 @@ import (
 var theme = preferences.OfThePerson("theme")
 
 func (t *ThemeToggle) Init(_ Ctx) {
-	t.supported = domfrontend.SupportsLightDark() // before the first Render — see the field's doc comment
+	t.supported = SupportsLightDark() // before the first Render — see the field's doc comment
 	if s, ok := theme.Get(); ok && valid(TsTheme(s)) {
 		t.theme = NewString(s)           // value ready before first paint → correct icon, no flash
 		SetDocumentAttr("data-theme", s) // the user's own choice, applied
@@ -22,7 +21,7 @@ func (t *ThemeToggle) Init(_ Ctx) {
 	// app's declared default (css.DefaultLight) or the OS keeps deciding.
 	// Marking "system" here would lie on an app pinned to light over a dark OS.
 	effective := TsThemeLight
-	if domfrontend.DarkSchemeActive() {
+	if DarkSchemeActive() {
 		effective = TsThemeDark
 	}
 	t.theme = NewString(string(effective))
