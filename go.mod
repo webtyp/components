@@ -15,7 +15,7 @@ require (
 	webtyp.com/js v0.1.12
 	webtyp.com/lang v0.1.25
 	webtyp.com/media v0.0.48
-	webtyp.com/model v0.2.33
+	webtyp.com/model v0.2.34
 	webtyp.com/preferences v0.0.27
 	webtyp.com/print v0.0.4
 	webtyp.com/svg v0.3.46
