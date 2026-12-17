@@ -1,5 +1,3 @@
-//go:build wasm
-
 package bubblethread
 
 import . "webtyp.com/dom"
