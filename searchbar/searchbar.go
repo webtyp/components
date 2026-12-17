@@ -26,8 +26,8 @@ var (
 	clsInput     = NameSearchBar.Class(PartInput)
 )
 
-// iconMagnifier is registered by IconSvg in svg.go.
-const iconMagnifier = svg.Icon("searchbar-magnifier")
+// IconMagnifier is the magnifier glyph; its geometry is in buildassets/svg.go.
+const IconMagnifier = svg.Icon("searchbar-magnifier")
 
 // defaultPlaceholder is what the field says when the host sets none.
 const defaultPlaceholder lang.Text = "Search…"
@@ -125,7 +125,7 @@ func (s *SearchBar) Render() *Element {
 	// A <label> for the field: a click on the magnifier focuses the field, and
 	// the glyph stays decoration (aria-hidden), not a button.
 	root.Child(Label().Set(clsIcon.AsAttr()).For(input).
-		Child(iconMagnifier.Render(string(clsGlyph))))
+		Child(IconMagnifier.Render(string(clsGlyph))))
 	root.Child(input)
 
 	return root

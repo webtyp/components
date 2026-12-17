@@ -113,3 +113,11 @@ func TestCountBadge_LevelPicksTheClass(t *testing.T) {
 		t.Error("a bubble without Level must be a Notice")
 	}
 }
+
+func TestCountBadge_EmptyCountStaysClosed(t *testing.T) {
+	b := newBadge("", true)
+	html := b.Render().String()
+	if strings.Contains(html, "data-open") {
+		t.Errorf("empty count should not render open, got: %s", html)
+	}
+}

@@ -44,8 +44,10 @@ var (
 const menuID = "sitenav-menu"
 
 const (
-	iconMenu  = svg.Icon("sitenav-hamburger")
-	iconClose = svg.Icon("sitenav-close")
+	// IconMenu is the hamburger glyph; its geometry is in buildassets/svg.go.
+	IconMenu = svg.Icon("sitenav-hamburger")
+	// IconClose is the close glyph; its geometry is in buildassets/svg.go.
+	IconClose = svg.Icon("sitenav-close")
 )
 
 // NavItem represents a single link item in the site navigation bar.
@@ -98,8 +100,8 @@ func (sn *SiteNav) Render() *Element {
 		Attr("aria-controls", menuID).
 		Attr("aria-expanded", "false").
 		Attr("aria-label", "Abrir menú de navegación").
-		Child(iconMenu.Render(clsNavIconOpen.String())).
-		Child(iconClose.Render(clsNavIconClose.String()))
+		Child(IconMenu.Render(clsNavIconOpen.String())).
+		Child(IconClose.Render(clsNavIconClose.String()))
 	header.Child(toggleBtn)
 
 	// Menu container.

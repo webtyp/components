@@ -50,3 +50,55 @@ func TestMediaViewerFullScreenShowsThePictureWhole(t *testing.T) {
 	}
 	js.Global().Get("Reflect").Call("deleteProperty", doc, "fullscreenElement")
 }
+
+// An HTML document's <style> is applied through CSSOM when its frame loads, so a strict CSP does
+// not leave it unstyled.
+func TestMediaViewerHTMLFrameAppliesItsStylesOnLoad(t *testing.T) {
+	doc := js.Global().Get("document")
+	mount := doc.Call("createElement", "div")
+	mount.Set("id", "mv-html")
+	doc.Get("body").Call("appendChild", mount)
+	t.Cleanup(func() { mount.Call("remove") })
+
+	v := New()
+	v.Show(HTML("", []byte("<!doctype html><html><head><style>p{margin:0}</style></head><body><p>ok</p></body></html>")))
+	if err := dom.Render("mv-html", v); err != nil {
+		t.Fatalf("Render: %v", err)
+	}
+	frame := mount.Call("querySelector", "."+string(clsFrame))
+	inner := frame.Get("contentDocument")
+	style := inner.Call("createElement", "style")
+	style.Set("textContent", "p{margin:0}")
+	inner.Get("head").Call("appendChild", style)
+
+	frame.Call("dispatchEvent", js.Global().Get("Event").New("load"))
+
+	if inner.Get("adoptedStyleSheets").Length() != 1 {
+		t.Fatal("the frame's <style> is adopted when it loads")
+	}
+}
+
+// «Print» on an HTML document prints the frame that shows it, once.
+func TestMediaViewerPrintsTheShownHTMLFrame(t *testing.T) {
+	doc := js.Global().Get("document")
+	mount := doc.Call("createElement", "div")
+	mount.Set("id", "mv-html-print")
+	doc.Get("body").Call("appendChild", mount)
+	t.Cleanup(func() { mount.Call("remove") })
+
+	v := New()
+	v.Show(HTML("", []byte("<!doctype html><html><body>ok</body></html>")))
+	if err := dom.Render("mv-html-print", v); err != nil {
+		t.Fatalf("Render: %v", err)
+	}
+	frame := mount.Call("querySelector", "."+string(clsFrame))
+	printed := 0
+	frame.Get("contentWindow").Set("print", js.FuncOf(func(js.Value, []js.Value) any { printed++; return nil }))
+
+	if err := v.Print(); err != nil {
+		t.Fatalf("Print: %v", err)
+	}
+	if printed != 1 {
+		t.Fatalf("print called %d times, want 1", printed)
+	}
+}

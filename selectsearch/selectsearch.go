@@ -60,7 +60,8 @@ var (
 	ClsSsDesc        = NameSelectSearch.Class(PartDesc)
 )
 
-const iconArrowDown = svg.Icon("ss-arrow-down")
+// IconArrowDown is the dropdown arrow glyph; its geometry is in buildassets/svg.go.
+const IconArrowDown = svg.Icon("ss-arrow-down")
 
 // SearchMode decides whether the picker shows its search field.
 //
@@ -306,7 +307,7 @@ func (c *SelectSearch) Render() *Element {
 	// PartHeaderBody carries the padding that keeps the text and the trailing
 	// chip clear of the header's rounded clip. Every text node is its own
 	// Span because BindText writes textContent and would erase siblings.
-	icon := Div().Set(ClsSsIcon.AsAttr()).Child(iconArrowDown.Render(string(ClsSsGlyph)))
+	icon := Div().Set(ClsSsIcon.AsAttr()).Child(IconArrowDown.Render(string(ClsSsGlyph)))
 
 	// The picked-state text column: name over id — the identical PartText /
 	// PartLabel / PartSublabel used inside an option row (see buildRows), so

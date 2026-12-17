@@ -81,5 +81,5 @@ func (b *CountBadge) Render() *Element {
 		BindClassFunc(clsWarning.String(), func() bool { return b.CurrentLevel() == Warning }).
 		BindClassFunc(clsError.String(), func() bool { return b.CurrentLevel() == Error }).
 		BindText(b.Count).
-		BindStateFunc(widget.Open, func() bool { return b.Visible.Get() })
+		BindStateFunc(widget.Open, func() bool { return b.Visible.Get() && b.Count.Get() != "" })
 }

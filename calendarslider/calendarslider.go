@@ -93,7 +93,8 @@ var shortWeekdayKeys = [7]string{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
 // calendario original — evita una tira de scroll-snap sin control.
 const maxMonths = 12
 
-const iconCalendar = svg.Icon("cs-calendar")
+// IconCalendar is the calendar glyph; its geometry is in buildassets/svg.go.
+const IconCalendar = svg.Icon("cs-calendar")
 
 // Holiday es un feriado del calendario.
 type Holiday struct {
@@ -394,7 +395,7 @@ func (c *CalendarSlider) buildCollapsed() *Element {
 	label := Label().Set(clsCollapsed.AsAttr()).
 		Child(toggle).
 		Child(Div().Set(clsCollapsedCap.AsAttr()).
-			Child(iconCalendar.Render())).
+			Child(IconCalendar.Render())).
 		Child(text)
 
 	return Div().Child(label)
