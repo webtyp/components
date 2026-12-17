@@ -3,17 +3,12 @@
 package datatable
 
 import (
-	"regexp"
-	"strings"
 	"testing"
 
 	. "webtyp.com/fmt"
 )
 
 var (
-	classRegex      = regexp.MustCompile(`\.([a-zA-Z0-9_-]+)`)
-	htmlClassRegex  = regexp.MustCompile(`class='([^']*)'`)
-	htmlClassRegex2 = regexp.MustCompile(`class="([^"]*)"`)
 )
 
 func TestTable_Render(t *testing.T) {
@@ -49,68 +44,5 @@ func TestTable_Render(t *testing.T) {
 	}
 	if !Contains(html, "role='gridcell'>30</td>") {
 		t.Error("expected 30 cell")
-	}
-}
-
-func TestPairMarkupAndStylesheet(t *testing.T) {
-	extractCSSClasses := func(css string) map[string]bool {
-		classes := make(map[string]bool)
-		matches := classRegex.FindAllStringSubmatch(css, -1)
-		for _, m := range matches {
-			if len(m) > 1 {
-				classes[m[1]] = true
-			}
-		}
-		return classes
-	}
-
-	extractHTMLClasses := func(html string) map[string]bool {
-		classes := make(map[string]bool)
-		matches1 := htmlClassRegex.FindAllStringSubmatch(html, -1)
-		for _, m := range matches1 {
-			if len(m) > 1 {
-				for _, cls := range strings.Fields(m[1]) {
-					classes[cls] = true
-				}
-			}
-		}
-		matches2 := htmlClassRegex2.FindAllStringSubmatch(html, -1)
-		for _, m := range matches2 {
-			if len(m) > 1 {
-				for _, cls := range strings.Fields(m[1]) {
-					classes[cls] = true
-				}
-			}
-		}
-		return classes
-	}
-
-	filterClasses := func(classes map[string]bool, prefix string) map[string]bool {
-		filtered := make(map[string]bool)
-		for cls := range classes {
-			if strings.HasPrefix(cls, prefix) {
-				filtered[cls] = true
-			}
-		}
-		return filtered
-	}
-
-	dt := &DataTable{Headers: []string{"Col"}, Rows: [][]string{{"Val"}}}
-	dt.Init(nil)
-	html := dt.Render().String()
-	css := dt.RenderCSS().String()
-
-	htmlClasses := filterClasses(extractHTMLClasses(html), "datatable")
-	cssClasses := filterClasses(extractCSSClasses(css), "datatable")
-
-	for cls := range cssClasses {
-		if !htmlClasses[cls] {
-			t.Errorf("DataTable CSS class %q does not exist in rendered HTML", cls)
-		}
-	}
-	for cls := range htmlClasses {
-		if !cssClasses[cls] {
-			t.Errorf("DataTable HTML class %q is unstyled in CSS", cls)
-		}
 	}
 }

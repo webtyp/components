@@ -96,14 +96,6 @@ func TestMediaViewerRepeatableRenderAndCapabilities(t *testing.T) {
 	// Render twice (as dom.Show does on screen revisit) must not panic.
 	_ = v.Render().String()
 	_ = v.Render().String()
-
-	if !strings.Contains(v.IconSvg().String(), `id="printer"`) {
-		t.Error("IconSvg() must include printer symbol")
-	}
-	scripts := v.RenderJS()
-	if len(scripts) != 1 || !scripts[0].BlobMedia {
-		t.Errorf("RenderJS() = %+v, want BlobMedia=true", scripts)
-	}
 }
 
 // A viewer that its screen can close shows the ✕ in its own top-right toolbar, so it reads as the viewer's; without

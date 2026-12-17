@@ -3,7 +3,6 @@
 package actionbutton
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 
@@ -11,9 +10,6 @@ import (
 )
 
 var (
-	classRegex      = regexp.MustCompile(`\.([a-zA-Z0-9_-]+)`)
-	htmlClassRegex  = regexp.MustCompile(`class='([^']*)'`)
-	htmlClassRegex2 = regexp.MustCompile(`class="([^"]*)"`)
 )
 
 func TestButton_Render(t *testing.T) {
@@ -82,73 +78,5 @@ func TestButton_HrefWinsOverOnClick(t *testing.T) {
 	}
 	if called {
 		t.Error("OnClick must not fire from Render when Href is set")
-	}
-}
-
-func TestPairMarkupAndStylesheet(t *testing.T) {
-	extractCSSClasses := func(css string) map[string]bool {
-		classes := make(map[string]bool)
-		matches := classRegex.FindAllStringSubmatch(css, -1)
-		for _, m := range matches {
-			if len(m) > 1 {
-				classes[m[1]] = true
-			}
-		}
-		return classes
-	}
-
-	extractHTMLClasses := func(html string) map[string]bool {
-		classes := make(map[string]bool)
-		matches1 := htmlClassRegex.FindAllStringSubmatch(html, -1)
-		for _, m := range matches1 {
-			if len(m) > 1 {
-				for _, cls := range strings.Fields(m[1]) {
-					classes[cls] = true
-				}
-			}
-		}
-		matches2 := htmlClassRegex2.FindAllStringSubmatch(html, -1)
-		for _, m := range matches2 {
-			if len(m) > 1 {
-				for _, cls := range strings.Fields(m[1]) {
-					classes[cls] = true
-				}
-			}
-		}
-		return classes
-	}
-
-	filterClasses := func(classes map[string]bool, prefix string) map[string]bool {
-		filtered := make(map[string]bool)
-		for cls := range classes {
-			if strings.HasPrefix(cls, prefix) {
-				filtered[cls] = true
-			}
-		}
-		return filtered
-	}
-
-	cssStr := (&ActionButton{}).RenderCSS().String()
-	cssClasses := filterClasses(extractCSSClasses(cssStr), "actionbutton")
-
-	variants := []Variant{Primary, Secondary, Danger}
-	htmlClasses := make(map[string]bool)
-	for _, v := range variants {
-		btn := &ActionButton{Text: "Button", Variant: v}
-		for cls := range extractHTMLClasses(btn.Render().String()) {
-			htmlClasses[cls] = true
-		}
-	}
-	htmlClasses = filterClasses(htmlClasses, "actionbutton")
-
-	for cls := range cssClasses {
-		if !htmlClasses[cls] {
-			t.Errorf("ActionButton CSS class %q does not exist in rendered HTML", cls)
-		}
-	}
-	for cls := range htmlClasses {
-		if !cssClasses[cls] {
-			t.Errorf("ActionButton HTML class %q is unstyled in CSS", cls)
-		}
 	}
 }

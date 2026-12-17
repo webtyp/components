@@ -19,14 +19,6 @@ func TestInboxList_IdempotentAndRootClass(t *testing.T) {
 	}
 }
 
-func TestInboxList_RenderCSS(t *testing.T) {
-	l := &InboxList{}
-	sheet := l.RenderCSS()
-	if sheet == nil {
-		t.Fatal("RenderCSS returned nil")
-	}
-}
-
 func TestInboxList_SetRows(t *testing.T) {
 	l := &InboxList{
 		Empty: "No messages",

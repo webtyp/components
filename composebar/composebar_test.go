@@ -21,16 +21,6 @@ func TestComposeBar_IdempotentAndRootClass(t *testing.T) {
 	}
 }
 
-func TestComposeBar_RenderCSS(t *testing.T) {
-	c := &ComposeBar{
-		OnSend: func(string) {},
-	}
-	sheet := c.RenderCSS()
-	if sheet == nil {
-		t.Fatal("RenderCSS returned nil")
-	}
-}
-
 func TestComposeBar_NilOnSendPanics(t *testing.T) {
 	c := &ComposeBar{}
 	defer func() {

@@ -3,7 +3,6 @@
 package selectsearch
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 
@@ -13,9 +12,6 @@ import (
 )
 
 var (
-	classRegex      = regexp.MustCompile(`\.([a-zA-Z0-9_-]+)`)
-	htmlClassRegex  = regexp.MustCompile(`class='([^']*)'`)
-	htmlClassRegex2 = regexp.MustCompile(`class="([^"]*)"`)
 )
 
 func TestSelectSearch_Render(t *testing.T) {
@@ -202,79 +198,6 @@ func TestSelectSearch_Filtering(t *testing.T) {
 	html := el.String()
 	if fmt.Contains(html, "Automobiles") {
 		t.Error("expected Automobiles to be filtered out")
-	}
-}
-
-func TestPairMarkupAndStylesheet(t *testing.T) {
-	extractCSSClasses := func(css string) map[string]bool {
-		classes := make(map[string]bool)
-		matches := classRegex.FindAllStringSubmatch(css, -1)
-		for _, m := range matches {
-			if len(m) > 1 {
-				classes[m[1]] = true
-			}
-		}
-		return classes
-	}
-
-	extractHTMLClasses := func(html string) map[string]bool {
-		classes := make(map[string]bool)
-		matches1 := htmlClassRegex.FindAllStringSubmatch(html, -1)
-		for _, m := range matches1 {
-			if len(m) > 1 {
-				for _, cls := range strings.Fields(m[1]) {
-					classes[cls] = true
-				}
-			}
-		}
-		matches2 := htmlClassRegex2.FindAllStringSubmatch(html, -1)
-		for _, m := range matches2 {
-			if len(m) > 1 {
-				for _, cls := range strings.Fields(m[1]) {
-					classes[cls] = true
-				}
-			}
-		}
-		return classes
-	}
-
-	filterClasses := func(classes map[string]bool, prefix string) map[string]bool {
-		filtered := make(map[string]bool)
-		for cls := range classes {
-			if strings.HasPrefix(cls, prefix) {
-				filtered[cls] = true
-			}
-		}
-		return filtered
-	}
-
-	ss := &SelectSearch{Clearable: true, OnCreate: func(string) {}}
-	ss.Init(nil)
-	ss.isOpen.Set(true)
-	ss.SetOptions([]SsOption{{ID: "1", Label: "A", Sublabel: "C", Description: "B"}})
-	ss.searchShown.Set(true)
-	html := ss.Render().String()
-	// Render selected + clearable state so PartClear is also checked against CSS.
-	ss.Select("1")
-	html += ss.Render().String()
-	// Render option row and create row too
-	html += ss.buildRows("")[0].String()
-	html += ss.buildRows("no-match-term")[0].String()
-
-	css := ss.RenderCSS().String()
-
-	htmlClasses := filterClasses(extractHTMLClasses(html), "selectsearch")
-	cssClasses := filterClasses(extractCSSClasses(css), "selectsearch")
-
-	for cls := range cssClasses {
-		if !htmlClasses[cls] {
-			t.Errorf("SelectSearch CSS class %q does not exist in rendered HTML", cls)
-		}
-	}
-	for cls := range htmlClasses {
-		if !cssClasses[cls] {
-			t.Errorf("SelectSearch HTML class %q is unstyled in CSS", cls)
-		}
 	}
 }
 

@@ -19,14 +19,6 @@ func TestBubbleThread_IdempotentAndRootClass(t *testing.T) {
 	}
 }
 
-func TestBubbleThread_RenderCSS(t *testing.T) {
-	bt := &BubbleThread{}
-	sheet := bt.RenderCSS()
-	if sheet == nil {
-		t.Fatal("RenderCSS returned nil")
-	}
-}
-
 func TestBubbleThread_BubblesAndEscaping(t *testing.T) {
 	bt := &BubbleThread{
 		ReadLabel: "Leído",

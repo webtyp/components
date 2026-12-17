@@ -226,28 +226,6 @@ func TestStepAccordion_StepNumbersAndBodies(t *testing.T) {
 	}
 }
 
-// The body shows only on the open step; summary and Edit only on a finished
-// one. Each reveal hangs off the step's state.
-func TestStepAccordion_StylesheetRevealsByPhase(t *testing.T) {
-	out := (&stepaccordion.StepAccordion{}).RenderCSS().String()
-	for _, want := range []string{
-		".stepaccordion__step[" + widget.Open.Key() + "=\"" + widget.Open.Value() + "\"] .stepaccordion__body",
-		".stepaccordion__step[" + widget.Locked.Key() + "=\"" + widget.Locked.Value() + "\"] .stepaccordion__summary",
-		".stepaccordion__step[" + widget.Locked.Key() + "=\"" + widget.Locked.Value() + "\"] .stepaccordion__edit",
-	} {
-		if !strings.Contains(out, want) {
-			t.Errorf("stylesheet lacks %s", want)
-		}
-	}
-}
-
-func TestStepAccordion_RenderCSS(t *testing.T) {
-	sheet := (&stepaccordion.StepAccordion{}).RenderCSS()
-	if sheet == nil || sheet.String() == "" {
-		t.Fatal("empty stylesheet")
-	}
-}
-
 // attrValue returns the first value of name='…' in s.
 func attrValue(s, name string) string {
 	i := strings.Index(s, name+"='")

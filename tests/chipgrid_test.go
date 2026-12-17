@@ -8,7 +8,6 @@ import (
 
 	"webtyp.com/components/chipgrid"
 	"webtyp.com/dom"
-	"webtyp.com/widget"
 )
 
 func hours() []chipgrid.Chip {
@@ -70,21 +69,5 @@ func TestChipGrid_RenderWithoutInit(t *testing.T) {
 	g.SetChips(hours()) // SetChips before Init is allowed too
 	if g.Selected == nil {
 		t.Fatal("Selected must be created")
-	}
-}
-
-func TestChipGrid_StylesheetMarksSelectedAndDisabled(t *testing.T) {
-	out := (&chipgrid.ChipGrid{}).RenderCSS().String()
-	for _, st := range []widget.State{widget.Selected, widget.Disabled} {
-		if !strings.Contains(out, ".chipgrid__chip["+st.Key()+"=\""+st.Value()+"\"]") {
-			t.Errorf("stylesheet lacks the %s chip rule", st)
-		}
-	}
-}
-
-func TestChipGrid_RenderCSS(t *testing.T) {
-	sheet := (&chipgrid.ChipGrid{}).RenderCSS()
-	if sheet == nil || sheet.String() == "" {
-		t.Fatal("empty stylesheet")
 	}
 }

@@ -19,14 +19,6 @@ func TestPresenceList_IdempotentAndRootClass(t *testing.T) {
 	}
 }
 
-func TestPresenceList_RenderCSS(t *testing.T) {
-	l := &PresenceList{}
-	sheet := l.RenderCSS()
-	if sheet == nil {
-		t.Fatal("RenderCSS returned nil")
-	}
-}
-
 func TestPresenceList_Sorting(t *testing.T) {
 	l := &PresenceList{
 		OnlineLabel:  "En línea",

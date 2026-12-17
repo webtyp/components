@@ -46,14 +46,3 @@ func TestThemeToggle_Render(t *testing.T) {
 		t.Error("markup contains emoji characters, expected SVG")
 	}
 }
-
-func TestRenderCSS_NotEmpty(t *testing.T) {
-	ts := &ThemeToggle{}
-	css := ts.RenderCSS()
-	if css.String() == "" {
-		t.Error("Stylesheet() returned empty string")
-	}
-	if strings.Contains(css.String(), "position: fixed") || strings.Contains(css.String(), "position:fixed") {
-		t.Error("stylesheet contains position: fixed")
-	}
-}

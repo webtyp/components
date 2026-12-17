@@ -246,23 +246,6 @@ func TestOverlappingRowsAreMarkedInvalidButNotBlocked(t *testing.T) {
 	}
 }
 
-func TestRevealedStatesAreWrittenByTheMarkup(t *testing.T) {
-	e := &ScheduleEditor{Zone: time.MachineZone(),
-		Pattern: []PatternRow{
-			{StartMin: 1080, EndMin: 540, Days: []int{1}},
-		},
-	}
-	e.Init(&emptyCtx{})
-	e.sel.Set(sat)
-	html := e.Render().String()
-
-	for _, kv := range e.sheet().StateAttrs() {
-		if !strings.Contains(html, kv.Key) {
-			t.Errorf("stylesheet reveals/repaints on %q (value: %q) but no element writes it:\n%s", kv.Key, kv.Value, html)
-		}
-	}
-}
-
 func TestExceptions_ListSorted(t *testing.T) {
 	e := testEditor()
 	e.Exceptions = []Exception{

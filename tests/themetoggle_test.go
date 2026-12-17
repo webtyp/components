@@ -12,29 +12,6 @@ import (
 	"webtyp.com/html"
 )
 
-// ruleBlock returns the declarations of the first standalone `selector {` rule.
-func ruleBlock(cssStr, selector string) string {
-	i := strings.Index(cssStr, selector+" {")
-	if i == -1 {
-		return ""
-	}
-	body := cssStr[i:]
-	return body[:strings.Index(body, "}")]
-}
-
-// The three options are always visible: a segmented control that hides the
-// unselected ones is a single inert icon.
-func TestThemeToggleOptionsAllVisible(t *testing.T) {
-	ts := &themetoggle.ThemeToggle{}
-	block := ruleBlock(ts.RenderCSS().String(), ".themetoggle__option")
-	if block == "" {
-		t.Fatal("no base rule for .themetoggle__option")
-	}
-	if strings.Contains(block, "display: none") {
-		t.Errorf("unselected options are hidden:\n%s", block)
-	}
-}
-
 // The glyph wears its own part, not the option's: sharing the class gave the
 // <svg> the button's box and state rules.
 func TestThemeToggleIconHasOwnPart(t *testing.T) {

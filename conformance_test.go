@@ -15,42 +15,80 @@ import (
 
 	"testing"
 	"webtyp.com/components/actionbutton"
+	actionbuttonbuildassets "webtyp.com/components/actionbutton/buildassets"
 	"webtyp.com/components/agedate"
+	agedatebuildassets "webtyp.com/components/agedate/buildassets"
 	"webtyp.com/components/assistantpanel"
+	assistantpanelbuildassets "webtyp.com/components/assistantpanel/buildassets"
+	bubblethreadbuildassets "webtyp.com/components/bubblethread/buildassets"
 	"webtyp.com/components/calendarslider"
+	calendarsliderbuildassets "webtyp.com/components/calendarslider/buildassets"
 	"webtyp.com/components/cellgrid"
+	cellgridbuildassets "webtyp.com/components/cellgrid/buildassets"
 	"webtyp.com/components/chipgrid"
+	chipgridbuildassets "webtyp.com/components/chipgrid/buildassets"
+	composebarbuildassets "webtyp.com/components/composebar/buildassets"
 	"webtyp.com/components/contentcard"
+	contentcardbuildassets "webtyp.com/components/contentcard/buildassets"
+	countbadgebuildassets "webtyp.com/components/countbadge/buildassets"
 	"webtyp.com/components/datatable"
+	datatablebuildassets "webtyp.com/components/datatable/buildassets"
 	"webtyp.com/components/floatbar"
+	floatbarbuildassets "webtyp.com/components/floatbar/buildassets"
 	"webtyp.com/components/footerbutton"
+	footerbuttonbuildassets "webtyp.com/components/footerbutton/buildassets"
 	"webtyp.com/components/herobanner"
+	herobannerbuildassets "webtyp.com/components/herobanner/buildassets"
+	inboxlistbuildassets "webtyp.com/components/inboxlist/buildassets"
 	"webtyp.com/components/infobar"
+	infobarbuildassets "webtyp.com/components/infobar/buildassets"
 	"webtyp.com/components/languagepicker"
+	languagepickerbuildassets "webtyp.com/components/languagepicker/buildassets"
 	"webtyp.com/components/mediaviewer"
+	mediaviewerbuildassets "webtyp.com/components/mediaviewer/buildassets"
 	"webtyp.com/components/modaldialog"
+	modaldialogbuildassets "webtyp.com/components/modaldialog/buildassets"
 	"webtyp.com/components/pagedots"
+	pagedotsbuildassets "webtyp.com/components/pagedots/buildassets"
 	"webtyp.com/components/peripheralcheck"
 	peripheralcheckbuildassets "webtyp.com/components/peripheralcheck/buildassets"
 	"webtyp.com/components/photocapture"
 	photocapturebuildassets "webtyp.com/components/photocapture/buildassets"
+	presencelistbuildassets "webtyp.com/components/presencelist/buildassets"
 	"webtyp.com/components/scheduleeditor"
+	scheduleeditorbuildassets "webtyp.com/components/scheduleeditor/buildassets"
 	"webtyp.com/components/searchbar"
+	searchbarbuildassets "webtyp.com/components/searchbar/buildassets"
 	"webtyp.com/components/segmentedcontrol"
+	segmentedcontrolbuildassets "webtyp.com/components/segmentedcontrol/buildassets"
 	"webtyp.com/components/selectsearch"
+	selectsearchbuildassets "webtyp.com/components/selectsearch/buildassets"
 	"webtyp.com/components/sitenav"
+	sitenavbuildassets "webtyp.com/components/sitenav/buildassets"
 	"webtyp.com/components/statgrid"
+	statgridbuildassets "webtyp.com/components/statgrid/buildassets"
 	"webtyp.com/components/statusbutton"
 	statusbuttonbuildassets "webtyp.com/components/statusbutton/buildassets"
 	"webtyp.com/components/stepaccordion"
+	stepaccordionbuildassets "webtyp.com/components/stepaccordion/buildassets"
 	"webtyp.com/components/stepindicator"
+	stepindicatorbuildassets "webtyp.com/components/stepindicator/buildassets"
 	"webtyp.com/components/tapinfotip"
+	tapinfotipbuildassets "webtyp.com/components/tapinfotip/buildassets"
+	targetdatebuildassets "webtyp.com/components/targetdate/buildassets"
 	"webtyp.com/components/targethour"
+	targethourbuildassets "webtyp.com/components/targethour/buildassets"
 	"webtyp.com/components/targetlist"
+	targetlistbuildassets "webtyp.com/components/targetlist/buildassets"
 	"webtyp.com/components/themetoggle"
+	themetogglebuildassets "webtyp.com/components/themetoggle/buildassets"
 	"webtyp.com/components/thumbstrip"
+	thumbstripbuildassets "webtyp.com/components/thumbstrip/buildassets"
+	usermenubuildassets "webtyp.com/components/usermenu/buildassets"
 	"webtyp.com/components/weekgrid"
+	weekgridbuildassets "webtyp.com/components/weekgrid/buildassets"
 	"webtyp.com/components/yeargrid"
+	yeargridbuildassets "webtyp.com/components/yeargrid/buildassets"
 	"webtyp.com/css"
 	"webtyp.com/widget"
 )
@@ -362,40 +400,47 @@ func TestEveryPackageEmits(t *testing.T) {
 	components := []interface {
 		RenderCSS() *css.Stylesheet
 	}{
-		&actionbutton.ActionButton{},
-		calendarslider.New(time.MachineZone()),
-		&contentcard.ContentCard{},
-		&datatable.DataTable{},
-		&herobanner.HeroBanner{},
-		&infobar.InfoBar{},
-		&mediaviewer.MediaViewer{},
-		&modaldialog.ModalDialog{},
+		buildAssetsCSS(actionbuttonbuildassets.RenderCSS),
+		buildAssetsCSS(agedatebuildassets.RenderCSS),
+		buildAssetsCSS(assistantpanelbuildassets.RenderCSS),
+		buildAssetsCSS(bubblethreadbuildassets.RenderCSS),
+		buildAssetsCSS(calendarsliderbuildassets.RenderCSS),
+		buildAssetsCSS(cellgridbuildassets.RenderCSS),
+		buildAssetsCSS(chipgridbuildassets.RenderCSS),
+		buildAssetsCSS(composebarbuildassets.RenderCSS),
+		buildAssetsCSS(contentcardbuildassets.RenderCSS),
+		buildAssetsCSS(countbadgebuildassets.RenderCSS),
+		buildAssetsCSS(datatablebuildassets.RenderCSS),
+		buildAssetsCSS(floatbarbuildassets.RenderCSS),
+		buildAssetsCSS(footerbuttonbuildassets.RenderCSS),
+		buildAssetsCSS(herobannerbuildassets.RenderCSS),
+		buildAssetsCSS(inboxlistbuildassets.RenderCSS),
+		buildAssetsCSS(infobarbuildassets.RenderCSS),
+		buildAssetsCSS(languagepickerbuildassets.RenderCSS),
+		buildAssetsCSS(mediaviewerbuildassets.RenderCSS),
+		buildAssetsCSS(modaldialogbuildassets.RenderCSS),
+		buildAssetsCSS(pagedotsbuildassets.RenderCSS),
 		buildAssetsCSS(peripheralcheckbuildassets.RenderCSS),
 		buildAssetsCSS(photocapturebuildassets.RenderCSS),
+		buildAssetsCSS(presencelistbuildassets.RenderCSS),
+		buildAssetsCSS(scheduleeditorbuildassets.RenderCSS),
+		buildAssetsCSS(searchbarbuildassets.RenderCSS),
+		buildAssetsCSS(segmentedcontrolbuildassets.RenderCSS),
+		buildAssetsCSS(selectsearchbuildassets.RenderCSS),
+		buildAssetsCSS(sitenavbuildassets.RenderCSS),
+		buildAssetsCSS(statgridbuildassets.RenderCSS),
 		buildAssetsCSS(statusbuttonbuildassets.RenderCSS),
-		&scheduleeditor.ScheduleEditor{Zone: time.MachineZone()},
-		&searchbar.SearchBar{},
-		&selectsearch.SelectSearch{},
-		&sitenav.SiteNav{},
-		&statgrid.StatGrid{},
-		&targethour.TargetHour{Zone: time.MachineZone()},
-		&targetlist.TargetList{},
-		&tapinfotip.TapInfotip{},
-		&languagepicker.LanguagePicker{},
-		&themetoggle.ThemeToggle{},
-		&thumbstrip.ThumbStrip{},
-		&agedate.AgeDate{},
-		&assistantpanel.AssistantPanel{},
-		&stepindicator.StepIndicator{},
-		&segmentedcontrol.SegmentedControl{},
-		&cellgrid.CellGrid{},
-		&stepaccordion.StepAccordion{},
-		&chipgrid.ChipGrid{},
-		&floatbar.FloatBar{},
-		&footerbutton.FooterButton{},
-		&pagedots.PageDots{},
-		&weekgrid.WeekGrid{},
-		&yeargrid.YearGrid{},
+		buildAssetsCSS(stepaccordionbuildassets.RenderCSS),
+		buildAssetsCSS(stepindicatorbuildassets.RenderCSS),
+		buildAssetsCSS(tapinfotipbuildassets.RenderCSS),
+		buildAssetsCSS(targetdatebuildassets.RenderCSS),
+		buildAssetsCSS(targethourbuildassets.RenderCSS),
+		buildAssetsCSS(targetlistbuildassets.RenderCSS),
+		buildAssetsCSS(themetogglebuildassets.RenderCSS),
+		buildAssetsCSS(thumbstripbuildassets.RenderCSS),
+		buildAssetsCSS(usermenubuildassets.RenderCSS),
+		buildAssetsCSS(weekgridbuildassets.RenderCSS),
+		buildAssetsCSS(yeargridbuildassets.RenderCSS),
 	}
 
 	for _, c := range components {
@@ -572,19 +617,19 @@ func TestNoRemovedSymbols(t *testing.T) {
 func TestNoHandRolledButtons(t *testing.T) {
 	// allowlist maps css.go file path -> part name -> allowed
 	allowlist := map[string]map[string]bool{
-		"selectsearch/css.go": {
-			"PartOption": true, // a list option
-			"PartCreate": true, // a list option ("+ Add <term>")
+		"selectsearch/buildassets/css.go": {
+			"selectsearch.PartOption": true, // a list option
+			"selectsearch.PartCreate": true, // a list option ("+ Add <term>")
 		},
-		"targethour/css.go": {
-			"PartRow":  true, // a list row
-			"PartFree": true, // a list row
+		"targethour/buildassets/css.go": {
+			"targethour.PartRow":  true, // a list row
+			"targethour.PartFree": true, // a list row
 		},
-		"targetlist/css.go": {
-			"PartRow": true, // a list row
+		"targetlist/buildassets/css.go": {
+			"targetlist.PartRow": true, // a list row
 		},
-		"targetdate/css.go": {
-			"PartRow": true, // a list row
+		"targetdate/buildassets/css.go": {
+			"targetdate.PartRow": true, // a list row
 		},
 	}
 
