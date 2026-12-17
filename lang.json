@@ -17,7 +17,7 @@
     "Birth date": ["Fecha de nacimiento", "出生日期", "जन्म तिथि", "تاريخ الميلاد", "Data de nascimento", "Date de naissance", "Geburtsdatum", "Дата рождения"],
     "Blocked": ["Bloqueado", "已屏蔽", "अवरुद्ध", "محظور", "Bloqueado", "Bloqué", "Gesperrt", "Заблокировано"],
     "Calendar": ["Calendario", "日历", "कैलेंडर", "التقويم", "Calendário", "Calendrier", "Kalender", "Календарь"],
-    "Camera": ["", "", "", "", "", "", "", ""],
+    "Camera": ["Cámara", "摄像头", "कैमरा", "الكاميرا", "Câmera", "Caméra", "Kamera", "Камера"],
     "Camera ready": ["Cámara lista", "相机已就绪", "कैमरा तैयार", "الكاميرا جاهزة", "Câmera pronta", "Caméra prête", "Kamera bereit", "Камера готова"],
     "Camera unavailable. You can drop the photos on the attachments field.": ["Cámara no disponible. Puedes soltar las fotos en el campo de adjuntos.", "相机不可用。您可以将照片拖放到附件栏。", "कैमरा उपलब्ध नहीं है। आप फ़ोटो को अनुलग्नक फ़ील्ड पर छोड़ सकते हैं।", "الكاميرا غير متاحة. يمكنك إفلات الصور في حقل المرفقات.", "Câmera indisponível. Você pode soltar as fotos no campo de anexos.", "Caméra indisponible. Vous pouvez déposer les photos dans le champ des pièces jointes.", "Kamera nicht verfügbar. Sie können die Fotos im Anhangsfeld ablegen.", "Камера недоступна. Вы можете перетащить фотографии в поле вложений."],
     "Close": ["Cerrar", "关闭", "बंद करें", "إغلاق", "Fechar", "Fermer", "Schließen", "Закрыть"],
@@ -42,7 +42,7 @@
     "Full screen": ["Pantalla completa", "全屏", "पूर्ण स्क्रीन", "ملء الشاشة", "Tela cheia", "Plein écran", "Vollbild", "Во весь экран"],
     "I do not work": ["No atiendo", "我不接诊", "मैं काम नहीं करता", "لا أعمل", "Não atendo", "Je ne travaille pas", "Ich arbeite nicht", "Я не работаю"],
     "Jan": ["Ene", "1月", "जनवरी", "يناير", "Jan", "Janv", "Jan", "Янв"],
-    "Joystick": ["", "", "", "", "", "", "", ""],
+    "Joystick": ["Joystick", "操纵杆", "जॉयस्टिक", "عصا التحكم", "Joystick", "Manette", "Joystick", "Джойстик"],
     "Joystick ready: any of its buttons takes the photo": ["Joystick listo: cualquiera de sus botones toma la foto", "摇杆已就绪：按任意按钮即可拍照", "जॉयस्टिक तैयार: इसका कोई भी बटन फ़ोटो लेता है", "عصا التحكم جاهزة: أي زر فيها يلتقط الصورة", "Joystick pronto: qualquer botão dele tira a foto", "Joystick prêt : n'importe quel bouton prend la photo", "Joystick bereit: jede seiner Tasten nimmt das Foto auf", "Джойстик готов: любая его кнопка делает снимок"],
     "Jul": ["Jul", "7月", "जुलाई", "يوليو", "Jul", "Juil", "Jul", "Июл"],
     "Jun": ["Jun", "6月", "जून", "يونيو", "Jun", "Juin", "Jun", "Июн"],
@@ -108,6 +108,7 @@
     "Zoom out": ["Alejar", "缩小", "ज़ूम आउट", "تصغير", "Afastar", "Zoom arrière", "Verkleinern", "Уменьшить"],
     "occupied": ["ocupado", "已占用", "भरा हुआ", "مشغول", "ocupado", "occupé", "belegt", "занято"],
     "or work different hours": ["…o atender en otro horario", "…或按不同时间工作", "…या अलग समय पर काम करें", "…أو اعمل بمواعيد مختلفة", "…ou atender em outro horário", "…ou travailler à d'autres horaires", "…oder zu anderen Zeiten arbeiten", "…или работать в другие часы"],
+    "shown": ["mostrado", "已显示", "दिखाया गया", "معروض", "exibido", "affiché", "angezeigt", "показан"],
     "that day": ["ese día", "那天", "उस दिन", "في ذلك اليوم", "nesse dia", "ce jour-là", "an diesem Tag", "в этот день"]
   }
 }
