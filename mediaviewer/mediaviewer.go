@@ -2,7 +2,7 @@
 // one region that displays a PDF (native browser viewer on desktop, OS native
 // viewer via «Open PDF» on mobile browsers without inline PDF support), an
 // image, or a video, with a shared header carrying the document title and the
-// print button whenever the shown item is printable (PDF or image).
+// print button whenever the shown item is printable (PDF, HTML or image).
 //
 //	viewer := mediaviewer.New()
 //	viewer.Show(mediaviewer.PDF("Endoscopy report", reportBytes))
@@ -43,6 +43,17 @@ const (
 	PartOpenLink = widget.Part("openlink") // «Open PDF» link inside the mobile card
 	PartEmpty    = widget.Part("empty")    // placeholder when nothing is selected
 )
+
+const (
+	pdfMagic = "%PDF-"
+	pdfMIME  = "application/pdf"
+	htmlMIME = "text/html;charset=utf-8"
+)
+
+// isPDF reports whether data starts with the PDF header: anything else is never framed.
+func isPDF(data []byte) bool {
+	return len(data) >= len(pdfMagic) && string(data[:len(pdfMagic)]) == pdfMagic
+}
 
 var (
 	clsRoot     = NameMediaViewer.Root()
@@ -130,10 +141,12 @@ type MediaViewer struct {
 	// viewer is seen as part of it; it runs when the ✕ is pressed. nil: no ✕.
 	Close func()
 
-	current Item
-	blobURL string
+	current   Item
+	blobURL   string
+	htmlFrame *Element // the iframe showing the current HTML document; nil when none is on screen
+	htmlCSS   string   // the CSS lifted out of the current HTML document (liftStyles), applied by FitFrame
 
-	inlinePDF func() bool // nil => supportsInlinePDF()
+	inlinePDF func() bool // nil => SupportsInlinePDF() (dom)
 
 	body      *SignalNodes
 	title     *SignalString
@@ -178,12 +191,19 @@ func (v *MediaViewer) Init(ctx Ctx) {
 func (v *MediaViewer) Show(item Item) {
 	v.ensureSignals()
 	v.revokeBlob()
+	v.htmlFrame = nil
 	v.current = item
 	switch item.kind {
 	case kindPDF:
-		v.blobURL = createPDFBlobURL(item.pdf)
+		if isPDF(item.pdf) {
+			v.blobURL = FileURL(item.pdf, pdfMIME)
+		}
 	case kindHTML:
-		v.blobURL = createHTMLBlobURL(item.html)
+		var page []byte
+		page, v.htmlCSS = liftStyles(item.html)
+		if len(page) > 0 {
+			v.blobURL = FileURL(page, htmlMIME)
+		}
 	}
 	if item.label != "" {
 		v.title.Set(lang.Translate(item.label).String())
@@ -200,13 +220,24 @@ func (v *MediaViewer) Clear() {
 	v.Show(Item{})
 }
 
-// Print sends the currently displayed PDF or image to webtyp.com/print.
+// errHTMLNotShown: Print was asked for an HTML document whose frame is not on the page.
+var errHTMLNotShown = fmt.Err("document", "not", "shown")
+
+// Print sends the shown PDF or image to webtyp.com/print, and prints the shown HTML document from its own frame.
 func (v *MediaViewer) Print() error {
 	switch v.current.kind {
 	case kindPDF:
 		return print.PDF(v.current.pdf)
 	case kindHTML:
-		return print.HTML(v.current.html)
+		if v.htmlFrame == nil {
+			return errHTMLNotShown
+		}
+		ref, ok := v.htmlFrame.Ref()
+		if !ok {
+			return errHTMLNotShown
+		}
+		ref.PrintFrame()
+		return nil
 	case kindImage:
 		return print.Image(v.current.url)
 	default:
@@ -216,7 +247,7 @@ func (v *MediaViewer) Print() error {
 
 func (v *MediaViewer) revokeBlob() {
 	if v.blobURL != "" {
-		revokeBlobURL(v.blobURL)
+		ReleaseFileURL(v.blobURL)
 		v.blobURL = ""
 	}
 }
@@ -225,7 +256,7 @@ func (v *MediaViewer) canInlinePDF() bool {
 	if v.inlinePDF != nil {
 		return v.inlinePDF()
 	}
-	return supportsInlinePDF()
+	return SupportsInlinePDF()
 }
 
 // Render draws the common header (document name + print button when printable)
@@ -357,10 +388,20 @@ func (v *MediaViewer) renderBody() *Element {
 					Text(lang.Translate(textOpenPDF).String()),
 			)
 	case kindHTML:
-		return NewElement("iframe").
+		frame := NewElement("iframe").
 			Set(clsFrame.AsAttr()).
 			Attr("title", v.title.Get()).
 			Attr("src", v.blobURL)
+		// The document arrives in a blob: frame that inherits the app's style-src 'self', without its
+		// <style> (Show lifted it out): its CSS applies through CSSOM, each time it loads.
+		css := v.htmlCSS
+		frame.OnLoad(func(Event) {
+			if ref, ok := frame.Ref(); ok {
+				ref.FitFrame(css)
+			}
+		})
+		v.htmlFrame = frame
+		return frame
 	case kindImage:
 		idx := v.zoomIdx
 		if idx < 0 || idx >= len(zoomWidthsPx) {
