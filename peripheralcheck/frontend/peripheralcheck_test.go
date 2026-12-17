@@ -60,9 +60,34 @@ func gamepads(t *testing.T, down int) {
 	t.Cleanup(func() { nav.Set("getGamepads", old); fn.Release() })
 }
 
+// noCamera makes navigator.mediaDevices report no cameras until the test ends, so the test does not depend on
+// whether the host machine has a physical webcam.
+func noCamera(t *testing.T) {
+	media := js.Global().Get("navigator").Get("mediaDevices")
+	if !media.Truthy() {
+		return
+	}
+	oldList, oldAsk := media.Get("enumerateDevices"), media.Get("getUserMedia")
+	emptyList := js.FuncOf(func(js.Value, []js.Value) any {
+		return js.Global().Get("Promise").Call("resolve", js.Global().Get("Array").New())
+	})
+	denyAsk := js.FuncOf(func(js.Value, []js.Value) any {
+		return js.Global().Get("Promise").Call("reject", js.Global().Get("Error").New("NotFoundError"))
+	})
+	media.Set("enumerateDevices", emptyList)
+	media.Set("getUserMedia", denyAsk)
+	t.Cleanup(func() {
+		media.Set("enumerateDevices", oldList)
+		media.Set("getUserMedia", oldAsk)
+		emptyList.Release()
+		denyAsk.Release()
+	})
+}
+
 // Without a camera and before any joystick press, each card says so for its own device and shows no count: the
 // person sees which one is missing, and can still test the other.
 func TestPeripheralCheck_EachDeviceSaysWhetherItIsThere(t *testing.T) {
+	noCamera(t)
 	gamepads(t, -1)
 	domtest.Mount(t, "app")
 	if err := dom.Render("app", &frontend.PeripheralCheck{}); err != nil {

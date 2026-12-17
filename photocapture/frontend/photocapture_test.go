@@ -192,16 +192,27 @@ func TestPhotoCapture_CameraChangedTellsWhetherItWorks(t *testing.T) {
 			return report{}, false
 		}
 	}
-	if r, ok := render(); !ok || r != (report{}) {
-		t.Fatalf("without a camera CameraChanged got %+v (called %v), want not live, 0×0", r, ok)
-	}
-
 	media := js.Global().Get("navigator").Get("mediaDevices")
 	oldAsk, oldList := media.Get("getUserMedia"), media.Get("enumerateDevices")
 	noDevices := js.FuncOf(func(js.Value, []js.Value) any {
 		return js.Global().Get("Promise").Call("resolve", js.Global().Get("Array").New())
 	})
-	defer func() { media.Set("getUserMedia", oldAsk); media.Set("enumerateDevices", oldList); noDevices.Release() }()
+	noAsk := js.FuncOf(func(js.Value, []js.Value) any {
+		return js.Global().Get("Promise").Call("reject", js.Global().Get("Error").New("NotFoundError"))
+	})
+	defer func() {
+		media.Set("getUserMedia", oldAsk)
+		media.Set("enumerateDevices", oldList)
+		noDevices.Release()
+		noAsk.Release()
+	}()
+	media.Set("enumerateDevices", noDevices)
+	media.Set("getUserMedia", noAsk)
+	if r, ok := render(); !ok || r != (report{}) {
+		t.Fatalf("without a camera CameraChanged got %+v (called %v), want not live, 0×0", r, ok)
+	}
+
+	media.Set("getUserMedia", oldAsk)
 	media.Set("enumerateDevices", noDevices) // the test browser lists a camera it cannot open: here it has none
 	mediafrontend.SimulateCamera()
 	if r, ok := render(); !ok || r != (report{true, 1280, 720}) {
