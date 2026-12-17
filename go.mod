@@ -6,7 +6,7 @@ require (
 	webtyp.com/buildassets v0.0.1
 	webtyp.com/calendar v0.1.1
 	webtyp.com/css v0.4.44
-	webtyp.com/dom v0.13.43
+	webtyp.com/dom v0.13.44
 	webtyp.com/fmt v1.0.5
 	webtyp.com/gamepad v0.0.3
 	webtyp.com/html v0.0.36
@@ -18,11 +18,11 @@ require (
 	webtyp.com/media v0.0.48
 	webtyp.com/model v0.2.36
 	webtyp.com/preferences v0.0.27
-	webtyp.com/print v0.0.4
+	webtyp.com/print v0.0.6
 	webtyp.com/svg v0.3.46
 	webtyp.com/time v0.6.8
 	webtyp.com/widget v0.6.61
-	webtyp.com/widgetstyle v0.0.5
+	webtyp.com/widgetstyle v0.0.11
 )
 
 require (
@@ -36,9 +36,3 @@ require (
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/jsvalue v0.1.6 // indirect
 )
-
-replace webtyp.com/dom => ../dom
-
-replace webtyp.com/print => ../print
-
-replace webtyp.com/widgetstyle => ../widgetstyle
