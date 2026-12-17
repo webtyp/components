@@ -6,18 +6,18 @@ require (
 	webtyp.com/buildassets v0.0.1
 	webtyp.com/calendar v0.1.1
 	webtyp.com/css v0.4.44
-	webtyp.com/dom v0.13.46
+	webtyp.com/dom v0.13.47
 	webtyp.com/fmt v1.0.5
 	webtyp.com/gamepad v0.0.4
 	webtyp.com/html v0.0.36
-	webtyp.com/icons v0.0.55
+	webtyp.com/icons v0.0.61
 	webtyp.com/image v0.1.30
 	webtyp.com/input v0.2.20
-	webtyp.com/js v0.1.12
+	webtyp.com/js v0.1.13
 	webtyp.com/lang v0.1.25
-	webtyp.com/media v0.0.48
+	webtyp.com/media v0.0.54
 	webtyp.com/model v0.2.36
-	webtyp.com/preferences v0.0.27
+	webtyp.com/preferences v0.0.35
 	webtyp.com/print v0.0.6
 	webtyp.com/svg v0.3.46
 	webtyp.com/time v0.6.8
