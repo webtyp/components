@@ -121,6 +121,8 @@ func (c *Disclosure) Render() *Element {
 
 For async/teardown, set signals from a goroutine in `Init` and use `ctx.OnCleanup(fn)`.
 
+A component keeps its styles, icons and scripts in `<component>/buildassets/` (`css.go`, `svg.go`, `js.go`, package functions): `sitec` runs them while building and they never ship. No file carries a `wasm` build tag; what the browser does is reached through `dom`.
+
 See [Component Skill Guide](docs/SKILL.md) for the full standard.
 
 ## Available Components

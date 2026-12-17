@@ -7,10 +7,11 @@ WHAT & WHY, not HOW. Implementation guidance lives in
 ## The shape of a component
 
 A component is a leaf building block with zero layout knowledge: it implements
-`Render() *dom.Element` (plus an optional `Init(ctx)`) and declares its visual
-contract through `RenderCSS()` in a `//go:build !wasm` file. Layout skeletons
+`Render() *dom.Element` (plus an optional `Init(ctx)`). Layout skeletons
 live in `webtyp/layout`; this repo never imports it. See
 [`README.md#where-components-fit`](../README.md#where-components-fit).
+
+A component keeps its styles, icons and scripts in `<component>/buildassets/` (`css.go`, `svg.go`, `js.go`, package functions): `sitec` runs them while building and they never ship. No file carries a `wasm` build tag; what the browser does is reached through `dom`.
 
 ```
 flowchart TD
