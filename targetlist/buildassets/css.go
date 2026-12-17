@@ -2,7 +2,7 @@ package buildassets
 
 import (
 	"webtyp.com/components/listgap"
-	"webtyp.com/components/listselect"
+	listselectbuildassets "webtyp.com/components/listselect/buildassets"
 	"webtyp.com/components/targetlist"
 	"webtyp.com/css"
 	"webtyp.com/widget"
@@ -22,9 +22,9 @@ func sheet() *widgetstyle.Sheet {
 	)
 	listgap.Apply(s, targetlist.PartList)
 	s.On(css.Mobile, targetlist.PartList, listgap.MobileOpts()...)
-	listselect.ApplyRow(s, targetlist.PartRow)
-	listselect.ApplyEdgeTag(s, targetlist.PartBadge)
-	listselect.ApplyHeader(s)
+	listselectbuildassets.ApplyRow(s, targetlist.PartRow)
+	listselectbuildassets.ApplyEdgeTag(s, targetlist.PartBadge)
+	listselectbuildassets.ApplyHeader(s)
 
 	return s.
 		Part(targetlist.PartRow,

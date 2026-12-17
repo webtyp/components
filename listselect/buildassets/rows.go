@@ -1,9 +1,7 @@
-//go:build !wasm
-
-package listselect
+package buildassets
 
 import (
-	"webtyp.com/css"
+	"webtyp.com/components/listselect"
 	"webtyp.com/widget"
 	"webtyp.com/widgetstyle"
 )
@@ -40,7 +38,7 @@ import (
 //     for delete (the row binds Invalid too, alongside the box).
 func ApplyRow(s *widgetstyle.Sheet, row widget.Part) *widgetstyle.Sheet {
 	return s.
-		Part(partCheck,
+		Part(listselect.PartSelCheck,
 			widgetstyle.Hide(),
 			widgetstyle.OnEdge(widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.SpaceNone),
 			widgetstyle.IconBox(widgetstyle.IconMd),
@@ -52,34 +50,34 @@ func ApplyRow(s *widgetstyle.Sheet, row widget.Part) *widgetstyle.Sheet {
 			widgetstyle.As(widgetstyle.Inset),
 			widgetstyle.Animate(widgetstyle.MotionFast),
 		).
-		Part(partCheckTrash,
+		Part(listselect.PartSelCheckTrash,
 			widgetstyle.Hide(),
 			widgetstyle.IconBox(widgetstyle.IconSm),
 		).
-		Part(partCheckPencil,
+		Part(listselect.PartSelCheckPencil,
 			widgetstyle.Hide(),
 			widgetstyle.IconBox(widgetstyle.IconSm),
 		).
 		// Reveal the square only inside selection mode, as a centred flex box
 		// so its single visible glyph sits dead centre. Row(SpaceNone) gives
 		// Show() a flex display to restore; CenterContent aligns both axes.
-		WhenWithin(widget.Open, "", partCheck,
+		WhenWithin(widget.Open, "", listselect.PartSelCheck,
 			widgetstyle.Show(),
 			widgetstyle.Row(widgetstyle.SpaceNone),
 			widgetstyle.CenterContent(),
 		).
 		// Glyph reveal + box colour: the box's OWN state, set only in
 		// selection mode.
-		WhenWithin(widget.Invalid, partCheck, partCheckTrash,
+		WhenWithin(widget.Invalid, listselect.PartSelCheck, listselect.PartSelCheckTrash,
 			widgetstyle.Show(),
 		).
-		WhenWithin(widget.Selected, partCheck, partCheckPencil,
+		WhenWithin(widget.Selected, listselect.PartSelCheck, listselect.PartSelCheckPencil,
 			widgetstyle.Show(),
 		).
-		When(widget.Invalid, partCheck,
+		When(widget.Invalid, listselect.PartSelCheck,
 			widgetstyle.As(widgetstyle.Danger),
 		).
-		When(widget.Selected, partCheck,
+		When(widget.Selected, listselect.PartSelCheck,
 			widgetstyle.As(widgetstyle.AccentInverse),
 		).
 		// The whole row, washed red while marked for delete.
@@ -109,7 +107,7 @@ func ApplyEdgeTag(s *widgetstyle.Sheet, part widget.Part) *widgetstyle.Sheet {
 // host root's first child, ALWAYS in flow: it never carries Hide(), so the
 // list never shifts when selection mode opens or closes. Its reserved
 // height is NOT a bespoke min-height and not the app's full control-row
-// height (that reserves far more than an icon needs): partAllSpacer is a
+// height (that reserves far more than an icon needs): listselect.PartSelSpacer is a
 // child that stays visible in every mode, sized like the select-all box
 // (IconBox(IconMd)), so the strip's natural flex height IS that icon's
 // footprint — nothing bigger, nothing declared twice.
@@ -129,14 +127,14 @@ func ApplyEdgeTag(s *widgetstyle.Sheet, part widget.Part) *widgetstyle.Sheet {
 // in flow, a normal row above the <ul>, so nothing can overlap the first row.
 func ApplyHeader(s *widgetstyle.Sheet) *widgetstyle.Sheet {
 	return s.
-		Part(partHeader,
+		Part(listselect.PartSelHeader,
 			widgetstyle.Row(widgetstyle.Space2),
 		).
-		Part(partAllSpacer,
+		Part(listselect.PartSelSpacer,
 			widgetstyle.IconBox(widgetstyle.IconMd),
 			widgetstyle.KeepSize(),
 		).
-		Part(partAll,
+		Part(listselect.PartSelAll,
 			widgetstyle.Hide(),
 			widgetstyle.PushEnd(),
 			widgetstyle.IconBox(widgetstyle.IconMd),
@@ -152,7 +150,7 @@ func ApplyHeader(s *widgetstyle.Sheet) *widgetstyle.Sheet {
 		// No Hide() here: it's the box's only child and rides whatever
 		// visibility the box itself has — unlike the row's check glyphs
 		// (ApplyRow), there is no second glyph to swap between.
-		Part(partAllIcon,
+		Part(listselect.PartSelAllIcon,
 			widgetstyle.IconBox(widgetstyle.IconSm),
 		).
 		// Always visible — see the doc comment above — so Row+CenterContent
@@ -162,7 +160,7 @@ func ApplyHeader(s *widgetstyle.Sheet) *widgetstyle.Sheet {
 		// this file (see ApplyRow's doc comment) — there is no such
 		// conflict here since display:flex is the only display this rule
 		// ever states.
-		Part(partAllCount,
+		Part(listselect.PartSelCount,
 			widgetstyle.Grow(),
 			widgetstyle.Row(widgetstyle.SpaceNone),
 			widgetstyle.CenterContent(),
@@ -171,7 +169,7 @@ func ApplyHeader(s *widgetstyle.Sheet) *widgetstyle.Sheet {
 		).
 		// Reveal the box only inside selection mode (see the doc comment
 		// above for why the count needs no such reveal).
-		WhenWithin(widget.Open, "", partAll,
+		WhenWithin(widget.Open, "", listselect.PartSelAll,
 			widgetstyle.Show(),
 			widgetstyle.Row(widgetstyle.SpaceNone),
 			widgetstyle.CenterContent(),
@@ -180,9 +178,6 @@ func ApplyHeader(s *widgetstyle.Sheet) *widgetstyle.Sheet {
 		// background — Danger red while marked for delete, Accent amber
 		// while marked for a bulk edit — only the glyph on top stopped
 		// swapping. Solid fills — white glyph, opaque box.
-		When(widget.Invalid, partAll, widgetstyle.As(widgetstyle.Danger)).
-		When(widget.Selected, partAll, widgetstyle.As(widgetstyle.Accent))
+		When(widget.Invalid, listselect.PartSelAll, widgetstyle.As(widgetstyle.Danger)).
+		When(widget.Selected, listselect.PartSelAll, widgetstyle.As(widgetstyle.Accent))
 }
-
-// Ensure compile check for css import
-var _ = css.Mobile

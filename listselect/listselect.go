@@ -202,19 +202,17 @@ func (m *Mode) CheckedIDs(ids []string) []string {
 	return res
 }
 
-// Part names for the selection chrome. Unexported: the host passes only its
-// widget Name, and listselect derives the classes from it, so neither the
-// CSS (ApplyRow/ApplyHeader) nor the markup (RowOf/Header) can drift from a
-// name the host types by hand.
+// Part names for the selection chrome. The host passes only its widget Name, and listselect derives the classes
+// from it (RowOf, Header); they are exported only so listselect/buildassets styles the same parts.
 const (
-	partHeader      = widget.Part("sel-header")
-	partCheck       = widget.Part("sel-check")
-	partCheckTrash  = widget.Part("sel-check-trash")
-	partCheckPencil = widget.Part("sel-check-pencil")
-	partAll         = widget.Part("sel-all")
-	partAllIcon     = widget.Part("sel-all-icon")
-	partAllCount    = widget.Part("sel-count")
-	partAllSpacer   = widget.Part("sel-spacer")
+	PartSelHeader      = widget.Part("sel-header")
+	PartSelCheck       = widget.Part("sel-check")
+	PartSelCheckTrash  = widget.Part("sel-check-trash")
+	PartSelCheckPencil = widget.Part("sel-check-pencil")
+	PartSelAll         = widget.Part("sel-all")
+	PartSelAllIcon     = widget.Part("sel-all-icon")
+	PartSelCount       = widget.Part("sel-count")
+	PartSelSpacer      = widget.Part("sel-spacer")
 )
 
 // Row is the per-row selection wiring listselect hands a target* widget so the
@@ -245,11 +243,11 @@ func RowOf(m *Mode, id string, name widget.Name) Row {
 		_ = m.Changed().Get()
 		return m.On().Get() && m.Danger().Get() && m.IsChecked(id)
 	})
-	check := html.Span().Set(name.Class(partCheck).AsAttr()).
+	check := html.Span().Set(name.Class(PartSelCheck).AsAttr()).
 		BindState(widget.Selected, edit).
 		BindState(widget.Invalid, danger).
-		Child(trash.Ref.Render(string(name.Class(partCheckTrash)))).
-		Child(pencil.Ref.Render(string(name.Class(partCheckPencil))))
+		Child(trash.Ref.Render(string(name.Class(PartSelCheckTrash)))).
+		Child(pencil.Ref.Render(string(name.Class(PartSelCheckPencil))))
 	return Row{Check: check, Edit: edit, Danger: danger}
 }
 
@@ -290,7 +288,7 @@ func Header(m *Mode, ids func() []string, name widget.Name) *Element {
 		return n > 0 && n == len(ids())
 	})
 
-	box := html.Span().Set(name.Class(partAll).AsAttr()).
+	box := html.Span().Set(name.Class(PartSelAll).AsAttr()).
 		Attr("role", "checkbox").
 		BindAttrBool("aria-checked", allChecked).
 		BindState(widget.Invalid, DeriveBool(func() bool {
@@ -301,7 +299,7 @@ func Header(m *Mode, ids func() []string, name widget.Name) *Element {
 			_ = m.Changed().Get()
 			return m.On().Get() && !m.Danger().Get() && m.Count() > 0
 		})).
-		Child(selectall.Ref.Render(string(name.Class(partAllIcon))))
+		Child(selectall.Ref.Render(string(name.Class(PartSelAllIcon))))
 
 	box.OnClick(func(Event) {
 		if n := m.Count(); n > 0 && n == len(ids()) {
@@ -311,7 +309,7 @@ func Header(m *Mode, ids func() []string, name widget.Name) *Element {
 		m.CheckAll(ids())
 	})
 
-	count := html.Span().Set(name.Class(partAllCount).AsAttr()).
+	count := html.Span().Set(name.Class(PartSelCount).AsAttr()).
 		BindTextFunc(func() string {
 			_ = m.Changed().Get()
 			on := m.On().Get()
@@ -335,9 +333,9 @@ func Header(m *Mode, ids func() []string, name widget.Name) *Element {
 	// Balances the box's footprint on the leading edge — no click handler,
 	// no text — so the count centers in the whole strip, not in whatever is
 	// left once the box claims the trailing edge.
-	spacer := html.Span().Set(name.Class(partAllSpacer).AsAttr())
+	spacer := html.Span().Set(name.Class(PartSelSpacer).AsAttr())
 
-	return html.Span().Set(name.Class(partHeader).AsAttr()).
+	return html.Span().Set(name.Class(PartSelHeader).AsAttr()).
 		Child(spacer).
 		Child(count).
 		Child(box)

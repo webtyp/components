@@ -1,5 +1,3 @@
-//go:build !wasm
-
 // Package listgap owns one concern: the container part shared by every target*
 // list component (targetlist, targetdate, …). It is a lego piece — the list
 // components assemble it, they do not re-declare its shape or its spacing.
@@ -37,6 +35,8 @@
 // Leaf package: components/conformance_test.go imports targetlist, so a symbol
 // here — rather than in the components root — keeps the test build acyclic.
 package listgap
+
+import _ "webtyp.com/buildassets" // build-time library: only buildassets/ code may import it (project-layout «Sides»)
 
 import (
 	"webtyp.com/widget"
