@@ -88,7 +88,15 @@ func (b *StatusButton) Render() *Element {
 		root = Div().Set(clsRoot.AsAttr()).Attr("role", "status")
 	}
 
-	root.BindAttr("title", detail).
+	tooltip := func() string {
+		d := detail.Get()
+		if d == "" || d == b.Label.Get() {
+			return ""
+		}
+		return d
+	}
+
+	root.BindAttrFunc("title", tooltip).
 		BindAttr("aria-label", detail).
 		BindClassFunc(clsError.String(), isError).
 		BindStateFunc(widget.Open, func() bool { return b.Label.Get() != "" }).

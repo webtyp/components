@@ -41,7 +41,8 @@ func TestStatusButtonCanClickGate(t *testing.T) {
 	}
 }
 
-// Without OnClick, StatusButton renders a non-interactive status pill instead of a button.
+// Without OnClick, StatusButton renders a non-interactive status pill instead of a button,
+// and omits a redundant tooltip when Detail equals Label (or is nil).
 func TestStatusButtonNonInteractiveWithoutOnClick(t *testing.T) {
 	b := &statusbutton.StatusButton{
 		Label: NewString("Reconnecting…"),
@@ -52,6 +53,9 @@ func TestStatusButtonNonInteractiveWithoutOnClick(t *testing.T) {
 	}
 	if !strings.Contains(html, `role='status'`) || !strings.Contains(html, "statusbutton__dot") {
 		t.Errorf("expected role='status' and dot, got:\n%s", html)
+	}
+	if strings.Contains(html, `title='Reconnecting…'`) {
+		t.Errorf("tooltip must not repeat the visible label, got:\n%s", html)
 	}
 }
 
