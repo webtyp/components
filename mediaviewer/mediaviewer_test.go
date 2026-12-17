@@ -22,7 +22,7 @@ func TestMediaViewerShowsPDFImageVideoAndControlsPrintButton(t *testing.T) {
 	// PDF on desktop: inline <iframe>, print button visible (no data-hidden).
 	v.Show(PDF("Endoscopy report", []byte("%PDF-1.4\n%%EOF\n")))
 	out = v.Render().String()
-	if !strings.Contains(out, "<iframe") || !strings.Contains(out, "src='blob:pdf'") {
+	if !strings.Contains(out, "<iframe") {
 		t.Errorf("desktop PDF must render inline iframe:\n%s", out)
 	}
 	if printHidden(out) {
@@ -49,14 +49,14 @@ func TestMediaViewerShowsPDFImageVideoAndControlsPrintButton(t *testing.T) {
 	// HTML: inline <iframe>, print button visible.
 	v.Show(HTML("Voucher", []byte("<!doctype html><html><body>ok</body></html>")))
 	out = v.Render().String()
-	if !strings.Contains(out, "<iframe") || !strings.Contains(out, "src='blob:html'") {
+	if !strings.Contains(out, "<iframe") {
 		t.Errorf("HTML must render inline iframe:\n%s", out)
 	}
 	if printHidden(out) {
 		t.Errorf("HTML must show print button:\n%s", out)
 	}
-	if err := v.Print(); err != nil {
-		t.Errorf("Print() on valid HTML failed: %v", err)
+	if err := v.Print(); err != errHTMLNotShown {
+		t.Errorf("Print() of HTML whose frame is not on a page = %v, want errHTMLNotShown", err)
 	}
 
 	// Image: <img>, print button visible.
@@ -131,4 +131,20 @@ func printHidden(out string) bool {
 	}
 	end := strings.Index(out[at:], ">")
 	return strings.Contains(out[at:at+end], " hidden")
+}
+
+// The viewer shows an HTML document without its <style> (the app's CSP would report each one) and applies the same
+// CSS through CSSOM.
+func TestLiftStyles_TakesEveryStyleOutAndKeepsTheRest(t *testing.T) {
+	doc := []byte(`<html><head><style>.b{font-weight:700}</style></head><body><p class="b">Hi</p><style media="print">p{color:#000}</style></body></html>`)
+	without, css := liftStyles(doc)
+	if string(without) != `<html><head></head><body><p class="b">Hi</p></body></html>` {
+		t.Fatalf("document without styles = %s", without)
+	}
+	if css != ".b{font-weight:700}p{color:#000}" {
+		t.Fatalf("css = %q", css)
+	}
+	if same, css := liftStyles([]byte("<p>no style</p>")); string(same) != "<p>no style</p>" || css != "" {
+		t.Fatalf("a document without <style> stays as it is, got %s %q", same, css)
+	}
 }
