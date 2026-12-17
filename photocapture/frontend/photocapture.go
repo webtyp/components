@@ -164,6 +164,7 @@ func (c *PhotoCapture) Render() *Element {
 // TakePhoto takes one photo of what the video shows now and hands it to PhotoTaken. It does nothing while the
 // camera is not ready, so a press before the camera opens is not an error. A joystick button calls it too.
 func (c *PhotoCapture) TakePhoto() {
+	ReportUserActivity()
 	if c.ready == nil || !c.ready.Get() {
 		return
 	}

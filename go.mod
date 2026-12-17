@@ -6,9 +6,9 @@ require (
 	webtyp.com/buildassets v0.0.1
 	webtyp.com/calendar v0.1.1
 	webtyp.com/css v0.4.44
-	webtyp.com/dom v0.13.44
+	webtyp.com/dom v0.13.46
 	webtyp.com/fmt v1.0.5
-	webtyp.com/gamepad v0.0.3
+	webtyp.com/gamepad v0.0.4
 	webtyp.com/html v0.0.36
 	webtyp.com/icons v0.0.55
 	webtyp.com/image v0.1.30
