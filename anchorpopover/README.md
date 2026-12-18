@@ -39,3 +39,8 @@ does any dropdown; the phone sheet is fixed to the screen and is never clipped.
 ## Parts
 
 `backdrop`, `panel` / `panel-over`, `handle` (phone only), `header`, `title`, `close`, `body`.
+
+## Not done (owner decides when it hurts)
+
+- `selectsearch` and `usermenu` keep their own private backdrop, flyout and open state. Moving them onto the shared recipes is worth it only if it deletes code without changing behaviour.
+- The panel is not in the browser's top layer: a card with `overflow` can clip it. Fixing that needs the Popover API in `dom`.
