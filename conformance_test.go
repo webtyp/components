@@ -46,8 +46,12 @@ import (
 	languagepickerbuildassets "webtyp.com/components/languagepicker/buildassets"
 	"webtyp.com/components/mediaviewer"
 	mediaviewerbuildassets "webtyp.com/components/mediaviewer/buildassets"
+	"webtyp.com/components/anchorpopover"
+	anchorpopoverbuildassets "webtyp.com/components/anchorpopover/buildassets"
 	"webtyp.com/components/modaldialog"
 	modaldialogbuildassets "webtyp.com/components/modaldialog/buildassets"
+	"webtyp.com/components/busybar"
+	busybarbuildassets "webtyp.com/components/busybar/buildassets"
 	"webtyp.com/components/pagedots"
 	pagedotsbuildassets "webtyp.com/components/pagedots/buildassets"
 	"webtyp.com/components/peripheralcheck"
@@ -402,6 +406,7 @@ func TestEveryPackageEmits(t *testing.T) {
 	}{
 		buildAssetsCSS(actionbuttonbuildassets.RenderCSS),
 		buildAssetsCSS(agedatebuildassets.RenderCSS),
+		buildAssetsCSS(anchorpopoverbuildassets.RenderCSS),
 		buildAssetsCSS(assistantpanelbuildassets.RenderCSS),
 		buildAssetsCSS(bubblethreadbuildassets.RenderCSS),
 		buildAssetsCSS(calendarsliderbuildassets.RenderCSS),
@@ -419,6 +424,7 @@ func TestEveryPackageEmits(t *testing.T) {
 		buildAssetsCSS(languagepickerbuildassets.RenderCSS),
 		buildAssetsCSS(mediaviewerbuildassets.RenderCSS),
 		buildAssetsCSS(modaldialogbuildassets.RenderCSS),
+		buildAssetsCSS(busybarbuildassets.RenderCSS),
 		buildAssetsCSS(pagedotsbuildassets.RenderCSS),
 		buildAssetsCSS(peripheralcheckbuildassets.RenderCSS),
 		buildAssetsCSS(photocapturebuildassets.RenderCSS),
@@ -459,6 +465,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		WidgetKind() widget.Kind
 	}{
 		"actionbutton":     &actionbutton.ActionButton{},
+		"anchorpopover":    &anchorpopover.AnchorPopover{},
 		"calendarslider":   calendarslider.New(time.MachineZone()),
 		"contentcard":      &contentcard.ContentCard{},
 		"datatable":        &datatable.DataTable{},
@@ -488,6 +495,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"chipgrid":         &chipgrid.ChipGrid{},
 		"floatbar":         &floatbar.FloatBar{},
 		"footerbutton":     &footerbutton.FooterButton{},
+		"busybar":          &busybar.BusyBar{},
 		"pagedots":         &pagedots.PageDots{},
 		"weekgrid":         &weekgrid.WeekGrid{},
 		"statusbutton":     &statusbutton.StatusButton{},

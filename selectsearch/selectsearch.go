@@ -93,13 +93,6 @@ const (
 // than one screenful is one the user cannot take in at a glance.
 const searchThreshold = 10
 
-// labelChars is the label's budget on one line of the header or an option row: a
-// longer label ends in an ellipsis and keeps its whole text in the title.
-const labelChars = 30
-
-// shortLabel is the label as one line shows it.
-func shortLabel(label string) string { return fmt.Convert(label).Truncate(labelChars).String() }
-
 // SsOption represents a selectable item.
 type SsOption struct {
 	ID          string // unique identifier, returned in OnSelect
@@ -214,6 +207,16 @@ func (c *SelectSearch) SetOptions(options []SsOption) {
 	c.openAtStart()
 }
 
+// Open shows the list now, as if the user had pressed the control. A caller that has just narrowed the choice
+// (picking an area leaves a few professionals to choose from) opens the next control for the user instead of
+// asking for one more click. It does nothing while there are no options: an empty list is not worth showing.
+func (c *SelectSearch) Open() {
+	if len(c.Options) == 0 {
+		return
+	}
+	c.isOpen.Set(true)
+}
+
 // Select sets the current option by ID without firing OnSelect/OnFilterChange.
 // Passing "" clears the visual selection silently (useful when cooperative filters
 // narrow or reset each other without re-triggering callbacks).
@@ -314,7 +317,7 @@ func (c *SelectSearch) Render() *Element {
 	// the header cannot drift from the row it echoes.
 	pickedText := Div().Set(ClsSsText.AsAttr()).
 		Child(Span().Set(ClsSsLabel.AsAttr()).BindAttr("title", c.selectedLabel).
-			BindText(DeriveString(func() string { return shortLabel(c.selectedLabel.Get()) }))).
+			BindText(c.selectedLabel)).
 		Child(Show(hasSublabel, func() *Element { return Span().Set(ClsSsSublabel.AsAttr()).BindText(c.selectedSublabel) }))
 
 	showClear := DeriveBool(func() bool { return c.Clearable && c.selectedLabel.Get() != "" })
@@ -393,6 +396,14 @@ func (c *SelectSearch) Render() *Element {
 	// in Go.
 	return Div().Set(ClsSsBox.AsAttr()).
 		BindState(widget.Open, c.isOpen).
+		// A press anywhere else closes the list and still reaches what was pressed, so choosing something else on
+		// the page takes one click, not two. On a phone the backdrop (inside this box) closes the sheet instead.
+		OnPressOutside(func(Event) {
+			if c.isOpen.Get() {
+				c.isOpen.Set(false)
+				c.activeIdx = -1
+			}
+		}).
 		OnKeyDown(func(e KeyEvent) {
 			if c.handleKey(e.Key()) {
 				e.PreventDefault()
@@ -531,7 +542,7 @@ func (c *SelectSearch) buildRows(term string) []*Element {
 		// the name, not a sibling beside it, which is why it is its own Grow()
 		// column instead of two more spans loose in the row's own Row().
 		text := Div().Set(ClsSsText.AsAttr()).
-			Child(Span().Set(ClsSsLabel.AsAttr()).Attr("title", opt.Label).Text(shortLabel(opt.Label)))
+			Child(Span().Set(ClsSsLabel.AsAttr()).Attr("title", opt.Label).Text(opt.Label))
 		if opt.Sublabel != "" {
 			text.Child(Span().Set(ClsSsSublabel.AsAttr()).Text(opt.Sublabel))
 		}

@@ -6,7 +6,7 @@ require (
 	webtyp.com/buildassets v0.0.1
 	webtyp.com/calendar v0.1.1
 	webtyp.com/css v0.4.44
-	webtyp.com/dom v0.13.47
+	webtyp.com/dom v0.13.48
 	webtyp.com/fmt v1.0.5
 	webtyp.com/gamepad v0.0.4
 	webtyp.com/html v0.0.36
@@ -22,7 +22,7 @@ require (
 	webtyp.com/svg v0.3.46
 	webtyp.com/time v0.6.8
 	webtyp.com/widget v0.6.61
-	webtyp.com/widgetstyle v0.0.11
+	webtyp.com/widgetstyle v0.0.12
 )
 
 require (

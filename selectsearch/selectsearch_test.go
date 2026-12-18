@@ -390,3 +390,18 @@ func TestSelectSearch_MaxVisibleAndOnCreate(t *testing.T) {
 		t.Fatal("OnCreate must close dropdown")
 	}
 }
+
+// Open shows the list for a caller that has just narrowed the choice; with nothing to show it stays closed.
+func TestOpenShowsTheListOnlyWhenThereAreOptions(t *testing.T) {
+	c := &SelectSearch{}
+	c.Init(nil)
+	c.Open()
+	if c.isOpen.Get() {
+		t.Fatal("no options: must stay closed")
+	}
+	c.SetOptions([]SsOption{{ID: "1", Label: "Apple"}})
+	c.Open()
+	if !c.isOpen.Get() {
+		t.Fatal("with options: must open")
+	}
+}

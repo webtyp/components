@@ -55,7 +55,7 @@ func sheet() *widgetstyle.Sheet {
 	// under the last row with nothing after it to separate — a list that reads
 	// as cut off rather than as ended.
 	listgap.Apply(s, selectsearch.PartOptions)
-	s.Part(selectsearch.PartOptions, widgetstyle.Stack(widgetstyle.SpaceNone), widgetstyle.DividerBetween())
+	s.Part(selectsearch.PartOptions, widgetstyle.Stack(widgetstyle.SpaceNone), widgetstyle.DividerBetween(), widgetstyle.ScrollCue())
 	s.On(css.Mobile, selectsearch.PartOptions, listgap.MobileOpts()...)
 	s.On(css.Mobile, selectsearch.PartOptions, widgetstyle.Stack(widgetstyle.SpaceNone))
 	return s.
@@ -104,7 +104,7 @@ func sheet() *widgetstyle.Sheet {
 			widgetstyle.Round(widgetstyle.RadiusMd),
 			widgetstyle.Pad(widgetstyle.Space1),
 			widgetstyle.HideOverflow(),
-			widgetstyle.Capped(widgetstyle.ExtentMost),
+			widgetstyle.Capped(widgetstyle.ExtentHalf),
 			widgetstyle.Raise(widgetstyle.Popover),
 			widgetstyle.Flyout(widgetstyle.SideStart),
 			widgetstyle.Width(widgetstyle.Full),
@@ -115,7 +115,17 @@ func sheet() *widgetstyle.Sheet {
 			widgetstyle.Backdrop(widgetstyle.Viewport),
 		).
 		On(css.Mobile, selectsearch.PartBackdrop,
-			widgetstyle.Veil(),
+			widgetstyle.SharpVeil(),
+		).
+		// Tablet and desktop have no backdrop to press: it would swallow the press that should reach the page
+		// (the Box closes the list on a press outside instead).
+		On(css.Tablet, selectsearch.PartBackdrop, widgetstyle.Hide()).
+		On(css.Desktop, selectsearch.PartBackdrop, widgetstyle.Hide()).
+		// Phone: the list is a sheet resting on the bottom edge. Hanging under its control it would run off the
+		// screen whenever the control sits low; the sheet is bounded by the viewport, not by where the control is.
+		On(css.Mobile, selectsearch.PartDropdown,
+			widgetstyle.BottomSheet(widgetstyle.MotionBase),
+			widgetstyle.Capped(widgetstyle.ExtentMost),
 		).
 		// SpaceNone, not Space2: the gap between the icon and the content comes
 		// from PartHeaderBody's own left padding below, same as searchbar's
@@ -264,8 +274,11 @@ func sheet() *widgetstyle.Sheet {
 		// without feeling slow. `all` also covers the colour flip, which is
 		// the point. The DSL silences it under prefers-reduced-motion on its
 		// own — hasMotion is what emitReducedMotion scans for.
+		// OneLine: a Row wraps by default, and a long label pushed the badge under the text. The text column gives way
+		// (it wraps inside itself); the badge keeps its place at the trailing edge whatever the label's length.
 		Part(selectsearch.PartOption,
 			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.OneLine(),
 			widgetstyle.KeepSize(),
 			widgetstyle.ControlBox(),
 			widgetstyle.As(widgetstyle.Bare),

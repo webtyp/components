@@ -28,10 +28,12 @@ func RenderCSS() *css.Stylesheet {
 			widgetstyle.CenterContent(),
 			widgetstyle.Pad(widgetstyle.Space4),
 		).
-		Part(modaldialog.PartPanel, append(panelLook(), widgetstyle.Width(widgetstyle.Content))...).
+		// Capped + the body's Scroll() are a PAIR (see Capped): without a ceiling the panel grew past the screen, the body
+		// never overflowed, and the whole dialog scrolled with its header cut off. ExtentNear leaves a margin of screen.
+		Part(modaldialog.PartPanel, append(panelLook(), widgetstyle.Width(widgetstyle.Content), widgetstyle.Capped(widgetstyle.ExtentNear))...).
 		// FillsScreen: the same panel over most of the screen, never taller than it: the header with its × stays in
 		// view and the body scrolls inside.
-		Part(modaldialog.PartPanelFull, append(panelLook(), widgetstyle.Width(widgetstyle.Most), widgetstyle.Fill())...).
+		Part(modaldialog.PartPanelFull, append(panelLook(), widgetstyle.Width(widgetstyle.Most), widgetstyle.Fill(), widgetstyle.Capped(widgetstyle.ExtentNear))...).
 		Part(modaldialog.PartHeader,
 			widgetstyle.Row(widgetstyle.Space2),
 			widgetstyle.OneLine(),

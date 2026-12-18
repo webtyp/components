@@ -76,6 +76,18 @@ Satisfies `widget.Filterable` for `crudview` filter integration.
 
 ---
 
+## [BusyBar](../busybar/README.md) — ✅ Slot-ready
+The app's one waiting indicator: a thin stripe along the top edge of the screen while requests are in flight. It shows after 150 ms of waiting and leaves the moment the wait ends; fed by `rpc.WatchInFlight`.
+[Detailed Documentation →](../busybar/README.md)
+
+---
+
+## [AnchorPopover](../anchorpopover/README.md) — ✅ Slot-ready
+A panel that opens from a control and shows where it came from: anchored under the control on a desktop (the page stays sharp), a bottom sheet on a phone. For what is consulted from a control; a dialog that must be answered is ModalDialog.
+[Detailed Documentation →](../anchorpopover/README.md)
+
+---
+
 ## [ModalDialog](../modaldialog/README.md) — ✅ Slot-ready
 Centered modal overlay with backdrop and close button. Named for its specific
 style (centered/backdrop) so other dialog styles (e.g. a drawer or a confirm
