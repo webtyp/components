@@ -14,6 +14,7 @@ import (
 	"webtyp.com/icons/pencil"
 	"webtyp.com/icons/selectall"
 	"webtyp.com/icons/trash"
+	"webtyp.com/svg"
 	"webtyp.com/widget"
 )
 
@@ -50,6 +51,16 @@ type Mode struct {
 	// when none is selected, and "k / N" while multi-selection mode is active.
 	Selected *SignalString
 
+	// Mark is the glyph a marked row wears when the danger tone is off. The zero
+	// value is the pencil (bulk edit); a host whose action is not an edit sets
+	// its own, e.g. calendar.Ref for "move to another day". The host's IconSvg()
+	// must ship the glyph's Def().
+	Mark svg.Icon
+
+	// Selectable optionally says which rows can be marked. The list still SHOWS (and counts, as the total) the rest —
+	// a finished reservation is on the day's list but cannot be moved — and "select all" skips them. Nil: every row.
+	Selectable func(id string) bool
+
 	// OnChange fires after every toggle with the current count, so a host can
 	// label its commit button ("🗑 3") and disable it at zero.
 	OnChange func(n int)
@@ -59,6 +70,28 @@ func (m *Mode) ensure() {
 	if m.on == nil {
 		m.on = NewBool(false)
 	}
+}
+
+// canMark reports whether a row may be marked.
+func (m *Mode) canMark(id string) bool { return m.Selectable == nil || m.Selectable(id) }
+
+// markable counts the rows of ids that may be marked: "all marked" means all of THESE.
+func (m *Mode) markable(ids []string) int {
+	n := 0
+	for _, id := range ids {
+		if m.canMark(id) {
+			n++
+		}
+	}
+	return n
+}
+
+// mark is the glyph of a marked row outside the danger tone.
+func (m *Mode) mark() svg.Icon {
+	if m.Mark == "" {
+		return pencil.Ref
+	}
+	return m.Mark
 }
 
 // On reports the signal a component binds its root state to, so the stylesheet
@@ -117,6 +150,9 @@ func (m *Mode) SetOn(on bool) {
 // Toggle marks or unmarks one id and fires OnChange.
 func (m *Mode) Toggle(id string) {
 	m.ensure()
+	if !m.canMark(id) {
+		return
+	}
 	found := -1
 	for i, c := range m.checked {
 		if c == id {
@@ -145,7 +181,12 @@ func (m *Mode) Toggle(id string) {
 // count. This is the master check's "select all" action.
 func (m *Mode) CheckAll(ids []string) {
 	m.ensure()
-	m.checked = append([]string(nil), ids...)
+	m.checked = nil
+	for _, id := range ids {
+		if m.canMark(id) {
+			m.checked = append(m.checked, id)
+		}
+	}
 	m.Changed().Toggle()
 	if m.OnChange != nil {
 		m.OnChange(len(m.checked))
@@ -247,7 +288,7 @@ func RowOf(m *Mode, id string, name widget.Name) Row {
 		BindState(widget.Selected, edit).
 		BindState(widget.Invalid, danger).
 		Child(trash.Ref.Render(string(name.Class(PartSelCheckTrash)))).
-		Child(pencil.Ref.Render(string(name.Class(PartSelCheckPencil))))
+		Child(m.mark().Render(string(name.Class(PartSelCheckPencil))))
 	return Row{Check: check, Edit: edit, Danger: danger}
 }
 
@@ -282,10 +323,17 @@ func RowOf(m *Mode, id string, name widget.Name) Row {
 // ids returns the current rows in render order; the count is its length.
 // name is the host's WidgetName().
 func Header(m *Mode, ids func() []string, name widget.Name) *Element {
+	return HeaderWithLead(m, ids, name, nil)
+}
+
+// HeaderWithLead is Header with a host control on the leading edge in place of the empty spacer — a (i) that says
+// what to do in the current state, say. The control must take the box's footprint (IconMd) so the count stays centred.
+// A nil lead is the plain spacer.
+func HeaderWithLead(m *Mode, ids func() []string, name widget.Name, lead Component) *Element {
 	allChecked := DeriveBool(func() bool {
 		_ = m.Changed().Get()
 		n := m.Count()
-		return n > 0 && n == len(ids())
+		return n > 0 && n == m.markable(ids())
 	})
 
 	box := html.Span().Set(name.Class(PartSelAll).AsAttr()).
@@ -302,7 +350,7 @@ func Header(m *Mode, ids func() []string, name widget.Name) *Element {
 		Child(selectall.Ref.Render(string(name.Class(PartSelAllIcon))))
 
 	box.OnClick(func(Event) {
-		if n := m.Count(); n > 0 && n == len(ids()) {
+		if n := m.Count(); n > 0 && n == m.markable(ids()) {
 			m.Clear()
 			return
 		}
@@ -333,10 +381,13 @@ func Header(m *Mode, ids func() []string, name widget.Name) *Element {
 	// Balances the box's footprint on the leading edge — no click handler,
 	// no text — so the count centers in the whole strip, not in whatever is
 	// left once the box claims the trailing edge.
-	spacer := html.Span().Set(name.Class(PartSelSpacer).AsAttr())
+	var first Component = html.Span().Set(name.Class(PartSelSpacer).AsAttr())
+	if lead != nil {
+		first = lead
+	}
 
 	return html.Span().Set(name.Class(PartSelHeader).AsAttr()).
-		Child(spacer).
+		Child(first).
 		Child(count).
 		Child(box)
 }

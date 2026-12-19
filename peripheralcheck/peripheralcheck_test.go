@@ -1,17 +1,19 @@
-package frontend_test
+//go:build wasm
+
+package peripheralcheck_test
 
 import (
 	"syscall/js"
+	"os"
 	"testing"
 	"time"
 
 	"webtyp.com/components/peripheralcheck"
-	"webtyp.com/components/peripheralcheck/frontend"
 	"webtyp.com/components/photocapture"
 	"webtyp.com/components/thumbstrip"
 	"webtyp.com/dom"
 	"webtyp.com/dom/domtest"
-	mediafrontend "webtyp.com/media/frontend"
+	"webtyp.com/media"
 	"webtyp.com/widget"
 )
 
@@ -90,7 +92,7 @@ func TestPeripheralCheck_EachDeviceSaysWhetherItIsThere(t *testing.T) {
 	noCamera(t)
 	gamepads(t, -1)
 	domtest.Mount(t, "app")
-	if err := dom.Render("app", &frontend.PeripheralCheck{}); err != nil {
+	if err := dom.Render("app", &peripheralcheck.PeripheralCheck{}); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	waitText(t, card("Camera", peripheralcheck.PartState), "Not found")
@@ -109,7 +111,7 @@ func TestPeripheralCheck_EachDeviceSaysWhetherItIsThere(t *testing.T) {
 func TestPeripheralCheck_JoystickPressesCountOnItsCard(t *testing.T) {
 	gamepads(t, 2)
 	domtest.Mount(t, "app")
-	if err := dom.Render("app", &frontend.PeripheralCheck{}); err != nil {
+	if err := dom.Render("app", &peripheralcheck.PeripheralCheck{}); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	waitText(t, card("Joystick", peripheralcheck.PartCount), "1")
@@ -135,10 +137,10 @@ func TestPeripheralCheck_PhotosCountAndShowTheLastLarge(t *testing.T) {
 	})
 	t.Cleanup(func() { md.Set("getUserMedia", oldAsk); md.Set("enumerateDevices", oldList); noDevices.Release() })
 	md.Set("enumerateDevices", noDevices) // the test browser lists a camera it cannot open: here it has none
-	mediafrontend.SimulateCamera()
+	media.SimulateCamera()
 
 	domtest.Mount(t, "app")
-	if err := dom.Render("app", &frontend.PeripheralCheck{}); err != nil {
+	if err := dom.Render("app", &peripheralcheck.PeripheralCheck{}); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	waitText(t, card("Camera", peripheralcheck.PartState), "Live · 1280 × 720")
@@ -169,4 +171,11 @@ func TestPeripheralCheck_PhotosCountAndShowTheLastLarge(t *testing.T) {
 	if src := last.GetAttr("src"); src == "" || src != tile.GetAttr("src") {
 		t.Errorf("large photo = %q, want the newest, first in the strip (%q)", src, tile.GetAttr("src"))
 	}
+}
+
+func TestMain(m *testing.M) {
+	code := m.Run()
+	dom.Render("app", dom.NewElement("div"))
+	time.Sleep(30 * time.Millisecond)
+	os.Exit(code)
 }

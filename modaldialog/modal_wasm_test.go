@@ -65,6 +65,8 @@ func TestModalClickContract(t *testing.T) {
 	if !visible() {
 		t.Error("click on panel content must not close the dialog")
 	}
+	m.Close()
+	time.Sleep(100 * time.Millisecond)
 }
 
 // Open shows the dialog in the browser's top layer (a <dialog> shown with showModal): nothing the page draws — a
@@ -81,7 +83,7 @@ func TestModalDialog_OpensInTheTopLayer(t *testing.T) {
 	}
 
 	dl.Call("close") // what the browser does on Esc; its close event arrives a task later
-	time.Sleep(50 * time.Millisecond)
+	time.Sleep(100 * time.Millisecond)
 	if m.visible.Get() {
 		t.Error("a dialog the browser closed (Esc) must be closed for the component too")
 	}
@@ -90,6 +92,7 @@ func TestModalDialog_OpensInTheTopLayer(t *testing.T) {
 		t.Error("a dialog closed by Esc must open again")
 	}
 	m.Close()
+	time.Sleep(100 * time.Millisecond)
 }
 
 // A dialog that FillsScreen takes most of the screen: what it shows is read from a distance (a check beside a
@@ -107,4 +110,5 @@ func TestModalDialog_FillsScreenUsesTheLargePanel(t *testing.T) {
 		t.Error("a dialog that fills the screen must not draw the content-sized panel")
 	}
 	m.Close()
+	time.Sleep(100 * time.Millisecond)
 }

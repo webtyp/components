@@ -25,7 +25,7 @@ flowchart TD
 
 Some concepts are shared between leaf components and cannot be re-declared
 per widget or the copies drift. `listgap` (list scroll gutter) and
-`listselect` (multi-selection mode) are such lego packages: a widget imports
+`listselect` (multi-selection mode) and `crudfooter` (the [🗑][＋/↺][✏][✔] footer of a record screen) are such lego packages: a widget imports
 and assembles them; the piece owns the DOM and the skin.
 
 - `listselect` owns **the selection chrome**, not just the mode state: the

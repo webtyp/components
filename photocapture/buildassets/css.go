@@ -14,7 +14,7 @@ import (
 // in the selection colour once one is, with no box around it. Its help and the errors are small text under the
 // picture; the status line is for screen readers only.
 func RenderCSS() *css.Stylesheet {
-	return widgetstyle.For(photocapture.Identity{}).
+	return widgetstyle.For(&photocapture.PhotoCapture{}).
 		Root(widgetstyle.Stack(widgetstyle.Space2)).
 		Part(photocapture.PartStage, widgetstyle.Anchor(), widgetstyle.MediaBox(widgetstyle.Aspect4x3),
 			widgetstyle.Width(widgetstyle.Full), widgetstyle.Capped(widgetstyle.ExtentHalf), widgetstyle.CenterSelf()).

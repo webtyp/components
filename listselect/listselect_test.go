@@ -3,9 +3,12 @@
 package listselect_test
 
 import (
+	"strings"
 	"testing"
 
 	"webtyp.com/components/listselect"
+	"webtyp.com/html"
+	"webtyp.com/icons/calendar"
 )
 
 func TestZeroValueIsNormalMode(t *testing.T) {
@@ -171,5 +174,44 @@ func TestCheckAllFiresOnChangeWithTotal(t *testing.T) {
 	m.Clear()
 	if last != 0 {
 		t.Errorf("OnChange after Clear got %d, want 0", last)
+	}
+}
+
+func TestMarkDefaultsToPencilAndHostCanChangeIt(t *testing.T) {
+	var m listselect.Mode
+	row := listselect.RowOf(&m, "1", "demo")
+	if got := row.Check.String(); !strings.Contains(got, `#pencil`) {
+		t.Errorf("default mark must be the pencil, got %s", got)
+	}
+	m = listselect.Mode{Mark: calendar.Ref}
+	row = listselect.RowOf(&m, "1", "demo")
+	if got := row.Check.String(); !strings.Contains(got, `#calendar`) || strings.Contains(got, `#pencil`) {
+		t.Errorf("host mark must replace the pencil, got %s", got)
+	}
+}
+
+func TestHeaderWithLeadPutsTheHostControlFirst(t *testing.T) {
+	var m listselect.Mode
+	lead := html.Button().Attr("name", "lead-info")
+	out := listselect.HeaderWithLead(&m, func() []string { return nil }, "host", lead).String()
+	i, c := strings.Index(out, "lead-info"), strings.Index(out, "host__sel-count")
+	if i < 0 || c < 0 || i > c {
+		t.Errorf("the lead must come before the count:\n%s", out)
+	}
+	if strings.Contains(out, "sel-spacer") {
+		t.Errorf("a lead replaces the spacer:\n%s", out)
+	}
+}
+
+func TestSelectableSkipsRowsThatCannotBeMarked(t *testing.T) {
+	m := listselect.Mode{Selectable: func(id string) bool { return id != "done" }}
+	m.SetOn(true)
+	m.Toggle("done")
+	if m.Count() != 0 {
+		t.Error("a row that is not selectable must not be marked by a tap")
+	}
+	m.CheckAll([]string{"a", "done", "b"})
+	if m.Count() != 2 || m.IsChecked("done") {
+		t.Errorf("select all must skip the rows that cannot be marked, got %d", m.Count())
 	}
 }

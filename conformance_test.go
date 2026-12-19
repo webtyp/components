@@ -18,9 +18,13 @@ import (
 	actionbuttonbuildassets "webtyp.com/components/actionbutton/buildassets"
 	"webtyp.com/components/agedate"
 	agedatebuildassets "webtyp.com/components/agedate/buildassets"
+	"webtyp.com/components/anchorpopover"
+	anchorpopoverbuildassets "webtyp.com/components/anchorpopover/buildassets"
 	"webtyp.com/components/assistantpanel"
 	assistantpanelbuildassets "webtyp.com/components/assistantpanel/buildassets"
 	bubblethreadbuildassets "webtyp.com/components/bubblethread/buildassets"
+	"webtyp.com/components/busybar"
+	busybarbuildassets "webtyp.com/components/busybar/buildassets"
 	"webtyp.com/components/calendarslider"
 	calendarsliderbuildassets "webtyp.com/components/calendarslider/buildassets"
 	"webtyp.com/components/cellgrid"
@@ -46,12 +50,8 @@ import (
 	languagepickerbuildassets "webtyp.com/components/languagepicker/buildassets"
 	"webtyp.com/components/mediaviewer"
 	mediaviewerbuildassets "webtyp.com/components/mediaviewer/buildassets"
-	"webtyp.com/components/anchorpopover"
-	anchorpopoverbuildassets "webtyp.com/components/anchorpopover/buildassets"
 	"webtyp.com/components/modaldialog"
 	modaldialogbuildassets "webtyp.com/components/modaldialog/buildassets"
-	"webtyp.com/components/busybar"
-	busybarbuildassets "webtyp.com/components/busybar/buildassets"
 	"webtyp.com/components/pagedots"
 	pagedotsbuildassets "webtyp.com/components/pagedots/buildassets"
 	"webtyp.com/components/peripheralcheck"
@@ -255,8 +255,8 @@ func TestConformance(t *testing.T) {
 			}
 		}
 
-		// Check css.go structure for full components (excluding helper packages like listgap or listselect)
-		if strings.HasSuffix(path, "css.go") && !strings.Contains(path, "listgap") && !strings.Contains(path, "listselect") {
+		// Check css.go structure for full components (excluding helper packages like listgap, listselect or crudfooter)
+		if strings.HasSuffix(path, "css.go") && !strings.Contains(path, "listgap") && !strings.Contains(path, "listselect") && !strings.Contains(path, "crudfooter") {
 			var hasStyleMethod bool
 			var renderCSSCount int
 			for _, decl := range node.Decls {
@@ -473,8 +473,8 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"infobar":          &infobar.InfoBar{},
 		"mediaviewer":      &mediaviewer.MediaViewer{},
 		"modaldialog":      &modaldialog.ModalDialog{},
-		"peripheralcheck":  peripheralcheck.Identity{},
-		"photocapture":     photocapture.Identity{},
+		"peripheralcheck":  &peripheralcheck.PeripheralCheck{},
+		"photocapture":     &photocapture.PhotoCapture{},
 		"scheduleeditor":   &scheduleeditor.ScheduleEditor{Zone: time.MachineZone()},
 		"searchbar":        &searchbar.SearchBar{},
 		"selectsearch":     &selectsearch.SelectSearch{},

@@ -17,7 +17,7 @@ opening it again starts from zero.
 check := &modaldialog.ModalDialog{ // webtyp.com/components/modaldialog
 	Title:       "Peripherals",
 	FillsScreen: true,
-	Content:     &frontend.PeripheralCheck{}, // webtyp.com/components/peripheralcheck/frontend
+	Content:     &peripheralcheck.PeripheralCheck{}, // webtyp.com/components/peripheralcheck
 }
 check.Open()
 ```

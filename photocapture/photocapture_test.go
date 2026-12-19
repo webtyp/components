@@ -1,15 +1,17 @@
-package frontend_test
+//go:build wasm
+
+package photocapture_test
 
 import (
 	"syscall/js"
+	"os"
 	"testing"
 	"time"
 
 	"webtyp.com/components/photocapture"
-	"webtyp.com/components/photocapture/frontend"
 	"webtyp.com/dom"
 	"webtyp.com/dom/domtest"
-	mediafrontend "webtyp.com/media/frontend"
+	"webtyp.com/media"
 	"webtyp.com/widget"
 )
 
@@ -23,7 +25,7 @@ func sel(p widget.Part) string {
 func TestPhotoCapture_ShutterWaitsForTheCamera(t *testing.T) {
 	domtest.Mount(t, "app")
 	taken := 0
-	c := &frontend.PhotoCapture{PhotoTaken: func([]byte) { taken++ }}
+	c := &photocapture.PhotoCapture{PhotoTaken: func([]byte) { taken++ }}
 	if err := dom.Render("app", c); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
@@ -45,7 +47,7 @@ func TestPhotoCapture_ShutterWaitsForTheCamera(t *testing.T) {
 func TestPhotoCapture_CloseInTheCornerCallsClose(t *testing.T) {
 	domtest.Mount(t, "app")
 	closed := 0
-	c := &frontend.PhotoCapture{Close: func() { closed++ }}
+	c := &photocapture.PhotoCapture{Close: func() { closed++ }}
 	if err := dom.Render("app", c); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
@@ -60,7 +62,7 @@ func TestPhotoCapture_CloseInTheCornerCallsClose(t *testing.T) {
 
 func TestPhotoCapture_StatusIsAnnounced(t *testing.T) {
 	domtest.Mount(t, "app")
-	c := &frontend.PhotoCapture{}
+	c := &photocapture.PhotoCapture{}
 	if err := dom.Render("app", c); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
@@ -76,7 +78,7 @@ func TestPhotoCapture_StatusIsAnnounced(t *testing.T) {
 // A caller that closes the camera by itself passes no Close: no ✕.
 func TestPhotoCapture_NoCloseWithoutClose(t *testing.T) {
 	domtest.Mount(t, "app")
-	if err := dom.Render("app", &frontend.PhotoCapture{}); err != nil {
+	if err := dom.Render("app", &photocapture.PhotoCapture{}); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	if _, ok := domtest.Query(sel(photocapture.PartClose)); ok {
@@ -87,7 +89,7 @@ func TestPhotoCapture_NoCloseWithoutClose(t *testing.T) {
 // With no joystick the glyph is grey and tapping it says how to turn one on; a second tap hides the text.
 func TestPhotoCapture_JoystickGlyphExplainsItselfWhenTapped(t *testing.T) {
 	domtest.Mount(t, "app")
-	if err := dom.Render("app", &frontend.PhotoCapture{}); err != nil {
+	if err := dom.Render("app", &photocapture.PhotoCapture{}); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	glyph, ok := domtest.Query(sel(photocapture.PartJoystick))
@@ -128,7 +130,7 @@ func TestPhotoCapture_PressedJoystickTurnsTheGlyphOn(t *testing.T) {
 	defer func() { nav.Set("getGamepads", old); pads.Release() }()
 
 	domtest.Mount(t, "app")
-	if err := dom.Render("app", &frontend.PhotoCapture{}); err != nil {
+	if err := dom.Render("app", &photocapture.PhotoCapture{}); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	glyph, _ := domtest.Query(sel(photocapture.PartJoystick))
@@ -161,7 +163,7 @@ func TestPhotoCapture_JoystickPressedNamesTheButton(t *testing.T) {
 
 	domtest.Mount(t, "app")
 	pressed := -1
-	if err := dom.Render("app", &frontend.PhotoCapture{JoystickPressed: func(button int) { pressed = button }}); err != nil {
+	if err := dom.Render("app", &photocapture.PhotoCapture{JoystickPressed: func(button int) { pressed = button }}); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	for wait := 0; wait < 100 && pressed < 0; wait++ {
@@ -181,7 +183,7 @@ func TestPhotoCapture_CameraChangedTellsWhetherItWorks(t *testing.T) {
 	render := func() (report, bool) {
 		domtest.Mount(t, "app")
 		got := make(chan report, 1)
-		c := &frontend.PhotoCapture{CameraChanged: func(live bool, width, height int) { got <- report{live, width, height} }}
+		c := &photocapture.PhotoCapture{CameraChanged: func(live bool, width, height int) { got <- report{live, width, height} }}
 		if err := dom.Render("app", c); err != nil {
 			t.Fatalf("Render: %v", err)
 		}
@@ -192,8 +194,8 @@ func TestPhotoCapture_CameraChangedTellsWhetherItWorks(t *testing.T) {
 			return report{}, false
 		}
 	}
-	media := js.Global().Get("navigator").Get("mediaDevices")
-	oldAsk, oldList := media.Get("getUserMedia"), media.Get("enumerateDevices")
+	mediaDevs := js.Global().Get("navigator").Get("mediaDevices")
+	oldAsk, oldList := mediaDevs.Get("getUserMedia"), mediaDevs.Get("enumerateDevices")
 	noDevices := js.FuncOf(func(js.Value, []js.Value) any {
 		return js.Global().Get("Promise").Call("resolve", js.Global().Get("Array").New())
 	})
@@ -201,20 +203,20 @@ func TestPhotoCapture_CameraChangedTellsWhetherItWorks(t *testing.T) {
 		return js.Global().Get("Promise").Call("reject", js.Global().Get("Error").New("NotFoundError"))
 	})
 	defer func() {
-		media.Set("getUserMedia", oldAsk)
-		media.Set("enumerateDevices", oldList)
+		mediaDevs.Set("getUserMedia", oldAsk)
+		mediaDevs.Set("enumerateDevices", oldList)
 		noDevices.Release()
 		noAsk.Release()
 	}()
-	media.Set("enumerateDevices", noDevices)
-	media.Set("getUserMedia", noAsk)
+	mediaDevs.Set("enumerateDevices", noDevices)
+	mediaDevs.Set("getUserMedia", noAsk)
 	if r, ok := render(); !ok || r != (report{}) {
 		t.Fatalf("without a camera CameraChanged got %+v (called %v), want not live, 0×0", r, ok)
 	}
 
-	media.Set("getUserMedia", oldAsk)
-	media.Set("enumerateDevices", noDevices) // the test browser lists a camera it cannot open: here it has none
-	mediafrontend.SimulateCamera()
+	mediaDevs.Set("getUserMedia", oldAsk)
+	mediaDevs.Set("enumerateDevices", noDevices) // the test browser lists a camera it cannot open: here it has none
+	media.SimulateCamera()
 	if r, ok := render(); !ok || r != (report{true, 1280, 720}) {
 		t.Fatalf("with the simulated camera CameraChanged got %+v (called %v), want live, 1280×720", r, ok)
 	}
@@ -229,7 +231,7 @@ func TestPhotoCapture_JoystickChangedTellsWhenOneIsReady(t *testing.T) {
 
 	domtest.Mount(t, "app")
 	var reports []bool
-	if err := dom.Render("app", &frontend.PhotoCapture{JoystickChanged: func(connected bool) { reports = append(reports, connected) }}); err != nil {
+	if err := dom.Render("app", &photocapture.PhotoCapture{JoystickChanged: func(connected bool) { reports = append(reports, connected) }}); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	if len(reports) != 1 || reports[0] {
@@ -248,4 +250,11 @@ func TestPhotoCapture_JoystickChangedTellsWhenOneIsReady(t *testing.T) {
 	if len(reports) != 2 || !reports[1] {
 		t.Fatalf("JoystickChanged after a press = %v, want [false true]", reports)
 	}
+}
+
+func TestMain(m *testing.M) {
+	code := m.Run()
+	dom.Render("app", dom.NewElement("div"))
+	time.Sleep(30 * time.Millisecond)
+	os.Exit(code)
 }

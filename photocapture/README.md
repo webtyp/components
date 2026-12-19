@@ -12,7 +12,7 @@ it says which, and how to turn one on (the browser shows a gamepad only after on
 ## Usage
 
 ```go
-capture := &frontend.PhotoCapture{ // webtyp.com/components/photocapture/frontend
+capture := &photocapture.PhotoCapture{ // webtyp.com/components/photocapture
 	PhotoTaken: func(photo []byte) { attachments.Add(photo) },
 	Close:      func() { viewer.Close() }, // optional: draws the ✕ in the picture's top-right corner
 	PhotoSize:  media.FullQualityPhoto,    // optional: every pixel the camera gives (default media.SmallerPhoto, ≤ 1920 px)
