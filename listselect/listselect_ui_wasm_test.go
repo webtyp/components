@@ -5,9 +5,9 @@ package listselect_test
 import (
 	"testing"
 
-	"syscall/js"
 	"webtyp.com/components/listselect"
 	. "webtyp.com/dom"
+	"webtyp.com/js"
 	"webtyp.com/widget"
 )
 

@@ -4,9 +4,9 @@ package components_test
 
 import (
 	"strings"
-	"syscall/js"
 	"testing"
 	"time"
+	"webtyp.com/js"
 
 	"webtyp.com/components/composebar"
 	"webtyp.com/components/searchbar"

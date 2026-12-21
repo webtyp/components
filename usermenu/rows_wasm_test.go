@@ -3,8 +3,8 @@
 package usermenu_test
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	"webtyp.com/components/usermenu"
 	"webtyp.com/dom"

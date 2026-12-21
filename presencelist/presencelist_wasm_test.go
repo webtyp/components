@@ -3,8 +3,8 @@
 package presencelist_test
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	"webtyp.com/components/presencelist"
 	. "webtyp.com/dom"

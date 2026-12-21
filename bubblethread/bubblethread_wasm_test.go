@@ -3,8 +3,8 @@
 package bubblethread_test
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	"webtyp.com/components/bubblethread"
 	. "webtyp.com/dom"

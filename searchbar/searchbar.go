@@ -53,6 +53,7 @@ type SearchBar struct {
 
 	onFilter func(term string)
 	onTyping func()
+	input    *Element
 }
 
 // Compile-time proof that the seam is satisfied. Keep this line: if the
@@ -83,6 +84,15 @@ func (s *SearchBar) OnFilterChange(fn func(term string)) { s.onFilter = fn }
 // clear, so a host can say that Enter is what searches.
 func (s *SearchBar) OnFilterTyping(fn func()) { s.onTyping = fn }
 
+// Focus moves keyboard focus to the search input if rendered.
+func (s *SearchBar) Focus() {
+	if s.input != nil {
+		if ref, ok := s.input.Ref(); ok {
+			ref.Focus()
+		}
+	}
+}
+
 func (s *SearchBar) Render() *Element {
 	root := Div().Set(clsSearchBar.AsAttr())
 
@@ -106,6 +116,7 @@ func (s *SearchBar) Render() *Element {
 		Attr("aria-label", lang.Translate(placeholder).String()).
 		Attr("autocomplete", "off").
 		Attr("size", "1")
+	s.input = input
 	input.OnInput(func(e Event) {
 		if s.Live {
 			if s.onFilter != nil {

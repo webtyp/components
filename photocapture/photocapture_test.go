@@ -3,10 +3,10 @@
 package photocapture_test
 
 import (
-	"syscall/js"
 	"os"
 	"testing"
 	"time"
+	"webtyp.com/js"
 
 	"webtyp.com/components/photocapture"
 	"webtyp.com/dom"

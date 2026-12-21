@@ -337,6 +337,8 @@ func sheet() *widgetstyle.Sheet {
 		When(widget.Disabled, selectsearch.PartOption, widgetstyle.As(widgetstyle.Inactive)).
 		Cue(widget.Hover, selectsearch.PartOption, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone)).
 		Cue(widget.Focus, selectsearch.PartOption, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone)).
+		// El borde de foco envuelve todo el header (ícono + input) en modo SearchFirst.
+		Cue(widget.FocusWithin, selectsearch.PartHeader, widgetstyle.As(widgetstyle.AccentOutline)).
 		Cue(widget.Press, selectsearch.PartOption, widgetstyle.As(widgetstyle.Accent), widgetstyle.Round(widgetstyle.RadiusNone)).
 		Cue(widget.Hover, selectsearch.PartCreate, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone)).
 		Cue(widget.Focus, selectsearch.PartCreate, widgetstyle.As(widgetstyle.AccentWash), widgetstyle.Round(widgetstyle.RadiusNone))

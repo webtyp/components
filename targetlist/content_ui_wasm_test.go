@@ -3,8 +3,8 @@
 package targetlist_test
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	"webtyp.com/components/targetlist"
 	. "webtyp.com/dom"

@@ -3,8 +3,8 @@
 package mediaviewer
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	"webtyp.com/dom"
 )

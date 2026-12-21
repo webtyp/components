@@ -3,8 +3,8 @@
 package composebar_test
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	"webtyp.com/components/composebar"
 	. "webtyp.com/dom"

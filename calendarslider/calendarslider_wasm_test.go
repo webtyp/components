@@ -5,8 +5,8 @@ package calendarslider
 import (
 	"testing"
 
-	"syscall/js"
 	. "webtyp.com/dom"
+	"webtyp.com/js"
 	"webtyp.com/time"
 	"webtyp.com/widget"
 )

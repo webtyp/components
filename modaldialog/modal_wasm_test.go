@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"syscall/js"
 	. "webtyp.com/dom"
+	"webtyp.com/js"
 )
 
 func TestMain(m *testing.M) {

@@ -5,9 +5,9 @@ package targetlist_test
 import (
 	"testing"
 
-	"syscall/js"
 	"webtyp.com/components/targetlist"
 	. "webtyp.com/dom"
+	"webtyp.com/js"
 )
 
 func TestMain(m *testing.M) {

@@ -3,8 +3,8 @@
 package targetdate_test
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 	"webtyp.com/time"
 
 	"webtyp.com/components/targetdate"

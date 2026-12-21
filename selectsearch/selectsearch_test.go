@@ -11,8 +11,7 @@ import (
 	"webtyp.com/widget"
 )
 
-var (
-)
+var ()
 
 func TestSelectSearch_Render(t *testing.T) {
 	c := &SelectSearch{
@@ -403,5 +402,47 @@ func TestOpenShowsTheListOnlyWhenThereAreOptions(t *testing.T) {
 	c.Open()
 	if !c.isOpen.Get() {
 		t.Fatal("with options: must open")
+	}
+}
+
+func TestSetOptionsClearsStaleQueryAndClosesWhenEmpty(t *testing.T) {
+	c := &SelectSearch{Options: []SsOption{{ID: "1", Label: "Jeronimo"}}}
+	c.Init(nil)
+	c.query.Set("je")
+	c.Open()
+
+	// Replacing options (e.g. cooperative filter change) must clear the stale query
+	// so the new list is not filtered out, and keep all new rows visible.
+	c.SetOptions([]SsOption{{ID: "2", Label: "Ana"}, {ID: "3", Label: "Luis"}})
+	if c.query.Get() != "" {
+		t.Fatalf("expected query cleared after SetOptions, got %q", c.query.Get())
+	}
+	if got := len(c.rows.Get()); got != 2 {
+		t.Fatalf("expected 2 rows after SetOptions, got %d", got)
+	}
+
+	// Clearing options while open must close the dropdown instead of showing an empty pill.
+	c.SetOptions(nil)
+	if c.isOpen.Get() {
+		t.Fatal("empty options: must close dropdown")
+	}
+}
+
+func TestSearchFirstEnterTriggersFilterAndSetOptionsOpens(t *testing.T) {
+	c := &SelectSearch{SearchFirst: true, Clearable: true}
+	c.Init(nil)
+	var gotTerm string
+	c.OnFilterChange(func(term string) { gotTerm = term })
+
+	c.query.Set("carla")
+	if !c.handleKey(dom.KeyEnter) {
+		t.Fatal("Enter in SearchFirst with query must be handled")
+	}
+	if gotTerm != "carla" {
+		t.Fatalf("expected filter term %q, got %q", "carla", gotTerm)
+	}
+	c.SetOptions([]SsOption{{ID: "p1", Label: "Carla Andrea"}})
+	if !c.isOpen.Get() {
+		t.Fatal("SetOptions with results in SearchFirst must open dropdown")
 	}
 }

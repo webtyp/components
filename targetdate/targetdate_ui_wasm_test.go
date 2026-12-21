@@ -6,9 +6,9 @@ import (
 	"testing"
 	"webtyp.com/time"
 
-	"syscall/js"
 	"webtyp.com/components/targetdate"
 	. "webtyp.com/dom"
+	"webtyp.com/js"
 )
 
 func TestMain(m *testing.M) {

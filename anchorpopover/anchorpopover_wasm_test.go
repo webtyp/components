@@ -5,9 +5,9 @@ package anchorpopover
 import (
 	"testing"
 
-	"syscall/js"
 	. "webtyp.com/dom"
 	. "webtyp.com/html"
+	"webtyp.com/js"
 )
 
 func TestMain(m *testing.M) {

@@ -19,11 +19,12 @@ func RenderCSS() *css.Stylesheet {
 			widgetstyle.Fill(),
 			widgetstyle.As(widgetstyle.Secondary),
 		).
-		// One thin row over the picture, with no box of its own: the name, then the tools as bare glyphs.
+		// Floating tools in the top-right corner inside the viewer, above the document, taking no vertical space.
 		Part(mediaviewer.PartHeader,
+			widgetstyle.Docked(widgetstyle.Parent, widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.Space2),
+			widgetstyle.Glyph(widgetstyle.Inverse),
 			widgetstyle.Row(widgetstyle.Space2),
 			widgetstyle.OneLine(),
-			widgetstyle.PadInline(widgetstyle.Space1),
 			widgetstyle.KeepSize(),
 		).
 		Part(mediaviewer.PartTitle,
@@ -93,7 +94,7 @@ func RenderCSS() *css.Stylesheet {
 			widgetstyle.Button(widgetstyle.Primary),
 		).
 		Part(mediaviewer.PartEmpty,
-			widgetstyle.Glyph(widgetstyle.Subtle),
+			widgetstyle.Glyph(widgetstyle.Inverse),
 			widgetstyle.FontSize(widgetstyle.TextSm),
 			widgetstyle.CenterContent(),
 			widgetstyle.Pad(widgetstyle.Space6),

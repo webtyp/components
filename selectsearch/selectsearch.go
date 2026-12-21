@@ -114,6 +114,7 @@ type SelectSearch struct {
 	MaxVisible  int                          // caps rendered option rows when > 0 (0 = show all, scrolled inside dropdown)
 	StartOpen   bool                         // opens by itself the first time it has options and nothing is chosen
 	Clearable   bool                         // shows a × button when an option is selected so cooperative filters can clear one slot
+	SearchFirst bool                         // shows the search input directly when nothing is selected, opening the dropdown on input
 
 	// Internal state signals
 	selectedLabel *SignalString
@@ -199,11 +200,20 @@ func (c *SelectSearch) searchVisible() bool {
 // Preserves the current search query filter, if any.
 func (c *SelectSearch) SetOptions(options []SsOption) {
 	c.Options = options
-	c.rows.Set(c.buildRows(c.query.Get()))
+	if !c.SearchFirst && c.query.Get() != "" {
+		c.query.Set("")
+	}
+	rows := c.buildRows(c.query.Get())
+	c.rows.Set(rows)
 	// The count is what SearchAuto decides on, so a list that arrives from an
 	// async source has to be able to move that decision. Without this line a
 	// picker rendered empty and filled later would never grow its field.
 	c.searchShown.Set(c.searchVisible())
+	if len(rows) == 0 && c.isOpen.Get() {
+		c.isOpen.Set(false)
+	} else if c.SearchFirst && len(rows) > 0 && c.query.Get() != "" {
+		c.isOpen.Set(true)
+	}
 	c.openAtStart()
 }
 
@@ -254,6 +264,15 @@ func (c *SelectSearch) Clear() {
 	}
 }
 
+// Focus moves keyboard focus to the search input if rendered.
+func (c *SelectSearch) Focus() {
+	if c.searchEl != nil {
+		if ref, ok := c.searchEl.Ref(); ok {
+			ref.Focus()
+		}
+	}
+}
+
 func (c *SelectSearch) Render() *Element {
 	placeholderText := c.Placeholder
 	if placeholderText == "" {
@@ -270,10 +289,15 @@ func (c *SelectSearch) Render() *Element {
 	hasSublabel := DeriveBool(func() bool { return c.selectedSublabel.Get() != "" })
 	hasDesc := DeriveBool(func() bool { return c.selectedDesc.Get() != "" })
 
+	inputPlaceholder := searchPlaceholder
+	if c.SearchFirst {
+		inputPlaceholder = placeholderText
+	}
 	searchInput := Input("search").
 		Set(ClsSsSearch.AsAttr()).
 		Key("search").
-		Attr("placeholder", lang.Translate(searchPlaceholder).String()).
+		Attr("placeholder", lang.Translate(inputPlaceholder).String()).
+		Attr("autocomplete", "off").
 		Attr("role", "combobox").
 		BindAttrBool("aria-expanded", c.isOpen).
 		Bind(c.query)
@@ -372,11 +396,38 @@ func (c *SelectSearch) Render() *Element {
 			}
 
 			c.rows.Set(c.buildRows(term))
+			if c.SearchFirst && term == "" {
+				c.isOpen.Set(false)
+			}
 		})
+	if c.SearchFirst {
+		searchInput.OnKeyDown(func(e KeyEvent) {
+			if e.Key() == KeyEnter && c.activeIdx < 0 && c.onFilter != nil {
+				if term := e.TargetValue(); term != "" {
+					c.query.Set(term)
+					c.onFilter(term)
+					e.PreventDefault()
+				}
+			}
+		})
+	}
 
-	dropdown := Div().Set(ClsSsDropdown.AsAttr()).
-		Child(Show(c.searchShown, func() *Element { return searchInput })).
-		Child(optList)
+	var dropdown *Element
+	var headerNode *Element
+	if c.SearchFirst {
+		dropdown = Div().Set(ClsSsDropdown.AsAttr()).Child(optList)
+		searchHeader := Div().Set(ClsSsHeader.AsAttr()).
+			Child(Div().Set(ClsSsIcon.AsAttr()).Child(svg.Icon("searchbar-magnifier").Render(string(ClsSsGlyph)))).
+			Child(searchInput.StyleProp("flex", "1 1 0%").StyleProp("min-width", "0").StyleProp("background", "transparent").StyleProp("border", "none").StyleProp("outline", "none").StyleProp("padding-left", "0"))
+		headerNode = Div().StyleProp("width", "100%").
+			Child(Show(noSelection, func() *Element { return searchHeader })).
+			Child(Show(hasSelection, func() *Element { return header }))
+	} else {
+		dropdown = Div().Set(ClsSsDropdown.AsAttr()).
+			Child(Show(c.searchShown, func() *Element { return searchInput })).
+			Child(optList)
+		headerNode = header
+	}
 
 	// The backdrop is the full-viewport scrim behind an open dropdown:
 	// tapping outside closes it. Setting the signal is enough to close, because
@@ -410,7 +461,7 @@ func (c *SelectSearch) Render() *Element {
 			}
 		}).
 		Child(toggle).
-		Child(header).
+		Child(headerNode).
 		Child(Show(c.isOpen, func() *Element { return backdrop })).
 		Child(Show(c.isOpen, func() *Element { return dropdown }))
 }
@@ -464,6 +515,12 @@ func (c *SelectSearch) handleKey(key Key) bool {
 		c.focusActive()
 		return true
 	case KeyEnter:
+		if c.SearchFirst && c.activeIdx < 0 {
+			if term := c.query.Get(); term != "" && c.onFilter != nil {
+				c.onFilter(term)
+				return true
+			}
+		}
 		if !c.isOpen.Get() {
 			return false
 		}
