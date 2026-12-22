@@ -6,6 +6,7 @@ package main
 import (
 	. "webtyp.com/dom"
 	"webtyp.com/js"
+	"webtyp.com/lang"
 )
 
 // fixtures maps a component name to the function that builds it; log records what its callbacks receive.
@@ -16,6 +17,18 @@ func main() {
 	app := doc.Call("createElement", "div")
 	app.Set("id", "app")
 	doc.Get("body").Call("appendChild", app)
+
+	// The dictionary the page boots with (as js.PageBootstrap preloads it); outLang("es") is the language a person picks.
+	js.Global().Set(lang.GlobalDictKey, js.Global().Get("JSON").Call("parse",
+		`{"default":"es","languages":["es"],"keys":{"Delete":["Eliminar"],"Hours":["Horario"],"Search patients":["Buscar pacientes"],"Send":["Enviar"]}}`))
+	js.Global().Set("outLang", js.FuncOf(func(this js.Value, args []js.Value) any {
+		if args[0].String() == "es" {
+			lang.OutLang(lang.ES)
+		} else {
+			lang.OutLang(lang.EN)
+		}
+		return nil
+	}))
 
 	var events string
 	log := func(e string) {

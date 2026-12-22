@@ -46,7 +46,7 @@ type InboxList struct {
 	Selected *SignalString   // optional; created when nil. Holds the selected Row.ID.
 	OnSelect func(id string) // called when a row is clicked; also sets Selected
 	// English; translated in Render.
-	Empty    lang.Text       // text shown when there are no rows; "" shows nothing
+	Empty lang.Text // text shown when there are no rows; "" shows nothing
 
 	items []Row
 	rows  *SignalNodes

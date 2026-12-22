@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package targethour_test
 
 import (

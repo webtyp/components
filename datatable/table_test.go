@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package datatable
 
 import (
@@ -8,8 +6,7 @@ import (
 	. "webtyp.com/fmt"
 )
 
-var (
-)
+var ()
 
 func TestTable_Render(t *testing.T) {
 	tbl := &DataTable{

@@ -9,8 +9,8 @@ import (
 	. "webtyp.com/dom"
 	"webtyp.com/fmt"
 	. "webtyp.com/html"
-	"webtyp.com/time"
 	"webtyp.com/model"
+	"webtyp.com/time"
 	"webtyp.com/widget"
 
 	"webtyp.com/components/listselect"

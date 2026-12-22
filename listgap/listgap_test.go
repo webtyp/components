@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package listgap_test
 
 import (

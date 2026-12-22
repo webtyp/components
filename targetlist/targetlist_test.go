@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package targetlist
 
 import (
@@ -7,8 +5,7 @@ import (
 	"testing"
 )
 
-var (
-)
+var ()
 
 func TestTargetList_RowHasLabelBadgeAndCheck(t *testing.T) {
 	tl := &TargetList{}

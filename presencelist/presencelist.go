@@ -43,7 +43,7 @@ type PresenceList struct {
 	OnlineLabel  string          // screen-reader text for the online dot, e.g. "En línea"
 	OfflineLabel string          // e.g. "Desconectado"
 	// English; translated in Render.
-	Empty        lang.Text
+	Empty lang.Text
 
 	people []Person
 	rows   *SignalNodes

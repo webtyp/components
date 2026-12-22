@@ -40,7 +40,6 @@ func TestSearchBar_DefaultPlaceholder(t *testing.T) {
 	}
 }
 
-
 func TestSearchBar_IntrinsicWidthCollapsed(t *testing.T) {
 	html := (&SearchBar{}).Render().String()
 	if !strings.Contains(html, "size='1'") {

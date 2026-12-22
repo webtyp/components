@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package actionbutton
 
 import (
@@ -9,8 +7,7 @@ import (
 	. "webtyp.com/dom"
 )
 
-var (
-)
+var ()
 
 func TestButton_Render(t *testing.T) {
 	btn := &ActionButton{

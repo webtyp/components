@@ -46,7 +46,7 @@ type BubbleThread struct {
 	Element
 	ReadLabel string // text under a Mine && Read bubble, e.g. "Leído"; "" renders nothing
 	// English; translated in Render.
-	Empty     lang.Text // text shown with no bubbles; "" renders nothing
+	Empty lang.Text // text shown with no bubbles; "" renders nothing
 
 	bubbles []Bubble
 	nodes   *SignalNodes

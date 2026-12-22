@@ -157,3 +157,16 @@ func TestSelectSearch_TwoInstancesShareAPage(t *testing.T) {
 		},
 	})
 }
+
+// Re-entering a screen restores the tools the person left enabled (kept by preferences in the browser's storage).
+func TestAssistantPanel_RestoresTheScreenSetup(t *testing.T) {
+	apptest.RunStaticSite(t, ".", apptest.SiteStory{
+		ID: "H-ASSISTANTPANEL-01", Says: "re-entering the same screen restores the tools the person left enabled",
+		Run: func(site *apptest.RunningSite) {
+			page := open(t, site, "assistantpanel")
+			if got := page.CallPageFunction("panelRestores", ""); got != "yes" {
+				t.Fatalf("a new panel for the same screen answered %q, want the saved per-screen setup restored (yes)", got)
+			}
+		},
+	})
+}

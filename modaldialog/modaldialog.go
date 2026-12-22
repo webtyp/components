@@ -49,6 +49,7 @@ type ModalDialog struct {
 
 	visible *SignalBool
 	dialog  *Element // the <dialog> the last Render drew: Open shows it in the browser's top layer
+	closing int      // our own Close calls whose close event from the browser has not arrived yet
 }
 
 func (m *ModalDialog) WidgetName() widget.Name { return NameModalDialog }
@@ -95,7 +96,7 @@ func (m *ModalDialog) Render() *Element {
 	modal := NewElement("dialog").Set(clsModal.AsAttr()).
 		Attr("aria-modal", "true").
 		OnClick(func(e Event) { m.Close() }).
-		OnModalClosed(func() { m.visible.Set(false) }).
+		OnModalClosed(m.browserClosed).
 		Child(modalContent)
 	m.dialog = modal
 
@@ -114,7 +115,20 @@ func (m *ModalDialog) Open() {
 // Close hides the dialog programmatically.
 func (m *ModalDialog) Close() {
 	if ref, ok := m.dialogRef(); ok {
+		if m.visible.Get() {
+			m.closing++ // the browser answers this close with a close event, a task later: it is ours, not Esc
+		}
 		ref.Modal(false)
+	}
+	m.visible.Set(false)
+}
+
+// browserClosed runs when the browser closed the dialog. The close event that answers our own Close arrives after
+// Close returned: if the dialog was opened again meanwhile, that event is not a person's Esc and must not close it.
+func (m *ModalDialog) browserClosed() {
+	if m.closing > 0 {
+		m.closing--
+		return
 	}
 	m.visible.Set(false)
 }

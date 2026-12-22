@@ -1,5 +1,3 @@
-//go:build !wasm
-
 // Package languagepicker_test runs in its own binary: lang.Load is global.
 package languagepicker_test
 

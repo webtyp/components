@@ -6,12 +6,15 @@ replace webtyp.com/components => ../..
 
 require (
 	webtyp.com/apptest v0.0.24
-	webtyp.com/components v0.8.107
+	webtyp.com/components v0.8.108
 	webtyp.com/css v0.4.44
 	webtyp.com/dom v0.13.48
 	webtyp.com/fmt v1.0.5
 	webtyp.com/html v0.0.42
 	webtyp.com/js v0.1.14
+	webtyp.com/lang v0.1.25
+	webtyp.com/media v0.0.58
+	webtyp.com/preferences v0.0.36
 	webtyp.com/time v0.6.9
 	webtyp.com/widget v0.6.61
 )
@@ -45,19 +48,20 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/font v0.0.8 // indirect
+	webtyp.com/gamepad v0.0.5 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/icons v0.0.64 // indirect
 	webtyp.com/image v0.1.38 // indirect
 	webtyp.com/input v0.2.20 // indirect
 	webtyp.com/json v0.5.40 // indirect
+	webtyp.com/jsvalue v0.1.29 // indirect
 	webtyp.com/keyring v0.2.15 // indirect
-	webtyp.com/lang v0.1.25 // indirect
 	webtyp.com/mcp v0.3.58 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/model v0.2.36 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/postgres v0.4.60 // indirect
-	webtyp.com/preferences v0.0.36 // indirect
+	webtyp.com/print v0.0.6 // indirect
 	webtyp.com/pwa v0.2.70 // indirect
 	webtyp.com/router v0.5.29 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect

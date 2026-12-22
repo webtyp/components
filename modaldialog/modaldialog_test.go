@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package modaldialog
 
 import (
@@ -9,8 +7,7 @@ import (
 	. "webtyp.com/fmt"
 )
 
-var (
-)
+var ()
 
 func TestModal_Render(t *testing.T) {
 	m := &ModalDialog{

@@ -45,8 +45,8 @@ var (
 //	&statusbutton.StatusButton{Label: words, Detail: sentence, Count: n, Level: levelFn, OnClick: tray.Open}
 type StatusButton struct {
 	Element
-	Label   *SignalString           // the state in a few words («Offline · 10:42»); "" hides the pill. Required.
-	Detail  *SignalString           // the whole state in a sentence: hover text and aria-label; nil = Label
+	Label    *SignalString           // the state in a few words («Offline · 10:42»); "" hides the pill. Required.
+	Detail   *SignalString           // the whole state in a sentence: hover text and aria-label; nil = Label
 	Count    *SignalString           // optional inline count; "" hides the counter
 	Level    func() countbadge.Level // severity level; nil defaults to Badge.CurrentLevel() or Warning
 	Badge    *countbadge.CountBadge  // optional legacy source for Count/Level

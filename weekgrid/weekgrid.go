@@ -59,13 +59,13 @@ const (
 )
 
 var (
-	clsRoot     = NameWeekGrid.Root()
-	clsCorner   = NameWeekGrid.Class(PartCorner)
-	clsDays     = NameWeekGrid.Class(PartDays)
-	clsDayHead  = NameWeekGrid.Class(PartDayHead)
-	clsHours    = NameWeekGrid.Class(PartHours)
-	clsHourLbl  = NameWeekGrid.Class(PartHourLbl)
-	clsCanvas   = NameWeekGrid.Class(PartCanvas)
+	clsRoot    = NameWeekGrid.Root()
+	clsCorner  = NameWeekGrid.Class(PartCorner)
+	clsDays    = NameWeekGrid.Class(PartDays)
+	clsDayHead = NameWeekGrid.Class(PartDayHead)
+	clsHours   = NameWeekGrid.Class(PartHours)
+	clsHourLbl = NameWeekGrid.Class(PartHourLbl)
+	clsCanvas  = NameWeekGrid.Class(PartCanvas)
 	// ClsCanvas is the interactive time-band canvas class for user stories and tests.
 	ClsCanvas   = clsCanvas
 	clsCol      = NameWeekGrid.Class(PartCol)
@@ -74,14 +74,14 @@ var (
 	clsBandWrap = NameWeekGrid.Class(PartBandWrap)
 	clsBand     = NameWeekGrid.Class(PartBand)
 	// ClsBand is the scheduled band button class for user stories and tests.
-	ClsBand         = clsBand
-	clsBandBad      = NameWeekGrid.Class(PartBandBad)
-	clsBandName     = NameWeekGrid.Class(PartBandName)
-	clsHandle       = NameWeekGrid.Class(PartHandle)
-	clsRepeatPanel  = NameWeekGrid.Class(PartRepeatPanel)
-	clsRepeatDay    = NameWeekGrid.Class(PartRepeatDay)
-	clsRepeatDayOn  = NameWeekGrid.Class(PartRepeatDayOn)
-	clsRepeatApply  = NameWeekGrid.Class(PartRepeatApply)
+	ClsBand        = clsBand
+	clsBandBad     = NameWeekGrid.Class(PartBandBad)
+	clsBandName    = NameWeekGrid.Class(PartBandName)
+	clsHandle      = NameWeekGrid.Class(PartHandle)
+	clsRepeatPanel = NameWeekGrid.Class(PartRepeatPanel)
+	clsRepeatDay   = NameWeekGrid.Class(PartRepeatDay)
+	clsRepeatDayOn = NameWeekGrid.Class(PartRepeatDayOn)
+	clsRepeatApply = NameWeekGrid.Class(PartRepeatApply)
 )
 
 // Day describes one open weekday column of the grid.

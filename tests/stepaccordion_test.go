@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package components_test
 
 import (

@@ -9,8 +9,8 @@ import (
 	"webtyp.com/fmt"
 	. "webtyp.com/html"
 	"webtyp.com/lang"
-	"webtyp.com/time"
 	"webtyp.com/model"
+	"webtyp.com/time"
 	"webtyp.com/widget"
 
 	"webtyp.com/components/listselect"
@@ -97,10 +97,10 @@ type Item = model.Item
 // node — and its listeners — survives. The id never changes for a node, so
 // selection derives and the click path stay keyed on it, not on the words.
 type rowState struct {
-	zone                  time.Zone
-	id                    string
-	label, desc, files    *SignalString
-	top, main, bottom     *SignalString
+	zone               time.Zone
+	id                 string
+	label, desc, files *SignalString
+	top, main, bottom  *SignalString
 }
 
 func newRowState(zone time.Zone, it Item) *rowState {

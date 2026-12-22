@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package contentcard
 
 import (
@@ -9,8 +7,7 @@ import (
 	. "webtyp.com/fmt"
 )
 
-var (
-)
+var ()
 
 func TestCard_Render(t *testing.T) {
 	c := &ContentCard{
