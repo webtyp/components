@@ -243,3 +243,7 @@ func TestChipGrid_EmptyTextLeavesWhenChipsArrive(t *testing.T) {
 		t.Fatalf("chips = %d, want 3", n)
 	}
 }
+
+func hasState(el js.Value, s widget.State) bool {
+	return el.Call("getAttribute", s.Key()).String() == s.Value()
+}
