@@ -22,7 +22,7 @@ func sheet() *widgetstyle.Sheet {
 	)
 	listgap.Apply(s, targetlist.PartList)
 	s.On(css.Mobile, targetlist.PartList, listgap.MobileOpts()...)
-	listselectbuildassets.ApplyRow(s, targetlist.PartRow)
+	listselectbuildassets.ApplyRowInFlow(s, targetlist.PartRow)
 	listselectbuildassets.ApplyEdgeTag(s, targetlist.PartBadge)
 	listselectbuildassets.ApplyHeader(s)
 
@@ -41,6 +41,8 @@ func sheet() *widgetstyle.Sheet {
 			widgetstyle.FontWeight(widgetstyle.WeightBold),
 			widgetstyle.Grow(),
 		).
+		// The ⋮ of the row (components/rowmenu): at the end of the line, never shrunk by a long label.
+		Part(targetlist.PartRowMenu, widgetstyle.KeepSize()).
 		// The badge is data (a code), not an action: neutral and outlined, never
 		// the primary fill, which belongs to action buttons. It rides the row's
 		// bottom-right edge, out of the flow (OnEdge), so the label always has

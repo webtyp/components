@@ -11,21 +11,37 @@ import (
 const NameHeroBanner = widget.Name("herobanner")
 
 const (
-	PartMedia    = widget.Part("media")
-	PartContent  = widget.Part("content")
-	PartTitle    = widget.Part("title")
-	PartSubtitle = widget.Part("subtitle")
-	PartActions  = widget.Part("actions")
+	PartMedia           = widget.Part("media")
+	PartScrim           = widget.Part("scrim")
+	PartContent         = widget.Part("content")
+	PartTitle           = widget.Part("title")
+	PartSubtitle        = widget.Part("subtitle")
+	PartActions         = widget.Part("actions")
+	PartActionPrimary   = widget.Part("action-primary")
+	PartActionSecondary = widget.Part("action-secondary")
 )
 
 var (
-	clsHero         = NameHeroBanner.Root()
-	clsHeroMedia    = NameHeroBanner.Class(PartMedia)
-	clsHeroContent  = NameHeroBanner.Class(PartContent)
-	clsHeroTitle    = NameHeroBanner.Class(PartTitle)
-	clsHeroSubtitle = NameHeroBanner.Class(PartSubtitle)
-	clsHeroActions  = NameHeroBanner.Class(PartActions)
+	clsHero            = NameHeroBanner.Root()
+	clsHeroMedia       = NameHeroBanner.Class(PartMedia)
+	clsHeroScrim       = NameHeroBanner.Class(PartScrim)
+	clsHeroContent     = NameHeroBanner.Class(PartContent)
+	clsHeroTitle       = NameHeroBanner.Class(PartTitle)
+	clsHeroSubtitle    = NameHeroBanner.Class(PartSubtitle)
+	clsHeroActions     = NameHeroBanner.Class(PartActions)
+	clsActionPrimary   = NameHeroBanner.Class(PartActionPrimary)
+	clsActionSecondary = NameHeroBanner.Class(PartActionSecondary)
 )
+
+// PrimaryAction builds the main call-to-action link styled as a primary button.
+func PrimaryAction(label, href string) *Element {
+	return A(href).Set(clsActionPrimary.AsAttr()).Text(label)
+}
+
+// SecondaryAction builds a secondary call-to-action link styled as a secondary button.
+func SecondaryAction(label, href string) *Element {
+	return A(href).Set(clsActionSecondary.AsAttr()).Text(label)
+}
 
 // loadingFor decides the loading hint per slide. Only the first layer is
 // painted when the page opens — the rest are revealed by the rotation
@@ -93,6 +109,7 @@ func (h *HeroBanner) Render() *Element {
 		content.Child(actionsRow)
 	}
 
-	banner.Child(content)
+	scrim := Div().Set(clsHeroScrim.AsAttr()).Child(content)
+	banner.Child(scrim)
 	return banner
 }

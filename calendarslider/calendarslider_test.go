@@ -308,3 +308,23 @@ func TestCalendarSlider_SatisfiesFilterable(t *testing.T) {
 		t.Fatalf("sink must not fire on registration, got %q", got)
 	}
 }
+
+// TestBuildMonthCells_UnnamedHolidayIsStillAHoliday: un feriado sin nombre (closure_option solo trae la fecha) se
+// pinta en rojo y no se elige, igual que lo salta el teclado; antes se dibujaba como un día normal.
+func TestBuildMonthCells_UnnamedHolidayIsStillAHoliday(t *testing.T) {
+	c := &CalendarSlider{zone: time.MachineZone(),
+		today:      "2026-08-11",
+		Holidays:   []Holiday{{Date: "2026-08-14"}},
+		Occupation: []OccupationDay{{Date: "2026-08-14", Percent: 10}},
+	}
+	month := c.buildMonth(2026, 8, "2026-07", "2026-09").String()
+	i := strings.Index(month, "data-date='2026-08-14'")
+	if i < 0 {
+		t.Fatal("el 14 de agosto no está en el mes")
+	}
+	start := strings.LastIndex(month[:i], "<")
+	cell := month[start:i]
+	if !strings.Contains(cell, "day-red") || strings.Contains(cell, "day-selectable") {
+		t.Fatalf("un feriado sin nombre debería ser rojo y no elegible: %s", cell)
+	}
+}

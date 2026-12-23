@@ -55,7 +55,7 @@ func sheet() *widgetstyle.Sheet {
 	// under the last row with nothing after it to separate — a list that reads
 	// as cut off rather than as ended.
 	listgap.Apply(s, selectsearch.PartOptions)
-	s.Part(selectsearch.PartOptions, widgetstyle.Stack(widgetstyle.SpaceNone), widgetstyle.DividerBetween(), widgetstyle.ScrollCue())
+	s.Part(selectsearch.PartOptions, widgetstyle.Stack(widgetstyle.SpaceNone), widgetstyle.DividerBetween())
 	s.On(css.Mobile, selectsearch.PartOptions, listgap.MobileOpts()...)
 	s.On(css.Mobile, selectsearch.PartOptions, widgetstyle.Stack(widgetstyle.SpaceNone))
 	return s.
@@ -232,6 +232,14 @@ func sheet() *widgetstyle.Sheet {
 		// user is typing into collapses while they type.
 		Part(selectsearch.PartSearch,
 			widgetstyle.InputBox(),
+			widgetstyle.PadInline(widgetstyle.Space3),
+			widgetstyle.KeepSize(),
+		).
+		// The status line is a caption, not a row: subtle and small, it never
+		// competes with the options under it and is never chosen.
+		Part(selectsearch.PartStatus,
+			widgetstyle.Glyph(widgetstyle.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 			widgetstyle.PadInline(widgetstyle.Space3),
 			widgetstyle.KeepSize(),
 		).

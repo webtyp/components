@@ -68,6 +68,7 @@ var (
 	clsCanvas  = NameWeekGrid.Class(PartCanvas)
 	// ClsCanvas is the interactive time-band canvas class for user stories and tests.
 	ClsCanvas   = clsCanvas
+	ClsCol      = clsCol // one column per day, data-day = its weekday (0 = Sunday)
 	clsCol      = NameWeekGrid.Class(PartCol)
 	clsGuide    = NameWeekGrid.Class(PartGuide)
 	clsClosed   = NameWeekGrid.Class(PartClosed)
@@ -585,6 +586,7 @@ func (w *WeekGrid) buildColumns(minOpen, maxClose int) []*Element {
 
 	for i, d := range w.Days {
 		col := Div().Set(clsCol.AsAttr()).
+			Attr("data-day", fmt.Convert(d.Weekday).String()). // the test driver draws on a day by its weekday
 			StyleProp("position", "relative").
 			StyleProp("height", "100%")
 		if i == 0 {

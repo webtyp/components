@@ -9,6 +9,7 @@ import (
 	"webtyp.com/widget"
 
 	"webtyp.com/components/listselect"
+	"webtyp.com/components/rowmenu"
 )
 
 // badgeChars is the badge's budget, calibrated against the --chip-width the
@@ -21,6 +22,7 @@ const NameTargetList = widget.Name("targetlist")
 const (
 	PartRow      = widget.Part("row")
 	PartBadge    = widget.Part("badge")
+	PartRowMenu  = widget.Part("row-menu")
 	PartLabel    = widget.Part("label")
 	PartList     = widget.Part("list")
 	PartAlertDot = widget.Part("alert-dot")
@@ -32,6 +34,7 @@ var (
 	clsRow      = NameTargetList.Class(PartRow)
 	clsLabel    = NameTargetList.Class(PartLabel)
 	clsBadge    = NameTargetList.Class(PartBadge)
+	clsRowMenu  = NameTargetList.Class(PartRowMenu)
 	clsAlertDot = NameTargetList.Class(PartAlertDot)
 )
 
@@ -82,6 +85,11 @@ type TargetList struct {
 	// Row callbacks. Optional.
 	OnSelect func(it Item) // row body clicked
 
+	// Menu draws the ⋮ of a row (components/rowmenu): the base every list shares (edit, select several, delete) plus what
+	// the host adds. Nil draws no ⋮. It is asked when the row is built, and the ⋮ hides while the list is in selection mode
+	// (the check takes its place).
+	Menu func(it Item) *rowmenu.RowMenu
+
 	items []Item
 	rows  *SignalNodes
 	sel   listselect.Mode
@@ -102,6 +110,9 @@ func (t *TargetList) ensure() {
 }
 
 func (t *TargetList) Init(_ Ctx) { t.ensure() }
+
+// SetRowMenu sets Menu: the capability a host (crudview) asks of any list that can draw the ⋮ of a row.
+func (t *TargetList) SetRowMenu(menu func(it Item) *rowmenu.RowMenu) { t.Menu = menu }
 
 func (t *TargetList) SetSelectMode(on bool)        { t.sel.SetOn(on) }
 func (t *TargetList) SetDanger(on bool)            { t.sel.SetDanger(on) }
@@ -254,7 +265,6 @@ func (t *TargetList) buildRowEl(st *rowState) *Element {
 		}
 	})
 
-	row.Child(r.Check)
 	row.Child(Span().Set(clsLabel.AsAttr()).BindText(st.label))
 	row.Child(Span().Set(clsAlertDot.AsAttr()).
 		BindStateFunc(widget.Open, func() bool { return st.tone.Get() == "danger" }))
@@ -287,6 +297,20 @@ func (t *TargetList) buildRowEl(st *rowState) *Element {
 					return fmt.Convert(st.desc.Get()).Truncate(badgeChars).String()
 				}))
 		}))
+
+	if t.Menu != nil {
+		browsing := DeriveBool(func() bool { return !t.sel.On().Get() })
+		row.Child(Show(browsing, func() *Element {
+			if m := t.Menu(t.itemByID(id)); m != nil {
+				return Div().Set(clsRowMenu.AsAttr()).
+					OnClick(func(e Event) { e.StopPropagation() }).
+					Child(m.Render())
+			}
+			return Span()
+		}))
+	}
+	// Last child: in selection mode the ⋮ hides and the check takes its place (listselect ApplyRowInFlow).
+	row.Child(r.Check)
 
 	return row
 }

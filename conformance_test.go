@@ -57,6 +57,8 @@ import (
 	"webtyp.com/components/photocapture"
 	photocapturebuildassets "webtyp.com/components/photocapture/buildassets"
 	presencelistbuildassets "webtyp.com/components/presencelist/buildassets"
+	"webtyp.com/components/rowmenu"
+	rowmenubuildassets "webtyp.com/components/rowmenu/buildassets"
 	"webtyp.com/components/scheduleeditor"
 	scheduleeditorbuildassets "webtyp.com/components/scheduleeditor/buildassets"
 	"webtyp.com/components/searchbar"
@@ -86,6 +88,8 @@ import (
 	themetogglebuildassets "webtyp.com/components/themetoggle/buildassets"
 	"webtyp.com/components/thumbstrip"
 	thumbstripbuildassets "webtyp.com/components/thumbstrip/buildassets"
+	"webtyp.com/components/undobar"
+	undobarbuildassets "webtyp.com/components/undobar/buildassets"
 	usermenubuildassets "webtyp.com/components/usermenu/buildassets"
 	"webtyp.com/components/weekgrid"
 	weekgridbuildassets "webtyp.com/components/weekgrid/buildassets"
@@ -168,6 +172,7 @@ var allowedVars = map[string]bool{
 	"--text-lg":   true,
 	"--text-xl":   true,
 	"--text-2xl":  true,
+	"--text-hero": true,
 
 	"--leading-tight":          true,
 	"--leading-normal":         true,
@@ -405,6 +410,8 @@ func TestEveryPackageEmits(t *testing.T) {
 		buildAssetsCSS(actionbuttonbuildassets.RenderCSS),
 		buildAssetsCSS(agedatebuildassets.RenderCSS),
 		buildAssetsCSS(anchorpopoverbuildassets.RenderCSS),
+		buildAssetsCSS(rowmenubuildassets.RenderCSS),
+		buildAssetsCSS(undobarbuildassets.RenderCSS),
 		buildAssetsCSS(assistantpanelbuildassets.RenderCSS),
 		buildAssetsCSS(bubblethreadbuildassets.RenderCSS),
 		buildAssetsCSS(calendarsliderbuildassets.RenderCSS),
@@ -464,6 +471,8 @@ func TestKindAllowsEveryState(t *testing.T) {
 	}{
 		"actionbutton":     &actionbutton.ActionButton{},
 		"anchorpopover":    &anchorpopover.AnchorPopover{},
+		"rowmenu":          &rowmenu.RowMenu{},
+		"undobar":          &undobar.UndoBar{},
 		"calendarslider":   calendarslider.New(time.MachineZone()),
 		"contentcard":      &contentcard.ContentCard{},
 		"datatable":        &datatable.DataTable{},

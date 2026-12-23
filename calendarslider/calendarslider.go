@@ -545,19 +545,18 @@ func (c *CalendarSlider) buildDay(year, month, day int) *Element {
 			use = 100
 		}
 	}
-	holiday := ""
-	if name, ok := c.holidayName(dateStr); ok {
-		holiday = name
-	}
+	// A holiday is a date in Holidays, named or not: the name is only its tooltip (the keyboard, monthSelectables,
+	// already skipped an unnamed one; drawing it as a normal day made the two disagree).
+	holiday, isHoliday := c.holidayName(dateStr)
 
 	isToday := c.today == dateStr
-	selectable := use >= 0 && holiday == ""
+	selectable := use >= 0 && !isHoliday
 
 	title := ""
 	switch {
 	case isToday:
 		title = lang.Translate("Today").String()
-	case holiday != "":
+	case isHoliday:
 		title = holiday
 	case selectable:
 		title = fmt.Sprint(use) + "%"
@@ -567,7 +566,7 @@ func (c *CalendarSlider) buildDay(year, month, day int) *Element {
 	switch {
 	case selectable:
 		classes = append(classes, clsDaySel.AsAttr())
-	case weekday == 0 || holiday != "":
+	case weekday == 0 || isHoliday:
 		classes = append(classes, clsDayRed.AsAttr())
 	default:
 		classes = append(classes, clsDayOff.AsAttr())

@@ -52,8 +52,8 @@ func TestTwoRowsShareADayAndLeaveAGap(t *testing.T) {
 	e.Init(&emptyCtx{})
 	html := e.Render().String()
 
-	// Dos rangos en el lunes: aparecen como 2 franjas en la columna del lunes (data-day='1').
-	if got := strings.Count(html, "data-day='1'"); got != 2 {
+	// Dos rangos en el lunes: aparecen como 2 franjas (botones de franja con data-day='1').
+	if got := strings.Count(html, "type='button' data-day='1'"); got != 2 {
 		t.Errorf("se esperaban 2 franjas en el lunes, hay %d:\n%s", got, html)
 	}
 	if !strings.Contains(html, "09:00–13:00") || !strings.Contains(html, "15:00–19:00") {

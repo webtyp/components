@@ -444,3 +444,37 @@ func TestSearchFirstEnterTriggersFilterAndSetOptionsOpens(t *testing.T) {
 		t.Fatal("SetOptions with results in SearchFirst must open dropdown")
 	}
 }
+
+func TestStatusShowsNoResultsWhereTheResultsWouldBe(t *testing.T) {
+	// «Sin resultados para …» must be seen inside the open list: a search that
+	// finds nothing and closes the list looks like a search that never ran.
+	c := &SelectSearch{SearchFirst: true}
+	c.Init(nil)
+	c.query.Set("zzz")
+	c.SetStatus("No results for zzz")
+	c.SetOptions(nil)
+	if !c.isOpen.Get() {
+		t.Fatal("a status with a term typed must keep the list open with no rows")
+	}
+	if html := c.Render().String(); !strings.Contains(html, "No results for zzz") || !strings.Contains(html, string(ClsSsStatus)) {
+		t.Fatalf("status line not rendered: %s", html)
+	}
+}
+
+func TestStatusGoesAwayWithItsSearch(t *testing.T) {
+	c := &SelectSearch{SearchFirst: true, Clearable: true}
+	c.Init(nil)
+	c.query.Set("ana")
+	c.SetStatus("2 patients")
+	c.SetOptions([]SsOption{{ID: "p1", Label: "Ana"}, {ID: "p2", Label: "Anabel"}})
+	c.selectOption(c.Options[0])
+	if c.status.Get() != "" {
+		t.Fatal("picking an option must remove the status of the search")
+	}
+	c.query.Set("ana")
+	c.SetStatus("2 patients")
+	c.Clear()
+	if c.status.Get() != "" {
+		t.Fatal("Clear must remove the status")
+	}
+}

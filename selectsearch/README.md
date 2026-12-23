@@ -37,6 +37,12 @@ ss := &selectsearch.SelectSearch{
 - `OnSelect func(id, description string)`: Callback triggered when an option is selected.
 - `OnSearch func(term string) []SsOption`: Callback triggered when all local options are filtered out.
 
+### Status line
+
+`SetStatus(text)` writes a line at the top of the open list saying what the host's search found («130 pacientes»,
+«Sin resultados para "ana"»); `""` removes it. With `SearchFirst` and a term typed it opens the list even with no rows.
+It goes away by itself when the term is erased, an option is picked or `Clear` runs.
+
 ### SsOption Struct
 
 - `ID string`: Unique identifier for the option.

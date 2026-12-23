@@ -15,16 +15,19 @@ func RenderCSS() *css.Stylesheet {
 		Part(statgrid.PartItem,
 			widgetstyle.Stack(widgetstyle.Space1),
 			widgetstyle.As(widgetstyle.Panel),
-			widgetstyle.Pad(widgetstyle.Space4),
-			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space6),
+			widgetstyle.Round(widgetstyle.RadiusLg),
+			widgetstyle.Raise(widgetstyle.Raised),
 			widgetstyle.CenterContent(),
 		).
 		Part(statgrid.PartValue,
 			widgetstyle.FontSize(widgetstyle.Text2xl),
 			widgetstyle.FontWeight(widgetstyle.WeightBold),
+			widgetstyle.Glyph(widgetstyle.Primary),
 		).
 		Part(statgrid.PartLabel,
 			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.Glyph(widgetstyle.Subtle),
 		).
 		Stylesheet()
 }

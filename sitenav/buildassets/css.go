@@ -10,15 +10,26 @@ import (
 // RenderCSS defines the visual stylesheet for sitenav.
 func RenderCSS() *css.Stylesheet {
 	return widgetstyle.For(&sitenav.SiteNav{}).
+		// StickyGlass: the bar stays at the top of the page while it scrolls,
+		// over a translucent blurred surface, so the menu is always one tap
+		// away without hiding the content behind an opaque slab. It owns the
+		// background, so As() is gone. The bar is pinned only when it is a
+		// direct child of the tall page column (landing renders it unwrapped).
 		Root(
 			widgetstyle.Row(widgetstyle.Space4),
-			widgetstyle.As(widgetstyle.Page),
+			widgetstyle.StickyGlass(),
 			widgetstyle.Pad(widgetstyle.Space3),
+			widgetstyle.PadInline(widgetstyle.Space8),
 			widgetstyle.CenterContent(),
 		).
+		On(css.Mobile, "", widgetstyle.PadInline(widgetstyle.Space4)).
 		Part(sitenav.PartBrand,
 			widgetstyle.KeepSize(),
 			widgetstyle.CenterContent(),
+		).
+		Part(sitenav.PartBrandName,
+			widgetstyle.FontSize(widgetstyle.TextLg),
+			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
 		// On a phone the menu — the part that normally absorbs the free space —
 		// is collapsed, so the brand and the toggle were left floating in the
@@ -72,20 +83,29 @@ func RenderCSS() *css.Stylesheet {
 		// now behind a tap.
 		On(css.Mobile, sitenav.PartMenu, widgetstyle.Stack(widgetstyle.Space2), widgetstyle.RevealedBy(widget.Open)).
 		On(css.Mobile, sitenav.PartNav, widgetstyle.Stack(widgetstyle.Space2)).
+		// Brand at the start, menu at the end: the reading order of every
+		// professional site header. PushEnd, not Grow: the menu keeps its own
+		// width and the free space goes in front of it.
 		Part(sitenav.PartMenu,
 			widgetstyle.Row(widgetstyle.Space4),
-			widgetstyle.Grow(),
+			widgetstyle.PushEnd(),
 			widgetstyle.CenterContent(),
 		).
 		Part(sitenav.PartNav,
-			widgetstyle.Row(widgetstyle.Space3),
-			widgetstyle.Grow(),
+			widgetstyle.Row(widgetstyle.Space2),
 			widgetstyle.CenterContent(),
 		).
 		Part(sitenav.PartLink,
-			widgetstyle.Pad(widgetstyle.Space1),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 			widgetstyle.FontSize(widgetstyle.TextSm),
 			widgetstyle.FontWeight(widgetstyle.WeightMedium),
+		).
+		Cue(widget.Hover, sitenav.PartLink,
+			widgetstyle.As(widgetstyle.AccentWash),
+		).
+		Cue(widget.Focus, sitenav.PartLink,
+			widgetstyle.As(widgetstyle.AccentWash),
 		).
 		Part(sitenav.PartActions,
 			widgetstyle.Row(widgetstyle.Space2),

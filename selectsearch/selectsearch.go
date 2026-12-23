@@ -12,6 +12,9 @@ import (
 // NameSelectSearch is the widget name.
 const NameSelectSearch = widget.Name("selectsearch")
 
+// AttrPlaceholder is the attribute that names a selector by its placeholder, on its root, in every state.
+const AttrPlaceholder = "data-placeholder"
+
 // searchPlaceholder is what the OPEN panel's search field says. It is this
 // library's own chrome, so it goes through lang — and it is the same key
 // components/searchbar uses on purpose: two spellings of one word would make
@@ -31,6 +34,7 @@ const (
 	PartGlyph       = widget.Part("glyph")
 	PartSearch      = widget.Part("search")
 	PartCreate      = widget.Part("create")
+	PartStatus      = widget.Part("status") // the line at the top of the open list that says what the search found
 	PartOptions     = widget.Part("options")
 	PartOption      = widget.Part("option")
 	PartText        = widget.Part("text")
@@ -52,6 +56,7 @@ var (
 	ClsSsGlyph       = NameSelectSearch.Class(PartGlyph)
 	ClsSsSearch      = NameSelectSearch.Class(PartSearch)
 	ClsSsCreate      = NameSelectSearch.Class(PartCreate)
+	ClsSsStatus      = NameSelectSearch.Class(PartStatus)
 	ClsSsOptions     = NameSelectSearch.Class(PartOptions)
 	ClsSsOption      = NameSelectSearch.Class(PartOption)
 	ClsSsText        = NameSelectSearch.Class(PartText)
@@ -126,6 +131,7 @@ type SelectSearch struct {
 	selectedSublabel *SignalString
 	selectedDesc     *SignalString
 	query            *SignalString
+	status           *SignalString // what the last search found, shown atop the open list; "" = no line
 	isOpen           *SignalBool
 	rows             *SignalNodes
 	searchShown      *SignalBool
@@ -163,6 +169,7 @@ func (c *SelectSearch) Init(_ Ctx) {
 	c.selectedSublabel = NewString("")
 	c.selectedDesc = NewString("")
 	c.query = NewString("")
+	c.status = NewString("")
 	c.isOpen = NewBool(false)
 	c.activeIdx = -1
 	c.rows = NewNodes(c.buildRows("")...)
@@ -209,12 +216,26 @@ func (c *SelectSearch) SetOptions(options []SsOption) {
 	// async source has to be able to move that decision. Without this line a
 	// picker rendered empty and filled later would never grow its field.
 	c.searchShown.Set(c.searchVisible())
-	if len(rows) == 0 && c.isOpen.Get() {
+	hasContent := len(rows) > 0 || c.status.Get() != ""
+	if !hasContent && c.isOpen.Get() {
 		c.isOpen.Set(false)
-	} else if c.SearchFirst && len(rows) > 0 && c.query.Get() != "" {
+	} else if c.SearchFirst && hasContent && c.query.Get() != "" {
 		c.isOpen.Set(true)
 	}
 	c.openAtStart()
+}
+
+// SetStatus writes the line at the top of the open list that says what the search found («130 pacientes», «Sin
+// resultados para "ana"»); "" removes it. The host searches, so the host words the result. In SearchFirst mode a
+// status with a term typed opens the list even without rows, so «no results» is seen where the results would be.
+// The line goes away by itself when the term is erased, an option is picked or Clear runs: it described that search.
+//
+// Example: picker.SetStatus(fmt.Convert(len(found)).String() + " pacientes"); picker.SetOptions(opts)
+func (c *SelectSearch) SetStatus(text string) {
+	c.status.Set(text)
+	if c.SearchFirst && text != "" && c.query.Get() != "" {
+		c.isOpen.Set(true)
+	}
 }
 
 // Open shows the list now, as if the user had pressed the control. A caller that has just narrowed the choice
@@ -255,6 +276,7 @@ func (c *SelectSearch) Select(id string) {
 func (c *SelectSearch) Clear() {
 	c.Select("")
 	c.query.Set("")
+	c.status.Set("")
 	c.rows.Set(c.buildRows(""))
 	if c.OnSelect != nil {
 		c.OnSelect("", "")
@@ -396,6 +418,9 @@ func (c *SelectSearch) Render() *Element {
 			}
 
 			c.rows.Set(c.buildRows(term))
+			if term == "" {
+				c.status.Set("") // the line described the search of a term that is gone
+			}
 			if c.SearchFirst && term == "" {
 				c.isOpen.Set(false)
 			}
@@ -412,10 +437,15 @@ func (c *SelectSearch) Render() *Element {
 		})
 	}
 
+	hasStatus := DeriveBool(func() bool { return c.status.Get() != "" })
+	statusLine := Show(hasStatus, func() *Element {
+		return P().Set(ClsSsStatus.AsAttr()).Attr("role", "status").BindText(c.status)
+	})
+
 	var dropdown *Element
 	var headerNode *Element
 	if c.SearchFirst {
-		dropdown = Div().Set(ClsSsDropdown.AsAttr()).Child(optList)
+		dropdown = Div().Set(ClsSsDropdown.AsAttr()).Child(statusLine).Child(optList)
 		searchHeader := Div().Set(ClsSsHeader.AsAttr()).
 			Child(Div().Set(ClsSsIcon.AsAttr()).Child(svg.Icon("searchbar-magnifier").Render(string(ClsSsGlyph)))).
 			Child(searchInput.StyleProp("flex", "1 1 0%").StyleProp("min-width", "0").StyleProp("background", "transparent").StyleProp("border", "none").StyleProp("outline", "none").StyleProp("padding-left", "0"))
@@ -425,6 +455,7 @@ func (c *SelectSearch) Render() *Element {
 	} else {
 		dropdown = Div().Set(ClsSsDropdown.AsAttr()).
 			Child(Show(c.searchShown, func() *Element { return searchInput })).
+			Child(statusLine).
 			Child(optList)
 		headerNode = header
 	}
@@ -446,6 +477,9 @@ func (c *SelectSearch) Render() *Element {
 	// the chevron turn be a CSS state rule instead of a second source of truth
 	// in Go.
 	return Div().Set(ClsSsBox.AsAttr()).
+		// Which selector this is, whatever it shows now: the test driver (components/drive/selectsearch) finds it by
+		// its placeholder, never by its order on the page.
+		Attr(AttrPlaceholder, lang.Translate(placeholderText).String()).
 		BindState(widget.Open, c.isOpen).
 		// A press anywhere else closes the list and still reaches what was pressed, so choosing something else on
 		// the page takes one click, not two. On a phone the backdrop (inside this box) closes the sheet instead.
@@ -570,6 +604,7 @@ func (c *SelectSearch) selectOption(o SsOption) {
 	c.selectedDesc.Set(o.Description)
 	c.isOpen.Set(false)
 	c.query.Set("")
+	c.status.Set("")
 	c.rows.Set(c.buildRows(""))
 	if c.OnSelect != nil {
 		c.OnSelect(o.ID, o.Description)

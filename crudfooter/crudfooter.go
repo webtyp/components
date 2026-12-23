@@ -12,7 +12,6 @@ import (
 	"webtyp.com/fmt"
 	. "webtyp.com/html"
 	"webtyp.com/icons/check"
-	"webtyp.com/icons/pencil"
 	"webtyp.com/icons/plus"
 	"webtyp.com/icons/trash"
 	"webtyp.com/icons/undo"
@@ -36,8 +35,7 @@ const (
 	PartNew        = widget.Part("action-new")
 	PartCancel     = widget.Part("action-cancel")
 	PartDeleteIcon = widget.Part("action-delete-icon")
-	PartEditIcon   = widget.Part("action-edit-icon")
-	PartEditDone   = widget.Part("action-edit-done") // ✔ que sustituye al lápiz mientras se está editando
+	PartEditDone   = widget.Part("action-edit-done") // ✔ que aplica el cambio en lote a las filas marcadas
 	PartSaveIcon   = widget.Part("action-save-icon")
 )
 
@@ -57,9 +55,10 @@ type CrudFooter struct {
 
 	// Mode is ModeNormal, ModeDelete or ModeEdit.
 	Mode *SignalString
-	// Composing: an unsaved draft is open. HasRows: the list has records. HasMultiRows: at least two (a bulk action
-	// needs a crowd). HasChecked: some rows are marked. HasEdits: there is something to write to the marked rows.
-	Composing, HasRows, HasMultiRows, HasChecked, HasEdits *SignalBool
+	// HasChecked: some rows are marked. HasEdits: there is something to write
+	// to the marked rows. (Whether the list has rows is not the footer's business: a selection mode is entered from
+	// a row's ⋮, so a list without rows offers none.)
+	HasChecked, HasEdits *SignalBool
 	// SaveOn: the open record has pending changes to save. While it holds, ✔ takes ✏'s slot — a record being saved is
 	// not being bulk-edited. Nil: this screen has no explicit save.
 	SaveOn *SignalBool
@@ -68,8 +67,6 @@ type CrudFooter struct {
 
 	// Active: a record is loaded or being drafted (so entering a selection mode would discard it).
 	Active func() bool
-	// Loaded: the id of the loaded record, "" when none.
-	Loaded func() string
 
 	// Capabilities. A button the host cannot serve is not drawn (the toggle is: it is also the exit of a mode).
 	CanCreate, CanDelete, CanBulkEdit bool
@@ -81,12 +78,11 @@ type CrudFooter struct {
 	Tips *Tips
 
 	// Hooks: what a press means.
-	SetMode      func(mode string) // enter or leave a selection mode
-	Toggle       func()            // "+" in normal mode: new record / undo the draft
-	DeleteLoaded func(id string)   // 🗑 on a loaded record
-	BulkDelete   func()            // 🗑 in delete mode
-	BulkEdit     func()            // ✏ in edit mode
-	Save         func()            // ✔
+	SetMode    func(mode string) // enter or leave a selection mode
+	Toggle     func()            // "+" in normal mode: new record / undo the draft
+	BulkDelete func()            // 🗑 in delete mode
+	BulkEdit   func()            // ✏ in edit mode
+	Save       func()            // ✔
 }
 
 // Render builds the footer.
@@ -94,7 +90,6 @@ func (f *CrudFooter) Render() *Element {
 	cls := func(p widget.Part) fmt.KeyValue { return f.Host.Class(p).AsAttr() }
 	mode := func() string { return f.Mode.Get() }
 	saving := func() bool { return f.SaveOn != nil && f.SaveOn.Get() }
-	editing := func() bool { return mode() == ModeEdit }
 	toggleOpen := func() bool { return mode() != ModeNormal || f.Active() }
 
 	// The footer's Open state is the delete-mode tone: the skin paints 🗑 red only while it holds.
@@ -139,31 +134,19 @@ func (f *CrudFooter) Render() *Element {
 	if f.CanDelete {
 		del := Button().Set(cls(PartDelete)).
 			Attr("name", f.NamePrefix+"delete").
-			// Shown while deleting (the commit) or, in normal mode, when there is a record to act on: rows exist and no
-			// draft is open. Composing collapses the footer to "↺".
+			// Shown ONLY in delete mode (bulk commit). Single-record delete lives exclusively in each row's ⋮ menu
+			// (components/rowmenu), never duplicated in the footer.
 			BindStateFunc(widget.Open, func() bool {
-				if mode() == ModeDelete {
-					return true
-				}
-				return mode() == ModeNormal && !f.Composing.Get() && f.HasRows.Get()
+				return mode() == ModeDelete
 			}).
 			BindAttrBool("disabled", DeriveBool(func() bool {
-				if mode() == ModeNormal {
-					// A loaded record deletes directly (the host asks to confirm); only an unsaved draft stays dead.
-					return f.Composing.Get()
-				}
 				return !f.HasChecked.Get()
 			})).
 			Child(trash.Ref.Render(string(f.Host.Class(PartDeleteIcon))))
 		tip(del, tips.Delete)
 		del.OnClick(func(Event) {
-			switch {
-			case mode() == ModeDelete:
+			if mode() == ModeDelete {
 				f.BulkDelete()
-			case f.Loaded() != "":
-				f.DeleteLoaded(f.Loaded())
-			case !f.Active():
-				f.SetMode(ModeDelete)
 			}
 		})
 		footer.Child(del)
@@ -180,13 +163,10 @@ func (f *CrudFooter) Render() *Element {
 	if f.CanBulkEdit {
 		edit := Button().Set(cls(PartEdit)).
 			Attr("name", f.NamePrefix+"edit").
-			// Shown while editing (the apply) or, in normal mode, when a bulk edit could start: two rows or more and
-			// nothing loaded (entering the mode would discard the form). Gives way to ✔ while a record has changes.
+			// Shown only while editing (the apply). The way in is the ⋮ of a row («Select several…»), never the footer.
+			// Gives way to ✔ while a record has changes.
 			BindStateFunc(widget.Open, func() bool {
-				if saving() {
-					return false
-				}
-				return mode() == ModeEdit || (mode() == ModeNormal && !f.Active() && f.HasMultiRows.Get())
+				return !saving() && mode() == ModeEdit
 			}).
 			BindAttrBool("disabled", DeriveBool(func() bool {
 				if mode() == ModeNormal {
@@ -196,18 +176,10 @@ func (f *CrudFooter) Render() *Element {
 				return !f.HasChecked.Get() || !f.HasEdits.Get()
 			})).
 			// Ya se pulsó ✏ y se está en el estado de cambio: el botón pasa a ser el que confirma, con ✔.
-			Child(
-				pencil.Ref.Render(string(f.Host.Class(PartEditIcon))).BindStateFunc(widget.Open, editing),
-				check.Ref.Render(string(f.Host.Class(PartEditDone))).BindStateFunc(widget.Open, editing),
-			)
+			Child(check.Ref.Render(string(f.Host.Class(PartEditDone))))
 		tip(edit, tips.Edit)
 		edit.OnClick(func(Event) {
-			switch mode() {
-			case ModeNormal:
-				if !f.Active() {
-					f.SetMode(ModeEdit)
-				}
-			case ModeEdit:
+			if mode() == ModeEdit {
 				f.BulkEdit()
 			}
 		})

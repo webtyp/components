@@ -14,12 +14,11 @@ const host widget.Name = "testscreen"
 func footer(canDelete, canEdit bool, save *SignalBool) *crudfooter.CrudFooter {
 	return &crudfooter.CrudFooter{
 		Host: host, NamePrefix: "t-",
-		Mode:      NewString(crudfooter.ModeNormal),
-		Composing: NewBool(false), HasRows: NewBool(true), HasMultiRows: NewBool(true),
+		Mode:       NewString(crudfooter.ModeNormal),
 		HasChecked: NewBool(false), HasEdits: NewBool(false), SaveOn: save,
-		Active: func() bool { return false }, Loaded: func() string { return "" },
+		Active:    func() bool { return false },
 		CanCreate: true, CanDelete: canDelete, CanBulkEdit: canEdit,
-		SetMode: func(string) {}, Toggle: func() {}, DeleteLoaded: func(string) {},
+		SetMode: func(string) {}, Toggle: func() {},
 		BulkDelete: func() {}, BulkEdit: func() {}, Save: func() {},
 	}
 }
@@ -60,5 +59,36 @@ func TestNoNewDrawsNoToggleWhileIdle(t *testing.T) {
 	f.Mode.Set(crudfooter.ModeEdit)
 	if out := f.Render().String(); !strings.Contains(out, "name='t-toggle'") {
 		t.Errorf("the toggle must appear as the way out of a mode:\n%s", out)
+	}
+}
+
+func TestDeleteShowsOnlyInDeleteMode(t *testing.T) {
+	// Single-record delete belongs solely in the row's ⋮ menu (components/rowmenu).
+	// The footer trash button exists only to commit bulk delete (ModeDelete), never
+	// alongside a loaded record in ModeNormal.
+	f := footer(true, true, nil)
+	f.Active = func() bool { return true }
+
+	el := f.Render()
+	normal := el.String()
+	idx := strings.Index(normal, "name='t-delete'")
+	if idx < 0 {
+		t.Fatalf("delete button missing:\n%s", normal)
+	}
+	start := strings.LastIndex(normal[:idx], "<button")
+	end := strings.Index(normal[idx:], ">")
+	tag := normal[start : idx+end+1]
+	if strings.Contains(tag, "data-open='true'") {
+		t.Errorf("normal mode with a loaded record must not reveal footer delete (duplicates row ⋮): %s", tag)
+	}
+
+	f.Mode.Set(crudfooter.ModeDelete)
+	del := el.String()
+	idx = strings.Index(del, "name='t-delete'")
+	start = strings.LastIndex(del[:idx], "<button")
+	end = strings.Index(del[idx:], ">")
+	tag = del[start : idx+end+1]
+	if !strings.Contains(tag, "data-open='true'") {
+		t.Errorf("delete mode must reveal footer delete as the bulk commit: %s", tag)
 	}
 }

@@ -88,11 +88,7 @@ func Apply(s *widgetstyle.Sheet) *widgetstyle.Sheet {
 		Part(crudfooter.PartDeleteIcon,
 			widgetstyle.IconBox(widgetstyle.IconMd),
 		).
-		Part(crudfooter.PartEditIcon,
-			widgetstyle.IconBox(widgetstyle.IconMd),
-		).
 		Part(crudfooter.PartEditDone,
-			widgetstyle.RevealedBy(widget.Open),
 			widgetstyle.IconBox(widgetstyle.IconMd),
 		).
 		// On a phone the footer travels as ONE row: platformd already docks
@@ -136,9 +132,6 @@ func Apply(s *widgetstyle.Sheet) *widgetstyle.Sheet {
 		// The delete-confirmation modal's holder must not cost the frame a flex
 		// share: as a plain in-flow child of platformd's card split it would take a
 		When(widget.Open, crudfooter.PartNew,
-			widgetstyle.RevealedBy(widget.Open),
-		).
-		When(widget.Open, crudfooter.PartEditIcon,
 			widgetstyle.RevealedBy(widget.Open),
 		)
 }

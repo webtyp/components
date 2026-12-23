@@ -58,7 +58,6 @@ func RenderCSS() *css.Stylesheet {
 		Part(mediaviewer.PartStage,
 			widgetstyle.Stack(widgetstyle.Space2),
 			widgetstyle.Scroll(),
-			widgetstyle.ScrollCue(),
 			widgetstyle.CenterContent(),
 			widgetstyle.As(widgetstyle.Desk),
 			widgetstyle.Pad(widgetstyle.Space3),

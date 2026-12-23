@@ -13,6 +13,7 @@ const NameSiteNav = widget.Name("sitenav")
 
 const (
 	PartBrand     = widget.Part("brand")
+	PartBrandName = widget.Part("brand-name")
 	PartLogo      = widget.Part("logo")
 	PartToggle    = widget.Part("toggle")
 	PartMenu      = widget.Part("menu")
@@ -26,6 +27,7 @@ const (
 var (
 	clsNav          = NameSiteNav.Root()
 	clsNavBrand     = NameSiteNav.Class(PartBrand)
+	clsNavBrandName = NameSiteNav.Class(PartBrandName)
 	clsNavLogo      = NameSiteNav.Class(PartLogo)
 	clsNavToggle    = NameSiteNav.Class(PartToggle)
 	clsNavMenu      = NameSiteNav.Class(PartMenu)
@@ -81,18 +83,22 @@ func (sn *SiteNav) WidgetKind() widget.Kind { return widget.Disclosure }
 func (sn *SiteNav) Render() *Element {
 	header := Header().Set(clsNav.AsAttr())
 
-	// Brand section with responsive <picture> logo
+	// Brand section: responsive <picture> logo when provided, or styled brand text otherwise.
 	brand := Div().Set(clsNavBrand.AsAttr())
-	pic := image.Picture()
-	if sn.WideLogoSrc != "" {
-		pic.Child(image.Source(sn.WideLogoSrc, "(min-width: 768px)"))
-	}
 	src := sn.CompactLogoSrc
 	if src == "" {
 		src = sn.WideLogoSrc
 	}
-	pic.Child(image.Img(src, sn.LogoAlt).Class(string(clsNavLogo)).AsElement())
-	brand.Child(pic)
+	if src != "" {
+		pic := image.Picture()
+		if sn.WideLogoSrc != "" {
+			pic.Child(image.Source(sn.WideLogoSrc, "(min-width: 768px)"))
+		}
+		pic.Child(image.Img(src, sn.LogoAlt).Class(string(clsNavLogo)).AsElement())
+		brand.Child(pic)
+	} else if sn.LogoAlt != "" {
+		brand.Child(Span().Set(clsNavBrandName.AsAttr()).Text(sn.LogoAlt))
+	}
 	header.Child(brand)
 
 	// Toggle button for mobile navigation

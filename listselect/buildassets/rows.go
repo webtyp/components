@@ -37,19 +37,33 @@ import (
 //   - The ROW carries the danger wash under the whole row while it is marked
 //     for delete (the row binds Invalid too, alongside the box).
 func ApplyRow(s *widgetstyle.Sheet, row widget.Part) *widgetstyle.Sheet {
+	return applyRow(s, row, widgetstyle.OnEdge(widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.SpaceNone))
+}
+
+// ApplyRowInFlow is ApplyRow for a row that carries a ⋮ (components/rowmenu): the check is an ordinary child at the
+// row's end, centred on the row's height, and takes the ⋮'s place while selection mode hides the menu. The host
+// appends Check as the row's last child. One spot for "what can I do with this row", in both modes.
+//
+// It also pins the host row to OneLine() (flex-wrap: nowrap) so the trailing ⋮ / check stays anchored at the trailing
+// edge while long row text wraps inside its Grow() box instead of pushing ⋮ onto a second line.
+func ApplyRowInFlow(s *widgetstyle.Sheet, row widget.Part) *widgetstyle.Sheet {
+	return applyRow(s.Part(row, widgetstyle.OneLine()), row)
+}
+
+func applyRow(s *widgetstyle.Sheet, row widget.Part, place ...widgetstyle.Option) *widgetstyle.Sheet {
+	box := append([]widgetstyle.Option{widgetstyle.Hide()}, place...)
+	box = append(box,
+		widgetstyle.IconBox(widgetstyle.IconMd),
+		widgetstyle.KeepSize(),
+		widgetstyle.Round(widgetstyle.RadiusSm),
+		// The resting square in selection mode: marked nothing yet. A
+		// checked box overrides this from its own state rule below
+		// (higher specificity: .check[data-x] beats .check).
+		widgetstyle.As(widgetstyle.Inset),
+		widgetstyle.Animate(widgetstyle.MotionFast),
+	)
 	return s.
-		Part(listselect.PartSelCheck,
-			widgetstyle.Hide(),
-			widgetstyle.OnEdge(widgetstyle.EdgeTop, widgetstyle.SideEnd, widgetstyle.SpaceNone, widgetstyle.SpaceNone),
-			widgetstyle.IconBox(widgetstyle.IconMd),
-			widgetstyle.KeepSize(),
-			widgetstyle.Round(widgetstyle.RadiusSm),
-			// The resting square in selection mode: marked nothing yet. A
-			// checked box overrides this from its own state rule below
-			// (higher specificity: .check[data-x] beats .check).
-			widgetstyle.As(widgetstyle.Inset),
-			widgetstyle.Animate(widgetstyle.MotionFast),
-		).
+		Part(listselect.PartSelCheck, box...).
 		Part(listselect.PartSelCheckTrash,
 			widgetstyle.Hide(),
 			widgetstyle.IconBox(widgetstyle.IconSm),
