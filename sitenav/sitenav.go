@@ -14,20 +14,26 @@ const NameSiteNav = widget.Name("sitenav")
 const (
 	PartBrand     = widget.Part("brand")
 	PartBrandName = widget.Part("brand-name")
-	PartLogo      = widget.Part("logo")
-	PartToggle    = widget.Part("toggle")
-	PartMenu      = widget.Part("menu")
-	PartNav       = widget.Part("nav")
-	PartLink      = widget.Part("link")
-	PartActions   = widget.Part("actions")
-	PartIconOpen  = widget.Part("icon-open")
-	PartIconClose = widget.Part("icon-close")
+	// PartBrandText holds the brand's name and tagline beside the logo.
+	PartBrandText = widget.Part("brand-text")
+	// PartBrandTagline is the second name under the brand, e.g. how the city calls the place.
+	PartBrandTagline = widget.Part("brand-tagline")
+	PartLogo         = widget.Part("logo")
+	PartToggle       = widget.Part("toggle")
+	PartMenu         = widget.Part("menu")
+	PartNav          = widget.Part("nav")
+	PartLink         = widget.Part("link")
+	PartActions      = widget.Part("actions")
+	PartIconOpen     = widget.Part("icon-open")
+	PartIconClose    = widget.Part("icon-close")
 )
 
 var (
 	clsNav          = NameSiteNav.Root()
 	clsNavBrand     = NameSiteNav.Class(PartBrand)
 	clsNavBrandName = NameSiteNav.Class(PartBrandName)
+	clsNavTagline   = NameSiteNav.Class(PartBrandTagline)
+	clsNavBrandText = NameSiteNav.Class(PartBrandText)
 	clsNavLogo      = NameSiteNav.Class(PartLogo)
 	clsNavToggle    = NameSiteNav.Class(PartToggle)
 	clsNavMenu      = NameSiteNav.Class(PartMenu)
@@ -66,8 +72,10 @@ type SiteNav struct {
 	WideLogoSrc    string
 	CompactLogoSrc string
 	LogoAlt        string
-	Links          []NavItem
-	Actions        []Component
+	// Tagline is an optional second line under the brand: another name the place is known by.
+	Tagline string
+	Links   []NavItem
+	Actions []Component
 }
 
 func (sn *SiteNav) WidgetName() widget.Name { return NameSiteNav }
@@ -83,21 +91,35 @@ func (sn *SiteNav) WidgetKind() widget.Kind { return widget.Disclosure }
 func (sn *SiteNav) Render() *Element {
 	header := Header().Set(clsNav.AsAttr())
 
-	// Brand section: responsive <picture> logo when provided, or styled brand text otherwise.
+	// Brand section: the logo, and beside it the name as text unless a wide logo already draws it — an emblem
+	// alone (a compact logo) does not say whose site this is. The tagline goes under the name.
 	brand := Div().Set(clsNavBrand.AsAttr())
 	src := sn.CompactLogoSrc
 	if src == "" {
 		src = sn.WideLogoSrc
 	}
+	nameShown := sn.WideLogoSrc == "" && sn.LogoAlt != ""
 	if src != "" {
+		alt := sn.LogoAlt
+		if nameShown {
+			alt = "" // the name is written right beside it
+		}
 		pic := image.Picture()
 		if sn.WideLogoSrc != "" {
 			pic.Child(image.Source(sn.WideLogoSrc, "(min-width: 768px)"))
 		}
-		pic.Child(image.Img(src, sn.LogoAlt).Class(string(clsNavLogo)).AsElement())
+		pic.Child(image.Img(src, alt).Class(string(clsNavLogo)).AsElement())
 		brand.Child(pic)
-	} else if sn.LogoAlt != "" {
-		brand.Child(Span().Set(clsNavBrandName.AsAttr()).Text(sn.LogoAlt))
+	}
+	if nameShown || sn.Tagline != "" {
+		text := Span().Set(clsNavBrandText.AsAttr())
+		if nameShown {
+			text.Child(Span().Set(clsNavBrandName.AsAttr()).Text(sn.LogoAlt))
+		}
+		if sn.Tagline != "" {
+			text.Child(Span().Set(clsNavTagline.AsAttr()).Text(sn.Tagline))
+		}
+		brand.Child(text)
 	}
 	header.Child(brand)
 

@@ -23,19 +23,31 @@ func RenderCSS() *css.Stylesheet {
 			widgetstyle.CenterContent(),
 		).
 		On(css.Mobile, "", widgetstyle.PadInline(widgetstyle.Space4)).
+		// The brand: the logo, and beside it the name with, under it, the second name the place is known by in the
+		// subdued voice.
 		Part(sitenav.PartBrand,
+			widgetstyle.Row(widgetstyle.Space3),
 			widgetstyle.KeepSize(),
-			widgetstyle.CenterContent(),
+		).
+		Part(sitenav.PartBrandText,
+			widgetstyle.Stack(widgetstyle.SpaceNone),
 		).
 		Part(sitenav.PartBrandName,
 			widgetstyle.FontSize(widgetstyle.TextLg),
 			widgetstyle.FontWeight(widgetstyle.WeightBold),
 		).
+		Part(sitenav.PartBrandTagline,
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.Glyph(widgetstyle.Subtle),
+		).
 		// On a phone the menu — the part that normally absorbs the free space —
 		// is collapsed, so the brand and the toggle were left floating in the
 		// middle of the bar together. Growing the brand puts them back on
-		// opposite edges, which is where a header reads from.
-		On(css.Mobile, sitenav.PartBrand, widgetstyle.Grow()).
+		// opposite edges, which is where a header reads from. GiveWay, not
+		// Grow: a long name wraps inside the brand instead of pushing the
+		// button onto a second row of a bar that stays pinned on screen.
+		On(css.Mobile, sitenav.PartBrand, widgetstyle.GiveWay()).
+		On(css.Mobile, sitenav.PartBrandName, widgetstyle.FontSize(widgetstyle.TextBase)).
 		// The logo ships as whatever the site declares (WideLogoSrc/
 		// CompactLogoSrc) — often an SVG whose viewBox has nothing to do with
 		// a nav bar. KeepSize() alone only stops flex from stretching or
@@ -81,7 +93,8 @@ func RenderCSS() *css.Stylesheet {
 		// the bar and one line each. Kept as a row they ran off the side of
 		// the screen — the same overflow the collapse exists to prevent, only
 		// now behind a tap.
-		On(css.Mobile, sitenav.PartMenu, widgetstyle.Stack(widgetstyle.Space2), widgetstyle.RevealedBy(widget.Open)).
+		// SpanFull: revealed, the links take a line of their own under the brand and the button.
+		On(css.Mobile, sitenav.PartMenu, widgetstyle.Stack(widgetstyle.Space2), widgetstyle.SpanFull(), widgetstyle.RevealedBy(widget.Open)).
 		On(css.Mobile, sitenav.PartNav, widgetstyle.Stack(widgetstyle.Space2)).
 		// Brand at the start, menu at the end: the reading order of every
 		// professional site header. PushEnd, not Grow: the menu keeps its own
