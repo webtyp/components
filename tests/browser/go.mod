@@ -6,7 +6,7 @@ replace webtyp.com/components => ../..
 
 require (
 	webtyp.com/apptest v0.0.37
-	webtyp.com/components v0.8.110
+	webtyp.com/components v0.8.111
 	webtyp.com/css v0.4.50
 	webtyp.com/dom v0.13.48
 	webtyp.com/fmt v1.0.6
