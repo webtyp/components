@@ -328,3 +328,24 @@ func TestBuildMonthCells_UnnamedHolidayIsStillAHoliday(t *testing.T) {
 		t.Fatalf("un feriado sin nombre debería ser rojo y no elegible: %s", cell)
 	}
 }
+
+// TestRenderAgainKeepsTheMonth: drawn again with new data, the calendar stays on the month the person moved to; when
+// that month is no longer in the strip (the page stayed open past the end of the month), it shows the first one.
+func TestRenderAgainKeepsTheMonth(t *testing.T) {
+	c := &CalendarSlider{zone: time.MachineZone(), Start: "2026-12", NumMonths: 3}
+	c.Init(nil)
+	c.Render()
+	c.slideToMonth("2027-01")
+
+	c.Occupation = []OccupationDay{{Date: "2027-01-04", Percent: 10}}
+	c.Render()
+	if got := c.activeMonth.Get(); got != "2027-01" {
+		t.Errorf("drawn again, the calendar shows %q, want the month the person was looking at", got)
+	}
+
+	c.Start = "2027-02"
+	c.Render()
+	if got := c.activeMonth.Get(); got != "2027-02" {
+		t.Errorf("the month on screen left the strip and the calendar shows %q, want the first month", got)
+	}
+}

@@ -334,7 +334,9 @@ func (c *CalendarSlider) Render() *Element {
 
 	if c.activeMonth == nil {
 		c.activeMonth = NewString(keys[0])
-	} else if c.activeMonth.Get() == "" {
+	} else if !hasMonth(keys, c.activeMonth.Get()) {
+		// Drawn again after the first month moved on (a page left open past the end of the month): the month that was
+		// on screen is no longer in the strip, and without this none would show.
 		c.activeMonth.Set(keys[0])
 	}
 
@@ -354,6 +356,16 @@ func (c *CalendarSlider) Render() *Element {
 		root.Child(c.buildCollapsed())
 	}
 	return root.Child(strip)
+}
+
+// hasMonth says whether month is one of the strip's months.
+func hasMonth(months []string, month string) bool {
+	for _, m := range months {
+		if m == month {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *CalendarSlider) buildCollapsed() *Element {
