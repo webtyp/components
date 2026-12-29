@@ -46,13 +46,16 @@ func init() {
 		return nil
 	}))
 	g.Set("mvFrameLoads", js.FuncOf(func(this js.Value, args []js.Value) any {
-		frame := query("frame")
-		inner := frame.Get("contentDocument")
-		style := inner.Call("createElement", "style")
-		style.Set("textContent", "p{margin:0}")
-		inner.Get("head").Call("appendChild", style)
-		frame.Call("dispatchEvent", g.Get("Event").New("load"))
-		return strconv.Itoa(inner.Get("adoptedStyleSheets").Length())
+		return g.Get("Promise").New(js.FuncOf(func(_ js.Value, settle []js.Value) any {
+			whenFrameParsed(g, query, func(frame, inner js.Value) {
+				style := inner.Call("createElement", "style")
+				style.Set("textContent", "p{margin:0}")
+				inner.Get("head").Call("appendChild", style)
+				frame.Call("dispatchEvent", g.Get("Event").New("load"))
+				settle[0].Invoke(strconv.Itoa(inner.Get("adoptedStyleSheets").Length()))
+			})
+			return nil
+		}))
 	}))
 	g.Set("mvPrint", js.FuncOf(func(this js.Value, args []js.Value) any {
 		if err := viewer.Print(); err != nil {
@@ -72,4 +75,17 @@ func init() {
 		viewer.Show(mediaviewer.HTML("", []byte("<!doctype html><html><head><style>p{margin:0}</style></head><body><p>ok</p></body></html>")))
 		return viewer
 	}
+}
+
+// whenFrameParsed calls then once the viewer's frame holds its document. The frame is in the page before the browser has
+// read its blob: document, and for that moment the document has no <head>.
+func whenFrameParsed(g js.Value, query func(string) js.Value, then func(frame, inner js.Value)) {
+	frame := query("frame")
+	if frame.Truthy() {
+		if inner := frame.Get("contentDocument"); inner.Truthy() && inner.Get("head").Truthy() && inner.Get("readyState").String() == "complete" {
+			then(frame, inner)
+			return
+		}
+	}
+	g.Call("setTimeout", js.FuncOf(func(js.Value, []js.Value) any { whenFrameParsed(g, query, then); return nil }), 20)
 }

@@ -75,3 +75,11 @@ func TestHeroBanner_NoImages(t *testing.T) {
 		t.Errorf("expected no media layer when Images is empty, got:\n%s", got)
 	}
 }
+
+// The layers repeat the photos: a screen reader and a search engine read what they show once.
+func TestHeroBanner_SaysWhatThePhotosShowOnce(t *testing.T) {
+	out := (&HeroBanner{Images: []string{"/img/a.jpg", "/img/b.jpg"}, ImageAlt: "Acme Clinic"}).Render().String()
+	if n := strings.Count(out, "Acme Clinic"); n != 1 {
+		t.Errorf("the photo text appears %d times, want 1", n)
+	}
+}

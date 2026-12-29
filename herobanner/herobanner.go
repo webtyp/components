@@ -68,6 +68,7 @@ type HeroBanner struct {
 	Title    string
 	Subtitle string
 	Images   []string
+	ImageAlt string // what the photos show, read once for the whole set; empty marks them as decoration
 	Actions  []Component
 }
 
@@ -81,7 +82,11 @@ func (h *HeroBanner) Render() *Element {
 		mediaLayer := Div().Set(clsHeroMedia.AsAttr())
 		for i := 0; i < autoRotateLayers; i++ {
 			imgSrc := h.Images[i%len(h.Images)]
-			img := image.Responsive(imgSrc, "").
+			alt := ""
+			if i == 0 { // the layers repeat the photos: a screen reader hears the text once
+				alt = h.ImageAlt
+			}
+			img := image.Responsive(imgSrc, alt).
 				Attr("loading", loadingFor(i)).
 				AsElement()
 			mediaLayer.Child(img)

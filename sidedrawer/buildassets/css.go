@@ -11,13 +11,16 @@ import (
 func RenderCSS() *css.Stylesheet {
 	return style.For(&sidedrawer.SideDrawer{}).
 		Root(
-			style.Stack(style.SpaceNone),
-			style.FillAndGrow(),
+			style.Row(style.SpaceNone),
+			style.OneLine(),
+			style.Fill(),
 			style.Anchor(),
 		).
+		// The stage scrolls inside its own column, so a long page never pushes the drawer away.
 		Part(sidedrawer.PartStage,
 			style.Stack(style.SpaceNone),
-			style.FillAndGrow(),
+			style.Grow(),
+			style.Scroll(),
 		).
 		Part(sidedrawer.PartToggle,
 			style.Docked(style.Parent, style.EdgeTop, style.SideEnd, style.Space3),
@@ -27,14 +30,17 @@ func RenderCSS() *css.Stylesheet {
 			style.KeepSize(),
 		).
 		Part(sidedrawer.PartPanel,
-			style.Drawer(style.SideEnd, style.Third, style.MotionFast),
-			style.RevealedBy(widget.Open),
-			style.As(style.Panel),
-			style.Raise(style.Popover),
 			style.Stack(style.SpaceNone),
+			style.Width(style.Compact),
+			style.KeepSize(),
+			style.Fill(),
+			style.As(style.Panel),
+			style.Divider(style.SideStart),
+			style.RevealedBy(widget.Open),
 		).
 		On(css.Mobile, sidedrawer.PartPanel,
-			style.Drawer(style.SideEnd, style.Most, style.MotionFast),
+			style.Backdrop(style.Parent),
+			style.Raise(style.Popover),
 		).
 		Part(sidedrawer.PartHeader,
 			style.Row(style.Space2),
@@ -51,11 +57,22 @@ func RenderCSS() *css.Stylesheet {
 			style.Button(style.Bare),
 			style.KeepSize(),
 		).
+		Part(sidedrawer.PartTop,
+			style.Stack(style.SpaceNone),
+			style.Pad(style.Space3),
+			style.PadEdge(style.EdgeBottom, style.SpaceNone),
+			style.KeepSize(),
+		).
 		Part(sidedrawer.PartBody,
 			style.Stack(style.Space3),
 			style.Pad(style.Space3),
-			style.FillAndGrow(),
+			style.Grow(),
 			style.Scroll(),
+		).
+		Part(sidedrawer.PartFooter,
+			style.Stack(style.Space2),
+			style.Pad(style.Space3),
+			style.KeepSize(),
 		).
 		Stylesheet()
 }

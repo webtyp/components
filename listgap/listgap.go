@@ -17,6 +17,8 @@
 //     under the host's floating button (measured: 72px on medicalhistory's
 //     own crudview action). See widget/style's ScrollGutter doc for why a
 //     plain override cannot do this safely.
+//   - ChipSeat(EdgeBottom): room for the tag that hangs from the last row, or a
+//     list that fits whole shows a scrollbar for those few pixels.
 //   - the lateral inset value, calibrated to crudview's master-detail indent
 //     budget (16px total: crudview card 4 + list 4 + this 8). Retuning it means
 //     re-checking crudview/css.go in webtyp/layout.
@@ -66,6 +68,7 @@ func Apply(s *widgetstyle.Sheet, list widget.Part) *widgetstyle.Sheet {
 		widgetstyle.Stack(rowGap),
 		widgetstyle.Scroll(),
 		widgetstyle.ScrollGutter(inset),
+		widgetstyle.ChipSeat(widgetstyle.EdgeBottom),
 		widgetstyle.PadInline(inset),
 	)
 }
@@ -75,7 +78,7 @@ func Apply(s *widgetstyle.Sheet, list widget.Part) *widgetstyle.Sheet {
 // same (larger) mobile inset so the symmetry holds at this breakpoint too.
 // Spread it into the caller's own On(css.Mobile, list, listgap.MobileOpts()...).
 //
-// Scroll() is repeated here on purpose: On() emits a part's flow/scroll shape
+// Scroll() and ChipSeat() are repeated here on purpose: On() emits a part's flow/scroll shape
 // as its own block in the media query, and ScrollGutter's calc rides that
 // scroll emission — without Scroll() in the override the mobile block would
 // keep the desktop gutter value.
@@ -84,6 +87,7 @@ func MobileOpts() []widgetstyle.Option {
 		widgetstyle.Stack(rowGapMobile),
 		widgetstyle.Scroll(),
 		widgetstyle.ScrollGutter(insetMobile),
+		widgetstyle.ChipSeat(widgetstyle.EdgeBottom),
 		widgetstyle.PadInline(insetMobile),
 	}
 }

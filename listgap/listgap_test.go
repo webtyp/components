@@ -89,7 +89,7 @@ func TestApply_TopBottomGutterMatchesTheSidesAndAddsToTheSeam(t *testing.T) {
 	// the primitives layer carries both in one declaration.
 	for _, want := range []string{
 		"padding-block-start: calc(var(--floating-top, 0px) + " + css.Space1.Var() + ");",
-		"padding-block-end: calc(var(--floating-bottom, 0px) + " + css.Space1.Var() + ");",
+		"padding-block-end: calc(var(--floating-bottom, 0px) + " + css.Space1.Var() + " + 0.5 * " + css.ChipHeight.Var() + ");",
 	} {
 		if !strings.Contains(base, want) {
 			t.Errorf("expected the desktop gutter to add to the seam with %q, got:\n%s", want, base)
@@ -97,7 +97,7 @@ func TestApply_TopBottomGutterMatchesTheSidesAndAddsToTheSeam(t *testing.T) {
 	}
 	for _, want := range []string{
 		"padding-block-start: calc(var(--floating-top, 0px) + " + css.Space2.Var() + ");",
-		"padding-block-end: calc(var(--floating-bottom, 0px) + " + css.Space2.Var() + ");",
+		"padding-block-end: calc(var(--floating-bottom, 0px) + " + css.Space2.Var() + " + 0.5 * " + css.ChipHeight.Var() + ");",
 	} {
 		if !strings.Contains(mobile, want) {
 			t.Errorf("expected the mobile gutter to add to the seam with %q, got:\n%s", want, mobile)

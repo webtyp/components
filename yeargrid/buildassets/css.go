@@ -105,6 +105,14 @@ func RenderCSS() *css.Stylesheet {
 		Part(yeargrid.PartTodayDot,
 			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
+		// The tip floats over whatever is beside the day, so it is the page turned inside out: readable on any of it.
+		Part(yeargrid.PartTip,
+			widgetstyle.As(widgetstyle.Inverse),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.Pad(widgetstyle.Space2),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.Raise(widgetstyle.Popover),
+		).
 		On(css.Mobile, yeargrid.PartDayHead,
 			widgetstyle.Pad(widgetstyle.Space2),
 			widgetstyle.FontSize(widgetstyle.TextSm),

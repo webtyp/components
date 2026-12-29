@@ -1,9 +1,10 @@
 // Package yeargrid is a pure annual calendar matrix component: 12 rows (months
 // Jan..Dec) × 31 columns (days 1..31) in a single compact view. Non-existent
 // dates (such as Feb 30 or Apr 31) render disabled; marked dates carry a typed
-// MarkKind (holiday, closure or unavailable) and tooltip; clicking any valid
-// day invokes OnSelectDay(year, month, day), except unavailable days, which
-// render blocked and empty: the reason shows only as tooltip.
+// MarkKind (holiday, closure or unavailable) and their reason, which shows in a
+// tip beside the day while the mouse is over it; clicking any valid day invokes
+// OnSelectDay(year, month, day), except unavailable days, which render blocked
+// and empty: the reason shows only in the tip.
 package yeargrid
 
 import (
@@ -43,6 +44,8 @@ const (
 	PartCellClosure = widget.Part("cell-closure")
 	PartCellOff     = widget.Part("cell-off")
 	PartTodayDot    = widget.Part("today-dot")
+	// PartTip is the date and reason of the day under the mouse.
+	PartTip = widget.Part("tip")
 )
 
 var (
@@ -61,6 +64,7 @@ var (
 	clsCellClosure = NameYearGrid.Class(PartCellClosure)
 	clsCellOff     = NameYearGrid.Class(PartCellOff)
 	clsTodayDot    = NameYearGrid.Class(PartTodayDot)
+	clsTip         = NameYearGrid.Class(PartTip)
 )
 
 // MarkKind distinguishes the visual role of a marked day in YearGrid.
@@ -70,14 +74,14 @@ const (
 	KindNone MarkKind = iota
 	KindHoliday
 	KindClosure
-	KindUnavailable // blocked: empty cell, reason only as tooltip, not clickable
+	KindUnavailable // blocked: empty cell, reason only in the tip, not clickable
 )
 
 // DayMark highlights one calendar date in the annual matrix.
 type DayMark struct {
 	Month int      // 1..12
 	Day   int      // 1..31
-	Label string   // tooltip and accessible label (e.g. "Labour Day")
+	Label string   // reason shown in the tip and accessible label (e.g. "Labour Day")
 	Kind  MarkKind // KindHoliday, KindClosure or KindUnavailable
 }
 
@@ -162,8 +166,69 @@ func DaysInMonth(year, month int) int {
 	}
 }
 
+// dayTip is the one tip of the grid: it says the date and reason of the day under the mouse. It is ours and not the
+// browser's own tooltip (title), which the page can neither wrap nor keep on screen: a long reason was cut there.
+type dayTip struct {
+	text, anchor, area *SignalString
+}
+
+// tipArea is where the tip of a day opens: towards the middle of the grid, so the card the grid sits in, which clips
+// what leaves it, never cuts it.
+func tipArea(month, day int) string {
+	block, inline := "bottom", "span-right"
+	if month > 6 {
+		block = "top"
+	}
+	if day > 15 {
+		inline = "span-left"
+	}
+	return block + " " + inline
+}
+
+// explain shows text beside cell, on the side area says, while the mouse is over it. A screen reader reads it from the
+// cell's aria-label.
+func (d dayTip) explain(cell *Element, area, text string) *Element {
+	anchor := "--" + cell.GetID()
+	return cell.StyleProp("anchor-name", anchor).
+		Attr("aria-label", text).
+		OnPointerEnter(func(Event) {
+			d.anchor.Set(anchor)
+			d.area.Set(area)
+			d.text.Set(text)
+		}).
+		OnPointerLeave(func(Event) {
+			if d.anchor.Get() == anchor {
+				d.text.Set("")
+			}
+		})
+}
+
+// render hangs the tip from the day under the mouse. The browser places it, and turns it to the other side where the
+// window leaves no room (a narrow one, with the grid scrolled sideways), so no measuring is done here.
+func (d dayTip) render() *Element {
+	return Div().Set(clsTip.AsAttr()).
+		Attr("aria-hidden", "true").
+		StyleProp("position", "fixed").
+		StyleProp("position-try-fallbacks", "flip-inline, flip-block, flip-block flip-inline").
+		StyleProp("width", "max-content").
+		StyleProp("max-width", "min(20rem, 100%)").
+		StyleProp("overflow-wrap", "anywhere").
+		StyleProp("pointer-events", "none").
+		StyleProp("z-index", "var(--z-tooltip)").
+		BindStyleProp("position-anchor", d.anchor).
+		BindStyleProp("position-area", d.area).
+		BindStylePropFunc("display", func() string {
+			if d.text.Get() == "" {
+				return "none"
+			}
+			return "block"
+		}).
+		BindText(d.text)
+}
+
 func (y *YearGrid) Render() *Element {
 	yr := y.year()
+	tip := dayTip{text: NewString(""), anchor: NewString(""), area: NewString("")}
 
 	prevBtn := Button().Set(clsNavBtn.AsAttr()).
 		Attr("type", "button").
@@ -233,10 +298,7 @@ func (y *YearGrid) Render() *Element {
 			mk, marked, unavailable := y.marksAt(m, d)
 			title = y.titleAt(m, d, title)
 			if unavailable {
-				off := Div().Set(clsCellOff.AsAttr()).
-					Attr("aria-disabled", "true").
-					Attr("title", title).
-					Attr("aria-label", title)
+				off := tip.explain(Div().Set(clsCellOff.AsAttr()).Attr("aria-disabled", "true"), tipArea(m, d), title)
 				if isToday {
 					off.Attr(widget.Current.Key(), widget.Current.Value())
 				}
@@ -251,11 +313,9 @@ func (y *YearGrid) Render() *Element {
 					cls += " " + clsCellClosure.String()
 				}
 			}
-			cell := Button().Class(cls).
+			cell := tip.explain(Button().Class(cls), tipArea(m, d), title).
 				Attr("type", "button").
 				Attr("name", ButtonDay(m, d)).
-				Attr("title", title).
-				Attr("aria-label", title).
 				Text(fmt.Sprint(d)).
 				OnClick(func(e Event) {
 					if y.OnSelectDay != nil {
@@ -282,5 +342,5 @@ func (y *YearGrid) Render() *Element {
 		StyleProp("overflow-x", "auto").
 		Child(table)
 
-	return Div().Set(clsRoot.AsAttr()).Child(header, scroll)
+	return Div().Set(clsRoot.AsAttr()).Child(header, scroll, tip.render())
 }
