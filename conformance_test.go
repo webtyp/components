@@ -67,6 +67,8 @@ import (
 	segmentedcontrolbuildassets "webtyp.com/components/segmentedcontrol/buildassets"
 	"webtyp.com/components/selectsearch"
 	selectsearchbuildassets "webtyp.com/components/selectsearch/buildassets"
+	"webtyp.com/components/sidedrawer"
+	sidedrawerbuildassets "webtyp.com/components/sidedrawer/buildassets"
 	"webtyp.com/components/sitenav"
 	sitenavbuildassets "webtyp.com/components/sitenav/buildassets"
 	"webtyp.com/components/statgrid"
@@ -438,6 +440,7 @@ func TestEveryPackageEmits(t *testing.T) {
 		buildAssetsCSS(searchbarbuildassets.RenderCSS),
 		buildAssetsCSS(segmentedcontrolbuildassets.RenderCSS),
 		buildAssetsCSS(selectsearchbuildassets.RenderCSS),
+		buildAssetsCSS(sidedrawerbuildassets.RenderCSS),
 		buildAssetsCSS(sitenavbuildassets.RenderCSS),
 		buildAssetsCSS(statgridbuildassets.RenderCSS),
 		buildAssetsCSS(statusbuttonbuildassets.RenderCSS),
@@ -485,6 +488,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 		"scheduleeditor":   &scheduleeditor.ScheduleEditor{Zone: time.MachineZone()},
 		"searchbar":        &searchbar.SearchBar{},
 		"selectsearch":     &selectsearch.SelectSearch{},
+		"sidedrawer":       &sidedrawer.SideDrawer{},
 		"sitenav":          &sitenav.SiteNav{},
 		"statgrid":         &statgrid.StatGrid{},
 		"targethour":       &targethour.TargetHour{Zone: time.MachineZone()},
