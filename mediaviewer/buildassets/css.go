@@ -32,8 +32,12 @@ func RenderCSS() *css.Stylesheet {
 			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(mediaviewer.PartTools,
-			widgetstyle.Row(widgetstyle.Space3),
+			widgetstyle.Row(widgetstyle.Space1),
 			widgetstyle.KeepSize(),
+			widgetstyle.As(widgetstyle.Field),
+			widgetstyle.Raise(widgetstyle.Popover),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Pad(widgetstyle.Space1),
 		).
 		Part(mediaviewer.PartZoomBtn,
 			widgetstyle.Interactive(widgetstyle.Bare),
