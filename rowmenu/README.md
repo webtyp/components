@@ -24,7 +24,8 @@ press cannot do; repeating the primary action adds an option that does nothing n
 
 - The panel is a native `popover` (browser top layer): no scrolling ancestor clips it, and Esc, a press outside and the press of an
   item close it without code. It hangs from the ⋮ button with CSS anchor positioning (`position-anchor`, `position-area`); a browser
-  without it shows the panel centred, still usable.
+  without it shows the panel centred, still usable. A browser without `popover` (Chrome before 114: Windows 8.1 stops at 109)
+  gets the same behaviour from a small script (`buildassets/js.go`) that does nothing elsewhere.
 - A press on ⋮ does not reach the row behind it.
 - A pick runs **after** the menu closed (next turn): the browser hands focus back to ⋮ when a popover closes, so a
   callback run inside the click would lose the focus it moves (a field it opens). Run later, its `Ref().Focus()` sticks.
