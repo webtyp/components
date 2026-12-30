@@ -103,7 +103,7 @@ type SsOption struct {
 	ID          string // unique identifier, returned in OnSelect
 	Label       string // visible text
 	Sublabel    string // optional second line under Label — position only, no assumed content
-	Description string // optional badge shown on the right
+	Description string // optional short badge shown on the right, e.g. "Waiting"; one that does not fit is cut with «…»
 	Disabled    bool   // shown dimmed and never chosen: the user sees it exists but cannot pick it
 }
 
@@ -216,6 +216,7 @@ func (c *SelectSearch) SetOptions(options []SsOption) {
 	// async source has to be able to move that decision. Without this line a
 	// picker rendered empty and filled later would never grow its field.
 	c.searchShown.Set(c.searchVisible())
+	c.refreshChosen()
 	hasContent := len(rows) > 0 || c.status.Get() != ""
 	if !hasContent && c.isOpen.Get() {
 		c.isOpen.Set(false)
@@ -223,6 +224,20 @@ func (c *SelectSearch) SetOptions(options []SsOption) {
 		c.isOpen.Set(true)
 	}
 	c.openAtStart()
+}
+
+// refreshChosen rewrites the header of the chosen option with its new data: a reload that changed it (a status, a
+// name) must show at once. A chosen id that is no longer among the options keeps what it showed.
+func (c *SelectSearch) refreshChosen() {
+	id := c.selectedID.Get()
+	for _, o := range c.Options {
+		if id != "" && o.ID == id {
+			c.selectedLabel.Set(o.Label)
+			c.selectedSublabel.Set(o.Sublabel)
+			c.selectedDesc.Set(o.Description)
+			return
+		}
+	}
 }
 
 // SetStatus writes the line at the top of the open list that says what the search found («130 pacientes», «Sin
@@ -653,7 +668,7 @@ func (c *SelectSearch) buildRows(term string) []*Element {
 		}
 
 		if opt.Description != "" {
-			item.Child(Span().Set(ClsSsDesc.AsAttr()).Text(opt.Description))
+			item.Child(Span().Set(ClsSsDesc.AsAttr()).Attr("title", opt.Description).Text(opt.Description))
 		}
 		rows = append(rows, item)
 	}

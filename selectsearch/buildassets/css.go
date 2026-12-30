@@ -326,14 +326,16 @@ func sheet() *widgetstyle.Sheet {
 		// use for their badges: ChipBox pins --chip-width (7rem), which is the
 		// right call for a truncating label of unknown length and the wrong
 		// one for a five-character time — it would spend a third of a 375px
-		// row on "09:00". CenterContent still applies, so should this slot
-		// ever carry a shorter string it stays centred in its own box.
+		// row on "09:00".
+		//
+		// Truncate, not KeepSize: a chip that refuses to shrink pushed a long
+		// text out of the row and left the name 12px. No CenterContent either: it is a
+		// flex box, where text-overflow draws no «…». The title holds the whole text.
 		Part(selectsearch.PartDesc,
 			widgetstyle.As(widgetstyle.Inset),
 			widgetstyle.FontSize(widgetstyle.TextXs),
 			widgetstyle.PadInline(widgetstyle.Space2),
-			widgetstyle.CenterContent(),
-			widgetstyle.KeepSize(),
+			widgetstyle.Truncate(),
 		).
 		// The chevron IS the open state. WhenWithin from the root, because
 		// data-open lives on the root (see selectsearch.go's BindState) and the

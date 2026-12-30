@@ -281,6 +281,28 @@ func TestDisabledOptionIsShownButNotChosen(t *testing.T) {
 	}
 }
 
+// A reload that changes the chosen option (a patient's status) shows in the collapsed header too.
+func TestSetOptionsRefreshesTheChosenHeader(t *testing.T) {
+	c := &SelectSearch{Options: []SsOption{{ID: "r1", Label: "Ana Pérez", Description: "Waiting"}}}
+	c.Init(nil)
+	c.selectOption(c.Options[0])
+	c.SetOptions([]SsOption{{ID: "r1", Label: "Ana Pérez", Description: "In care"}})
+	if got := c.selectedDesc.Get(); got != "In care" {
+		t.Errorf("chosen badge = %q, want %q", got, "In care")
+	}
+}
+
+// The badge is cut with «…» when it does not fit (a long one used to push the patient's name out of the row), so its
+// whole text must stay reachable.
+func TestLongBadgeKeepsItsWholeTextAsTitle(t *testing.T) {
+	long := "10:30 · Pending · confirm it at reception to attend"
+	c := &SelectSearch{Options: []SsOption{{ID: "r1", Label: "Ana Pérez", Description: long}}}
+	c.Init(nil)
+	if row := c.buildRows("")[0].String(); !fmt.Contains(row, "title='"+long+"'") {
+		t.Errorf("the badge must carry its whole text as title: %s", row)
+	}
+}
+
 // StartOpen: a picker that scopes a list is the only thing to do on an empty screen, so it opens by itself when
 // its options first arrive and nothing is chosen. It never reopens later (a refresh of the options) or after a pick.
 func TestStartOpenOpensOnceWhenOptionsFirstArrive(t *testing.T) {

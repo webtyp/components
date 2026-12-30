@@ -47,7 +47,7 @@ It goes away by itself when the term is erased, an option is picked or `Clear` r
 
 - `ID string`: Unique identifier for the option.
 - `Label string`: Visible text for the option.
-- `Description string`: Optional secondary text (badge).
+- `Description string`: Optional short badge at the right ("Waiting"); one that does not fit is cut with «…» and keeps its whole text as `title`.
 
 ## Filterable
 
