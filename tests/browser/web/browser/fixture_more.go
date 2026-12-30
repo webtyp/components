@@ -3,6 +3,7 @@ package main
 import (
 	"webtyp.com/components/anchorpopover"
 	"webtyp.com/components/composebar"
+	"webtyp.com/components/droppanel"
 	"webtyp.com/components/segmentedcontrol"
 	"webtyp.com/components/selectsearch"
 	"webtyp.com/components/sitenav"
@@ -49,6 +50,18 @@ func init() {
 		a.OnReopen = func(k string) { log("reopened:" + k) }
 		a.Init(nil)
 		return a
+	}
+	// A list clips and scrolls, and its row listens to presses: the panel must escape the first and never reach the second.
+	fixtures["droppanel"] = func(record func(string)) Component {
+		lines := NewNodes()
+		p := &droppanel.DropPanel{
+			Title:   "Changes",
+			Trigger: html.Button().Attr("type", "button").Attr("name", "drop-trigger").Text("Waiting"),
+			Content: html.Div().BindChildren(lines),
+			OnPress: func() { lines.Set([]*Element{html.P().Text("Arrived 09:40")}) },
+		}
+		return html.Div().StyleProp("overflow", "hidden").StyleProp("height", "2rem").
+			OnClick(func(Event) { record("row") }).Child(p)
 	}
 	// popOpen() / popClose() are the calls a screen makes on the popover from outside.
 	fixtures["anchorpopover"] = func(func(string)) Component {

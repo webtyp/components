@@ -7,10 +7,11 @@
 // the row's press cannot do (owner, 2026-12-22).
 //
 // The panel is a native popover: it floats in the browser's top layer, so no scrolling ancestor clips it, and Esc, a press
-// outside and the press of an item close it without code. It hangs from the ⋮ button (CSS anchor positioning).
+// outside and the press of an item close it without code. It hangs from the ⋮ button (droppanel.Hang).
 package rowmenu
 
 import (
+	"webtyp.com/components/droppanel"
 	. "webtyp.com/dom"
 	. "webtyp.com/html"
 	"webtyp.com/lang"
@@ -97,22 +98,8 @@ func (m *RowMenu) Render() *Element {
 		// A press on ⋮ is not a press on the row behind it.
 		OnClick(func(e Event) { e.StopPropagation() })
 
-	// The popover itself carries no look: a `display` of ours would override the browser's «closed = hidden». Its look
-	// is the card inside it.
 	card := Div().Set(clsPanel.AsAttr()).Attr("role", "menu")
-	panel := Div().Attr("popover", "auto").Child(card)
-	// The panel hangs from the button: the browser anchors it, no measuring in Go. A browser without anchor positioning
-	// shows it centred in the top layer, still usable.
-	anchor := "--" + trigger.GetID()
-	trigger.StyleProp("anchor-name", anchor).Attr("popovertarget", panel.GetID())
-	panel.StyleProp("position-anchor", anchor).
-		StyleProp("position-area", "bottom span-left").
-		StyleProp("inset", "auto").
-		StyleProp("margin", "0").
-		StyleProp("padding", "0").
-		StyleProp("border", "0").
-		StyleProp("background", "transparent").
-		StyleProp("overflow", "visible")
+	panel := droppanel.Hang(trigger, card)
 
 	// closing makes an item shut the popover declaratively, then run its callback once the popover is closed. The
 	// browser closes it AFTER the click listeners and, on closing, hands focus back to ⋮: a callback run inside the

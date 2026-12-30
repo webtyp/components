@@ -88,6 +88,12 @@ A panel that opens from a control and shows where it came from: anchored under t
 
 ---
 
+## [DropPanel](../droppanel/README.md) — ✅ Slot-ready
+A small panel that hangs from the label or icon pressed in a list row, over the whole page, without blur. For what a label explains.
+[Detailed Documentation →](../droppanel/README.md)
+
+---
+
 ## [ModalDialog](../modaldialog/README.md) — ✅ Slot-ready
 Centered modal overlay with backdrop and close button. Named for its specific
 style (centered/backdrop) so other dialog styles (e.g. a drawer or a confirm

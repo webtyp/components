@@ -6,6 +6,7 @@ import (
 	"webtyp.com/apptest"
 	"webtyp.com/components/anchorpopover"
 	"webtyp.com/components/composebar"
+	"webtyp.com/components/droppanel"
 	"webtyp.com/components/segmentedcontrol"
 	"webtyp.com/components/selectsearch"
 	"webtyp.com/components/sitenav"
@@ -128,6 +129,25 @@ func TestAnchorPopover(t *testing.T) {
 			panel.ExpectVisible()
 			page.CallPageFunction("popClose", "")
 			panel.ExpectCount(0)
+		},
+	})
+}
+
+func TestDropPanel(t *testing.T) {
+	apptest.RunStaticSite(t, ".", apptest.SiteStory{
+		ID: "H-DROPPANEL-01", Says: "a press on the control hangs the panel from it, with what arrives after opening; a second press closes it, and the row behind never hears",
+		Run: func(site *apptest.RunningSite) {
+			page := open(t, site, "droppanel")
+			panel := page.Find(droppanel.NameDropPanel.Class(droppanel.PartPanel))
+			trigger := page.FindButton("drop-trigger")
+			panel.ExpectGone()
+			trigger.Click()
+			panel.WithText("Arrived 09:40").ExpectVisible()
+			panel.Click()
+			panel.ExpectVisible()
+			trigger.Click()
+			panel.ExpectGone()
+			expectTold(t, page, "")
 		},
 	})
 }

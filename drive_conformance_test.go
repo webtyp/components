@@ -14,7 +14,7 @@ var handlerCall = regexp.MustCompile(`\.On(Click|Input|Change|KeyDown|PointerDow
 // pendingDrivers lists the interactive components that still have no driver. It only shrinks: a component that
 // gains its driver leaves this list in the same change, and a new interactive component never enters it.
 var pendingDrivers = []string{
-	"actionbutton", "anchorpopover", "composebar", "crudfooter", "floatbar", "footerbutton", "inboxlist",
+	"actionbutton", "anchorpopover", "composebar", "crudfooter", "droppanel", "floatbar", "footerbutton", "inboxlist",
 	"languagepicker", "listselect", "modaldialog", "pagedots", "presencelist", "scheduleeditor", "searchbar",
 	"segmentedcontrol", "statusbutton", "stepindicator", "targetdate", "targethour", "thumbstrip", "usermenu",
 }

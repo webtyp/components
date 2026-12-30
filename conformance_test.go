@@ -35,6 +35,8 @@ import (
 	countbadgebuildassets "webtyp.com/components/countbadge/buildassets"
 	"webtyp.com/components/datatable"
 	datatablebuildassets "webtyp.com/components/datatable/buildassets"
+	"webtyp.com/components/droppanel"
+	droppanelbuildassets "webtyp.com/components/droppanel/buildassets"
 	"webtyp.com/components/floatbar"
 	floatbarbuildassets "webtyp.com/components/floatbar/buildassets"
 	"webtyp.com/components/footerbutton"
@@ -412,6 +414,7 @@ func TestEveryPackageEmits(t *testing.T) {
 		buildAssetsCSS(actionbuttonbuildassets.RenderCSS),
 		buildAssetsCSS(agedatebuildassets.RenderCSS),
 		buildAssetsCSS(anchorpopoverbuildassets.RenderCSS),
+		buildAssetsCSS(droppanelbuildassets.RenderCSS),
 		buildAssetsCSS(rowmenubuildassets.RenderCSS),
 		buildAssetsCSS(undobarbuildassets.RenderCSS),
 		buildAssetsCSS(assistantpanelbuildassets.RenderCSS),
@@ -474,6 +477,7 @@ func TestKindAllowsEveryState(t *testing.T) {
 	}{
 		"actionbutton":     &actionbutton.ActionButton{},
 		"anchorpopover":    &anchorpopover.AnchorPopover{},
+		"droppanel":        &droppanel.DropPanel{},
 		"rowmenu":          &rowmenu.RowMenu{},
 		"undobar":          &undobar.UndoBar{},
 		"calendarslider":   calendarslider.New(time.MachineZone()),

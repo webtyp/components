@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// The menu's popover fallback reaches the app, and steps aside where the browser has the API.
+// The popover fallback reaches the app, and steps aside where the browser has the API.
 func TestRenderJS_PopoverFallbackOnlyWithoutTheAPI(t *testing.T) {
 	scripts := RenderJS()
 	if len(scripts) != 1 || scripts[0].Name != "" {
