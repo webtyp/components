@@ -344,7 +344,7 @@ func rangeInvalid(rs []dayRange, idx int) bool {
 	return false
 }
 
-func (e *ScheduleEditor) buildPattern() *Element {
+func (e *ScheduleEditor) patternGrid() *weekgrid.WeekGrid {
 	bands, refs := e.patternBands()
 	findRef := func(id string) (bandRef, bool) {
 		for _, r := range refs {
@@ -355,7 +355,7 @@ func (e *ScheduleEditor) buildPattern() *Element {
 		return bandRef{}, false
 	}
 
-	grid := &weekgrid.WeekGrid{
+	return &weekgrid.WeekGrid{
 		Days:    e.patternDays(),
 		Bands:   bands,
 		StepMin: 30,
@@ -383,7 +383,7 @@ func (e *ScheduleEditor) buildPattern() *Element {
 			}
 			e.emitAllDayRanges(byDay)
 		},
-		OnTap: func(band weekgrid.Band) {
+		OnDelete: func(band weekgrid.Band) {
 			ref, ok := findRef(band.ID)
 			if !ok {
 				return
@@ -395,6 +395,10 @@ func (e *ScheduleEditor) buildPattern() *Element {
 			e.emitDayRanges(ref.day, append(cur[:ref.idx], cur[ref.idx+1:]...))
 		},
 	}
+}
+
+func (e *ScheduleEditor) buildPattern() *Element {
+	grid := e.patternGrid()
 
 	container := Div().Set(clsPattern.AsAttr())
 	container.Child(Div().Set(clsSectionTitle.AsAttr()).Text(lang.Translate("Weekly pattern").String()))

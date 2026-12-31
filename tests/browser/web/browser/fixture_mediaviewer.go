@@ -36,7 +36,7 @@ func init() {
 	g.Set("mvAsked", js.FuncOf(func(this js.Value, args []js.Value) any { return strconv.Itoa(asked) }))
 	g.Set("mvFullscreen", js.FuncOf(func(this js.Value, args []js.Value) any {
 		root := doc.Call("querySelector", "."+mediaviewer.NameMediaViewer.Root().String())
-		var el js.Value = js.Null()
+		el := js.Null()
 		if args[0].String() == "on" {
 			el = root
 		}

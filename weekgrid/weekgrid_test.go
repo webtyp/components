@@ -113,3 +113,32 @@ func TestWeekGrid_SelectedBandShowsTimeInfoInFloatBar(t *testing.T) {
 		t.Fatalf("selected band floatbar missing exact time info:\n%s", html)
 	}
 }
+
+func TestWeekGrid_FloatBarShowsOnlyWiredActions(t *testing.T) {
+	base := func(onEdit, onDelete func(Band)) string {
+		wg := &WeekGrid{
+			Days:       []Day{{Weekday: 1, Label: "Lun", OpenMin: 8 * 60, CloseMin: 17 * 60}},
+			Bands:      []Band{{ID: "b1", Day: 1, StartMin: 9 * 60, EndMin: 13 * 60}},
+			OnEdit:     onEdit,
+			OnDelete:   onDelete,
+			selectedID: "b1",
+		}
+		return wg.Render().String()
+	}
+
+	delOnly := base(nil, func(Band) {})
+	if !strings.Contains(delOnly, `name='`+ButtonDelete+`'`) {
+		t.Fatalf("expected delete button when OnDelete is wired:\n%s", delOnly)
+	}
+	if strings.Contains(delOnly, `name='`+ButtonEdit+`'`) {
+		t.Fatalf("did not expect edit button when OnEdit is nil:\n%s", delOnly)
+	}
+
+	editOnly := base(func(Band) {}, nil)
+	if !strings.Contains(editOnly, `name='`+ButtonEdit+`'`) {
+		t.Fatalf("expected edit button when OnEdit is wired:\n%s", editOnly)
+	}
+	if strings.Contains(editOnly, `name='`+ButtonDelete+`'`) {
+		t.Fatalf("did not expect delete button when OnDelete is nil:\n%s", editOnly)
+	}
+}

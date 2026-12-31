@@ -4,7 +4,7 @@
 // resize handles plus a floating contextual FloatBar (Move, Repeat, Edit, Delete).
 //
 // It knows nothing about router, orm, or domain modules: the host supplies Days
-// and Bands, and persists changes in OnCreate, OnChange, OnRepeat, OnTap, and OnDelete.
+// and Bands, and persists changes in OnCreate, OnChange, OnRepeat, OnEdit, and OnDelete.
 package weekgrid
 
 import (
@@ -143,7 +143,7 @@ type WeekGrid struct {
 	OnCreate func(day, startMin, endMin int)
 	OnChange func(id string, day, startMin, endMin int)
 	OnRepeat func(band Band, targetDays []int)
-	OnTap    func(band Band)
+	OnEdit   func(band Band)
 	OnDelete func(band Band)
 
 	selectedID string
@@ -382,7 +382,7 @@ func (w *WeekGrid) buildFloatOverlay(minOpen, maxClose int) []*Element {
 			},
 		})
 	}
-	if w.OnTap != nil {
+	if w.OnEdit != nil {
 		bCopy := band
 		actions = append(actions, floatbar.Action{
 			Name:  ButtonEdit,
@@ -393,7 +393,7 @@ func (w *WeekGrid) buildFloatOverlay(minOpen, maxClose int) []*Element {
 				w.moveMode = false
 				w.repeatOpen = false
 				w.repaintAll(minOpen, maxClose)
-				w.OnTap(bCopy)
+				w.OnEdit(bCopy)
 			},
 		})
 	}

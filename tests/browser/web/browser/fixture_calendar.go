@@ -8,7 +8,7 @@ import (
 	"webtyp.com/time"
 )
 
-var scheduleThu, scheduleFri string
+var scheduleFri string
 
 func init() {
 	g := js.Global()
@@ -51,7 +51,7 @@ func init() {
 		s := args[0].String()
 		for i := range s {
 			if s[i] == '|' {
-				scheduleThu, scheduleFri = s[:i], s[i+1:]
+				scheduleFri = s[i+1:]
 			}
 		}
 		return nil

@@ -305,3 +305,32 @@ func TestExceptions_HolidayReadonly(t *testing.T) {
 		t.Errorf("un feriado lo pone el establecimiento: no debe traer botón Quitar:\n%s", holidayRow)
 	}
 }
+
+func TestPatternGrid_DeletesBandViaOnDeleteNotEdit(t *testing.T) {
+	var emitted []PatternRow
+	e := &ScheduleEditor{
+		Zone: time.MachineZone(),
+		Pattern: []PatternRow{
+			{StartMin: 540, EndMin: 780, Days: []int{1, 5}},
+		},
+		OnPatternChange: func(rows []PatternRow) { emitted = rows },
+	}
+	e.Init(&emptyCtx{})
+
+	grid := e.patternGrid()
+	if grid.OnDelete == nil {
+		t.Fatal("ScheduleEditor must wire WeekGrid.OnDelete so the FloatBar shows a Delete button")
+	}
+	if grid.OnEdit != nil {
+		t.Fatal("ScheduleEditor must not wire WeekGrid.OnEdit (there is no edit dialog for a pattern band)")
+	}
+	if len(grid.Bands) != 2 {
+		t.Fatalf("expected 2 bands (Mon, Fri), got %d", len(grid.Bands))
+	}
+
+	// Deleting Friday's band leaves only Monday.
+	grid.OnDelete(grid.Bands[1])
+	if len(emitted) != 1 || len(emitted[0].Days) != 1 || emitted[0].Days[0] != 1 {
+		t.Fatalf("expected only Monday remaining after deleting Friday, got %+v", emitted)
+	}
+}
