@@ -5,7 +5,7 @@ go 1.27.4
 replace webtyp.com/components => ..
 
 require (
-	webtyp.com/apptest v0.0.44
+	webtyp.com/apptest v0.0.45
 	webtyp.com/components v0.9.6
 	webtyp.com/lang v0.1.30
 	webtyp.com/widget v0.6.62
@@ -61,7 +61,7 @@ require (
 	webtyp.com/pwa v0.2.77 // indirect
 	webtyp.com/router v0.5.32 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
-	webtyp.com/sitec v0.2.171 // indirect
+	webtyp.com/sitec v0.2.172 // indirect
 	webtyp.com/storage v0.2.18 // indirect
 	webtyp.com/svg v0.3.56 // indirect
 	webtyp.com/time v0.6.10 // indirect
