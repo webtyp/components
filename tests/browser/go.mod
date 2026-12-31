@@ -5,7 +5,7 @@ go 1.27.4
 replace webtyp.com/components => ../..
 
 require (
-	webtyp.com/apptest v0.0.52
+	webtyp.com/apptest v0.0.53
 	webtyp.com/components v0.9.7
 	webtyp.com/css v0.4.57
 	webtyp.com/dom v0.13.50
@@ -13,7 +13,7 @@ require (
 	webtyp.com/html v0.0.46
 	webtyp.com/js v0.1.15
 	webtyp.com/lang v0.1.31
-	webtyp.com/media v0.0.70
+	webtyp.com/media v0.0.71
 	webtyp.com/preferences v0.0.49
 	webtyp.com/time v0.7.2
 	webtyp.com/widget v0.6.62
@@ -51,7 +51,7 @@ require (
 	webtyp.com/gamepad v0.0.5 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/icons v0.0.74 // indirect
-	webtyp.com/image v0.1.45 // indirect
+	webtyp.com/image v0.1.46 // indirect
 	webtyp.com/input v0.2.27 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/jsvalue v0.1.30 // indirect
@@ -59,14 +59,14 @@ require (
 	webtyp.com/mcp v0.3.64 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/model v0.3.2 // indirect
-	webtyp.com/modfind v0.0.12 // indirect
+	webtyp.com/modfind v0.0.13 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/postgres v0.5.3 // indirect
 	webtyp.com/print v0.0.6 // indirect
 	webtyp.com/pwa v0.3.6 // indirect
 	webtyp.com/router v0.5.34 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
-	webtyp.com/sitec v0.2.178 // indirect
+	webtyp.com/sitec v0.2.179 // indirect
 	webtyp.com/storage v0.3.1 // indirect
 	webtyp.com/svg v0.3.59 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
