@@ -5,7 +5,7 @@ go 1.27.4
 replace webtyp.com/components => ../..
 
 require (
-	webtyp.com/apptest v0.0.53
+	webtyp.com/apptest v0.0.54
 	webtyp.com/components v0.9.7
 	webtyp.com/css v0.4.57
 	webtyp.com/dom v0.13.50
@@ -30,7 +30,7 @@ require (
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/artifacts v0.1.29 // indirect
 	webtyp.com/await v0.1.5 // indirect
-	webtyp.com/base64 v0.0.6 // indirect
+	webtyp.com/base64 v0.0.7 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.29 // indirect
@@ -41,7 +41,7 @@ require (
 	webtyp.com/deploy v0.4.1 // indirect
 	webtyp.com/devbrowser v0.7.5 // indirect
 	webtyp.com/device v0.1.9 // indirect
-	webtyp.com/env v0.1.15 // indirect
+	webtyp.com/env v0.1.16 // indirect
 	webtyp.com/escape v0.1.2 // indirect
 	webtyp.com/fetch v0.1.36 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
@@ -55,7 +55,7 @@ require (
 	webtyp.com/input v0.2.27 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/jsvalue v0.1.30 // indirect
-	webtyp.com/keyring v0.2.20 // indirect
+	webtyp.com/keyring v0.2.21 // indirect
 	webtyp.com/mcp v0.3.64 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/model v0.3.2 // indirect
@@ -66,7 +66,7 @@ require (
 	webtyp.com/pwa v0.3.6 // indirect
 	webtyp.com/router v0.5.34 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
-	webtyp.com/sitec v0.2.179 // indirect
+	webtyp.com/sitec v0.2.180 // indirect
 	webtyp.com/storage v0.3.1 // indirect
 	webtyp.com/svg v0.3.59 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
